@@ -59,13 +59,15 @@ export async function flushSyncOutbox(opts: FlushSyncOutboxOpts = {}): Promise<v
 				removeOutboxEntry(entry);
 			} catch (err) {
 				if (isNetworkFailure(err)) {
+					/* Offline / timeout: later entries will fail the same way. */
 					networkStalled = true;
 					console.warn('sync outbox flush waiting for network', entry.kind, err);
-				} else {
-					stalled = true;
-					console.warn('sync outbox flush stalled', entry.kind, err);
+					break;
 				}
-				break;
+				/* Keep the bad row, keep flushing the rest so one bad plan
+				 * does not hold every later session behind it. */
+				stalled = true;
+				console.warn('sync outbox flush skipped entry', entry.kind, err);
 			}
 		}
 
