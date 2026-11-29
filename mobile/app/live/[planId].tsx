@@ -40,7 +40,6 @@ import {
 	loggedSetKind,
 	nextFocusAfterSetComplete,
 	nextManualExerciseFocus,
-	nextSetKind,
 	previousSetAtIndex,
 	removeLoggedSet,
 	replaceSessionExercise,
@@ -71,7 +70,13 @@ import {
 	planWithResolvedMeasures,
 	usesExtraKgField
 } from '@repdraft/domain/workout';
-import type { ExerciseIndexItem, LoggedSet, WorkoutPlan, WorkoutSession } from '@repdraft/domain/types';
+import type {
+	ExerciseIndexItem,
+	LoggedSet,
+	SetKind,
+	WorkoutPlan,
+	WorkoutSession
+} from '@repdraft/domain/types';
 import { unlockRestAudioFromGesture } from '../../src/audio/restChime';
 import { signalRestDone } from '../../src/audio/restDone';
 import {
@@ -84,6 +89,8 @@ import { CatalogThumb } from '../../src/components/CatalogThumb';
 import { ConfirmSheet, type ConfirmAction } from '../../src/components/ConfirmSheet';
 import { ElapsedClock } from '../../src/components/ElapsedClock';
 import { EmptyState } from '../../src/components/EmptyState';
+import { LiveExerciseHistorySheet } from '../../src/components/LiveExerciseHistorySheet';
+import { LiveSetKindSheet } from '../../src/components/LiveSetKindSheet';
 import { LiveSetRow, type SetDraft } from '../../src/components/LiveSetRow';
 import { Panel } from '../../src/components/Panel';
 import { PrimaryButton } from '../../src/components/PrimaryButton';
@@ -160,6 +167,8 @@ export default function LiveScreen() {
 	const [bootError, setBootError] = useState<'missing' | 'empty' | null>(null);
 	const [forceAltPick, setForceAltPick] = useState(false);
 	const [techniqueId, setTechniqueId] = useState<string | null>(null);
+	const [historyOpen, setHistoryOpen] = useState(false);
+	const [setMenuIndex, setSetMenuIndex] = useState<number | null>(null);
 	const [confirm, setConfirm] = useState<{
 		title: string;
 		message?: string;
@@ -999,6 +1008,11 @@ export default function LiveScreen() {
 						/>
 						<View style={styles.exActions}>
 							<PrimaryButton
+								label={tt('live.historyTitle')}
+								variant="ghost"
+								onPress={() => setHistoryOpen(true)}
+							/>
+							<PrimaryButton
 								label={tt('exercise.technique')}
 								variant="ghost"
 								onPress={() => setTechniqueId(ex.exerciseId)}
@@ -1061,11 +1075,7 @@ export default function LiveScreen() {
 										);
 									}}
 									onBlur={() => void syncDraftToSession(selectedEi, si)}
-									onToggleKind={() =>
-										void patchSet(selectedEi, si, {
-											kind: nextSetKind(loggedSetKind(set))
-										})
-									}
+									onOpenSetMenu={() => setSetMenuIndex(si)}
 									onToggleComplete={() => void onToggleComplete(selectedEi, si)}
 									onRemove={() =>
 										setConfirm({
@@ -1177,6 +1187,40 @@ export default function LiveScreen() {
 				) : null}
 			</View>
 			<TechniqueSheet exerciseId={techniqueId} onClose={() => setTechniqueId(null)} />
+			<LiveExerciseHistorySheet
+				open={historyOpen}
+				exerciseId={ex?.exerciseId ?? null}
+				history={history}
+				onDismiss={() => setHistoryOpen(false)}
+			/>
+			<LiveSetKindSheet
+				open={setMenuIndex != null}
+				setIndex={setMenuIndex ?? 0}
+				set={
+					setMenuIndex != null && ex ? (ex.sets[setMenuIndex] ?? null) : null
+				}
+				canRemove={Boolean(ex && ex.sets.length > 1)}
+				onSelectKind={(kind: SetKind) => {
+					if (setMenuIndex == null) return;
+					void patchSet(selectedEi, setMenuIndex, { kind });
+				}}
+				onRemove={() => {
+					if (setMenuIndex == null || !session) return;
+					const si = setMenuIndex;
+					setConfirm({
+						title: tt('live.removeSet'),
+						actions: [
+							{
+								label: tt('live.removeSet'),
+								variant: 'danger',
+								onPress: () =>
+									void persist(removeLoggedSet(session, selectedEi, si), restUntil)
+							}
+						]
+					});
+				}}
+				onDismiss={() => setSetMenuIndex(null)}
+			/>
 			<LiveExercisePickSheet
 				open={exercisePickMode != null}
 				mode={exercisePickMode ?? 'add'}
@@ -1328,7 +1372,11 @@ function makeStyles(colors: ColorPalette) {
 			alignItems: 'flex-end',
 			justifyContent: 'center'
 		},
-		scroll: { padding: space.lg, gap: space.md },
+		scroll: {
+			paddingTop: space.md,
+			paddingHorizontal: space.page,
+			gap: space.md
+		},
 		center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg },
 		planBtn: {
 			flex: 1,

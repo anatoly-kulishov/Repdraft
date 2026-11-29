@@ -28,7 +28,8 @@ type Props = {
 	onChangeWeight: (value: string) => void;
 	onChangeReps: (value: string) => void;
 	onBlur: () => void;
-	onToggleKind: () => void;
+	/** Opens set actions sheet (kind pick + remove), same as web. */
+	onOpenSetMenu: () => void;
 	onToggleComplete: () => void;
 	onRemove: () => void;
 };
@@ -51,7 +52,7 @@ function LiveSetRowInner({
 	onChangeWeight,
 	onChangeReps,
 	onBlur,
-	onToggleKind,
+	onOpenSetMenu,
 	onToggleComplete,
 	onRemove
 }: Props) {
@@ -65,8 +66,8 @@ function LiveSetRowInner({
 			<View style={styles.row}>
 				<Pressable
 					accessibilityRole="button"
-					accessibilityLabel={kindLabel}
-					onPress={onToggleKind}
+					accessibilityLabel={tt('live.setActionsTitle', { n })}
+					onPress={onOpenSetMenu}
 					style={styles.indexBtn}
 				>
 					<Text style={styles.index}>{n}</Text>
