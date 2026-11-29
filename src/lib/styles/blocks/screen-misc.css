@@ -4,10 +4,17 @@
 	align-items: stretch;
 	gap: 0.35rem;
 	min-width: 0;
-	min-height: var(--screen-header-stacked-h);
+	/* Content defines height. stacked-h was leaving empty air under short titles
+	 * on desktop (cycle, coach, …). Mobile sets 3rem below; fixed chrome keeps
+	 * stacked-h for sticky spacer math. */
+	min-height: 0;
 	margin: 0 0 0.65rem;
 	padding: 0;
 	overflow: hidden;
+}
+
+.screen-header.screen-header--fixed:not(.screen-header--embedded) {
+	min-height: var(--screen-header-stacked-h);
 }
 
 .shell-main--subroute .screen-header {
@@ -453,8 +460,12 @@
 		flex-direction: column;
 		align-items: stretch;
 		gap: 0.35rem;
+		min-height: 0;
+		margin-bottom: 0.5rem;
+	}
+
+	.screen-header--back-label.screen-header--fixed:not(.screen-header--embedded) {
 		min-height: var(--screen-header-stacked-h);
-		margin-bottom: 0.65rem;
 	}
 
 	.shell-main--subroute .screen-header.screen-header--back-label {

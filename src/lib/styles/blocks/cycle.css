@@ -3,7 +3,17 @@
 .cycle-page {
 	display: flex;
 	flex-direction: column;
-	gap: 16px;
+	gap: 12px;
+}
+
+@media (min-width: 1024px) {
+	.cycle-page {
+		gap: 10px;
+	}
+
+	.cycle-page .screen-header {
+		margin-bottom: 0.25rem;
+	}
 }
 
 .cycle-lead {
