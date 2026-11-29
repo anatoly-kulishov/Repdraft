@@ -28,6 +28,7 @@ import {
 	groupBounds,
 	groupMemberRole,
 	hasLadderScheme,
+	insertExerciseAt,
 	measureOf,
 	durationSeedFor,
 	moveByArrow,
@@ -46,7 +47,7 @@ import {
 	frequentExercises,
 	type FrequentExercise
 } from '@repdraft/domain/exerciseFrequency';
-import type { ExerciseIndexItem, WorkoutPlan } from '@repdraft/domain/types';
+import type { ExerciseIndexItem, WorkoutExercise, WorkoutPlan } from '@repdraft/domain/types';
 import {
 	exerciseDisplayName,
 	filterExercises,
@@ -94,8 +95,13 @@ export default function BuilderScreen() {
 	const [showSupersetCoachmark, setShowSupersetCoachmark] = useState(false);
 	const [frequent, setFrequent] = useState<FrequentExercise[]>([]);
 	const [railNote, setRailNote] = useState<string | null>(null);
+	const [undoNotice, setUndoNotice] = useState<{
+		message: string;
+		undo: () => void | Promise<void>;
+	} | null>(null);
 	const planRef = useRef<WorkoutPlan | null>(null);
 	const railNoteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+	const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
 	const catalog = useMemo(() => {
 		void catalogTick;
@@ -129,6 +135,7 @@ export default function BuilderScreen() {
 		return () => {
 			alive = false;
 			if (railNoteTimer.current) clearTimeout(railNoteTimer.current);
+			if (undoTimer.current) clearTimeout(undoTimer.current);
 		};
 	}, []);
 
@@ -244,6 +251,47 @@ export default function BuilderScreen() {
 			if (railNoteTimer.current) clearTimeout(railNoteTimer.current);
 			railNoteTimer.current = setTimeout(() => setRailNote(null), 1600);
 		}
+	}
+
+	function showUndo(message: string, undo: () => void | Promise<void>) {
+		setUndoNotice({ message, undo });
+		if (undoTimer.current) clearTimeout(undoTimer.current);
+		undoTimer.current = setTimeout(() => setUndoNotice(null), 6000);
+	}
+
+	async function runUndo() {
+		const current = undoNotice;
+		if (!current) return;
+		if (undoTimer.current) clearTimeout(undoTimer.current);
+		setUndoNotice(null);
+		await current.undo();
+	}
+
+	function removeExerciseWithUndo(item: WorkoutExercise, index: number) {
+		const current = planRef.current;
+		if (!current) return;
+		const snapshot: WorkoutExercise = { ...item, repsScheme: item.repsScheme?.slice() };
+		const wasSelected = selected.has(item.exerciseId);
+		setSelected((s) => {
+			const n = new Set(s);
+			n.delete(item.exerciseId);
+			return n;
+		});
+		void persist(removeExercise(current, item.exerciseId)).then((ok) => {
+			if (!ok) return;
+			showUndo(tt('exercise.removed'), async () => {
+				const latest = planRef.current;
+				if (!latest) return;
+				await persist(insertExerciseAt(latest, snapshot, index));
+				if (wasSelected) {
+					setSelected((s) => {
+						const n = new Set(s);
+						n.add(item.exerciseId);
+						return n;
+					});
+				}
+			});
+		});
 	}
 
 	function offerMore() {
@@ -397,6 +445,20 @@ export default function BuilderScreen() {
 						void dismissCoachmark('builder.superset');
 					}}
 				/>
+			) : null}
+			{undoNotice ? (
+				<View style={styles.undoNotice}>
+					<Text style={styles.undoNoticeText}>{undoNotice.message}</Text>
+					<Pressable
+						accessibilityRole="button"
+						accessibilityLabel={tt('common.undo')}
+						hitSlop={8}
+						onPress={() => void runUndo()}
+						style={styles.undoNoticeBtn}
+					>
+						<Text style={styles.undoNoticeAction}>{tt('common.undo')}</Text>
+					</Pressable>
+				</View>
 			) : null}
 			<Text style={styles.label}>{tt('builder.name')}</Text>
 			<TextInput
@@ -563,14 +625,7 @@ export default function BuilderScreen() {
 								<Pressable
 									accessibilityRole="button"
 									style={styles.remove}
-									onPress={() => {
-										setSelected((s) => {
-											const n = new Set(s);
-											n.delete(item.exerciseId);
-											return n;
-										});
-										void persist(removeExercise(plan, item.exerciseId));
-									}}
+									onPress={() => removeExerciseWithUndo(item, index)}
 								>
 									<Text style={styles.removeText}>×</Text>
 								</Pressable>
@@ -788,7 +843,13 @@ function Stepper({
 
 function makeStyles(colors: ColorPalette) {
 	return StyleSheet.create({
-	root: { flex: 1, padding: space.lg, gap: space.sm, backgroundColor: colors.bg },
+	root: {
+		flex: 1,
+		paddingTop: space.md,
+		paddingHorizontal: space.page,
+		gap: space.sm,
+		backgroundColor: colors.bg
+	},
 	flex: { flex: 1 },
 	center: {
 		flex: 1,
@@ -799,6 +860,37 @@ function makeStyles(colors: ColorPalette) {
 		gap: space.md
 	},
 	label: { color: colors.muted, fontWeight: '700', fontSize: 12, letterSpacing: 0.4, fontFamily: fontFamily.bold },
+	undoNotice: {
+		flexDirection: 'row',
+		alignItems: 'center',
+		gap: space.md,
+		minHeight: touchMin,
+		paddingHorizontal: space.md,
+		paddingVertical: space.sm,
+		borderRadius: radius.md,
+		backgroundColor: colors.panelRaised,
+		borderWidth: 1,
+		borderColor: colors.border
+	},
+	undoNoticeText: {
+		flex: 1,
+		color: colors.text,
+		fontSize: 14,
+		fontFamily: fontFamily.regular
+	},
+	undoNoticeBtn: {
+		minHeight: touchMin,
+		minWidth: touchMin,
+		alignItems: 'center',
+		justifyContent: 'center',
+		paddingHorizontal: space.sm
+	},
+	undoNoticeAction: {
+		color: colors.accentText,
+		fontSize: 14,
+		fontWeight: '600',
+		fontFamily: fontFamily.semibold
+	},
 	input: {
 		minHeight: touchMin,
 		borderRadius: radius.md,
