@@ -2,6 +2,7 @@
  * Cloud mirror for RN: outbox + tombstones + pull merge.
  */
 import { isCloudPersistableId } from '@repdraft/domain/id';
+import { isNetworkFailure } from '@repdraft/domain/networkError';
 import { mergePersonalRecords } from '@repdraft/domain/records';
 import {
 	PLANS_STORAGE_KEY,
@@ -201,8 +202,10 @@ export async function flushOutbox(): Promise<{ flushed: number; remaining: numbe
 				await dequeueOutbox(entry);
 				flushed += 1;
 			}
-		} catch {
-			break;
+		} catch (err) {
+			if (isNetworkFailure(err)) break;
+			/* Keep the bad row; flush later entries so one failure does not stall the queue. */
+			console.warn('sync outbox flush skipped entry', entry.kind, err);
 		}
 	}
 	return { flushed, remaining: (await listOutbox()).length };

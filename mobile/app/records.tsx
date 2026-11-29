@@ -371,7 +371,13 @@ export default function RecordsScreen() {
 
 function makeStyles(colors: ColorPalette) {
 	return StyleSheet.create({
-		root: { flex: 1, padding: space.lg, backgroundColor: colors.bg, gap: space.sm },
+		root: {
+			flex: 1,
+			paddingTop: space.md,
+			paddingHorizontal: space.page,
+			backgroundColor: colors.bg,
+			gap: space.sm
+		},
 		searchRow: { flexDirection: 'row', gap: space.sm, alignItems: 'center' },
 		search: {
 			flex: 1,

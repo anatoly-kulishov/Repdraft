@@ -228,7 +228,12 @@ export default function ExerciseDetailScreen() {
 function makeStyles(colors: ColorPalette) {
 	return StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
-	root: { padding: space.lg, gap: space.md, backgroundColor: colors.bg },
+	root: {
+		paddingTop: space.lg,
+		paddingHorizontal: space.page,
+		gap: space.lg,
+		backgroundColor: colors.bg
+	},
 	title: { color: colors.text, fontSize: 24, fontWeight: '800', fontFamily: fontFamily.extrabold },
 	meta: { color: colors.muted },
 	card: {

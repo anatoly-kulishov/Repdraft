@@ -498,7 +498,12 @@ export default function CycleScreen() {
 function makeStyles(colors: ColorPalette) {
 	return StyleSheet.create({
 		scroll: { flex: 1, backgroundColor: colors.bg },
-		root: { padding: space.lg, gap: space.lg },
+		root: {
+			/* Web /cycle @390: title→lead 22, sides 18, section gap 12. */
+			paddingTop: space.page + space.xs,
+			paddingHorizontal: space.page,
+			gap: space.md
+		},
 		lead: {
 			color: colors.muted,
 			fontSize: 14,

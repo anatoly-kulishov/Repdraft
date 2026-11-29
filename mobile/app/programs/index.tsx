@@ -141,7 +141,11 @@ export default function ProgramsHubScreen() {
 function makeStyles(colors: ColorPalette) {
 	return StyleSheet.create({
 		scroll: { flex: 1, backgroundColor: colors.bg },
-		root: { padding: space.lg, gap: space.md },
+		root: {
+			paddingTop: space.page + space.sm,
+			paddingHorizontal: space.page,
+			gap: space.lg
+		},
 		lead: {
 			color: colors.muted,
 			fontSize: 14,

@@ -7,11 +7,13 @@ import {
 	seedOpenSetsFromLastPerformance,
 	startSessionFromPlan
 } from '@repdraft/domain/session';
-import type { WorkoutPlan } from '@repdraft/domain/types';
+import type { WorkoutExercise, WorkoutPlan } from '@repdraft/domain/types';
 import {
 	altGroupMemberRole,
 	formatExercisePrescription,
+	formatLadderLabel,
 	groupMemberRole,
+	hasLadderScheme,
 	measureOf,
 	planExerciseSlotCount,
 	planPrescribedSetCount,
@@ -182,39 +184,54 @@ export default function PlanPreviewScreen() {
 				{plan.exercises.map((ex, i) => {
 					const gRole = groupMemberRole(plan.exercises, i);
 					const aRole = altGroupMemberRole(plan.exercises, i);
-					const badge =
-						gRole !== 'solo'
-							? tt('preview.superset')
-							: aRole !== 'solo'
-								? tt('builder.orBadge')
-								: null;
 					const item = getIndexItem(ex.exerciseId);
 					const metaHint = item ? exerciseMetaHint(item, locale) : '';
+					const measure = measureOf(ex, item);
+					const group = gRole !== 'solo';
+					const orGroup = aRole !== 'solo';
 					return (
-						<Pressable
-							key={`${ex.exerciseId}-${i}`}
-							style={({ pressed }) => pressed && styles.pressed}
-							onPress={() => router.push(`/exercise/${ex.exerciseId}`)}
-						>
-							<Panel style={styles.card}>
-								<View style={styles.cardRow}>
-									<CatalogThumb imagePath={item?.image} size={56} rounded={radius.sm} />
-									<View style={styles.cardBody}>
-										{badge ? <Text style={styles.badge}>{badge}</Text> : null}
-										<Text style={styles.cardTitle} numberOfLines={2}>
-											{exerciseDisplayName(ex.exerciseId, locale)}
-										</Text>
-										<Text style={styles.cardMeta}>
-											{formatExercisePrescription(
-												{ ...ex, measure: measureOf(ex, item) },
-												{ seconds: tt('common.sec'), minutes: tt('common.min') }
-											)}{' '}
-											· {metaHint || item?.equipment || '-'}
-										</Text>
+						<View key={`${ex.exerciseId}-${i}`}>
+							{gRole === 'first' ? (
+								<Text style={styles.badge}>{tt('builder.supersetBadge')}</Text>
+							) : null}
+							{aRole === 'first' ? (
+								<Text style={styles.orBadge}>{tt('builder.orBadge')}</Text>
+							) : null}
+							{aRole === 'middle' || aRole === 'last' ? (
+								<Text style={styles.orDivider} accessibilityElementsHidden>
+									{tt('builder.orDivider')}
+								</Text>
+							) : null}
+							<Pressable
+								style={({ pressed }) => pressed && styles.pressed}
+								onPress={() => router.push(`/exercise/${ex.exerciseId}`)}
+							>
+								<Panel
+									style={[
+										styles.card,
+										group && styles.cardGroup,
+										gRole === 'first' && styles.cardGroupFirst,
+										gRole === 'last' && styles.cardGroupLast,
+										orGroup && styles.cardOr,
+										aRole === 'first' && styles.cardOrFirst,
+										aRole === 'last' && styles.cardOrLast
+									]}
+								>
+									<View style={styles.cardRow}>
+										<CatalogThumb imagePath={item?.image} size={56} rounded={radius.sm} />
+										<View style={styles.cardBody}>
+											<Text style={styles.cardTitle} numberOfLines={2}>
+												{exerciseDisplayName(ex.exerciseId, locale)}
+											</Text>
+											<Text style={styles.cardMeta}>
+												{groupPrescription(ex, gRole, measure, tt)} ·{' '}
+												{metaHint || item?.equipment || '-'}
+											</Text>
+										</View>
 									</View>
-								</View>
-							</Panel>
-						</Pressable>
+								</Panel>
+							</Pressable>
+						</View>
 					);
 				})}
 			</ScrollView>
@@ -241,11 +258,44 @@ export default function PlanPreviewScreen() {
 	);
 }
 
+function groupPrescription(
+	ex: WorkoutExercise,
+	role: ReturnType<typeof groupMemberRole>,
+	measure: ReturnType<typeof measureOf>,
+	tt: (key: string, vars?: Record<string, string | number>) => string
+): string {
+	const unit =
+		measure === 'seconds'
+			? tt('common.sec')
+			: measure === 'minutes'
+				? tt('common.min')
+				: tt('builder.reps').toLowerCase();
+	if (role === 'solo') {
+		return formatExercisePrescription(
+			{ ...ex, measure },
+			{ seconds: tt('common.sec'), minutes: tt('common.min') }
+		);
+	}
+	if (role === 'first') {
+		const load =
+			hasLadderScheme(ex) && ex.repsScheme
+				? formatLadderLabel(ex.repsScheme)
+				: `${ex.reps} ${unit}`;
+		return `${ex.sets} ${tt('builder.rounds').toLowerCase()} · ${load}`;
+	}
+	if (hasLadderScheme(ex) && ex.repsScheme) return formatLadderLabel(ex.repsScheme);
+	return `${ex.reps} ${unit}`;
+}
+
 function makeStyles(colors: ColorPalette) {
 	return StyleSheet.create({
 		root: { flex: 1, backgroundColor: colors.bg },
 		flex: { flex: 1 },
-		scroll: { padding: space.lg, gap: space.sm },
+		scroll: {
+			paddingTop: space.md,
+			paddingHorizontal: space.page,
+			gap: space.sm
+		},
 		center: {
 			flex: 1,
 			alignItems: 'center',
@@ -277,10 +327,46 @@ function makeStyles(colors: ColorPalette) {
 			fontFamily: fontFamily.semibold
 		},
 		card: { minHeight: touchMin, gap: space.xs },
+		cardGroup: {
+			borderLeftWidth: 3,
+			borderLeftColor: colors.accent,
+			marginLeft: 2
+		},
+		cardGroupFirst: { borderTopLeftRadius: radius.md },
+		cardGroupLast: { marginBottom: space.xs },
+		cardOr: {
+			borderLeftWidth: 3,
+			borderLeftColor: colors.secondary
+		},
+		cardOrFirst: {},
+		cardOrLast: { marginBottom: space.xs },
 		cardRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
 		cardBody: { flex: 1, gap: space.xs },
 		pressed: { opacity: 0.85 },
-		badge: { color: colors.accentLink, fontSize: 11, fontWeight: '800', fontFamily: fontFamily.extrabold },
+		badge: {
+			color: colors.accentLink,
+			fontSize: 11,
+			fontWeight: '800',
+			fontFamily: fontFamily.extrabold,
+			marginBottom: 2,
+			marginTop: space.xs
+		},
+		orBadge: {
+			color: colors.secondary,
+			fontSize: 11,
+			fontWeight: '800',
+			fontFamily: fontFamily.extrabold,
+			marginBottom: 2,
+			marginTop: space.xs
+		},
+		orDivider: {
+			color: colors.muted,
+			fontSize: 12,
+			fontWeight: '700',
+			fontFamily: fontFamily.bold,
+			textAlign: 'center',
+			marginVertical: 2
+		},
 		cardTitle: { color: colors.text, fontSize: 16, fontWeight: '700', fontFamily: fontFamily.bold },
 		cardMeta: { color: colors.muted, fontFamily: fontFamily.regular },
 		footer: {

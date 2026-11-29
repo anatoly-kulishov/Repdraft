@@ -257,17 +257,24 @@
 </div>
 
 <style>
+	/* Flex gap is the only space. The sticky header also adds
+	   --screen-header-content-gap as margin, which doubled the hole. */
+	.feedback-page {
+		--screen-header-content-gap: 0px;
+		gap: 0.4rem;
+	}
+
 	.feedback-form {
 		display: flex;
 		flex-direction: column;
-		gap: 1.1rem;
-		padding: 1.1rem 1.05rem 1.25rem;
+		gap: 0.7rem;
+		padding: 0.85rem 0.9rem 1rem;
 	}
 
 	.feedback-field {
 		display: flex;
 		flex-direction: column;
-		gap: 0.4rem;
+		gap: 0.3rem;
 		margin: 0;
 		padding: 0;
 		border: 0;
@@ -275,13 +282,13 @@
 	}
 
 	.feedback-field--kinds {
-		gap: 0.5rem;
+		gap: 0.35rem;
 	}
 
 	.feedback-kinds {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem;
+		gap: 0.4rem;
 	}
 
 	.feedback-hint {
@@ -329,9 +336,9 @@
 	.feedback-sent {
 		display: flex;
 		flex-direction: column;
-		gap: 0.6rem;
+		gap: 0.45rem;
 		align-items: flex-start;
-		padding: 1.1rem 1.05rem 1.25rem;
+		padding: 0.85rem 0.9rem 1rem;
 	}
 
 	.feedback-sent__title {

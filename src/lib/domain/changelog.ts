@@ -14,6 +14,23 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.32.0',
+		highlights: {
+			ru: [
+				'Тип подхода выбирается из четырёх: рабочий, разминка, дроп, отказ. Тап по номеру больше не крутит их подряд',
+				'В живой тренировке открывается история этого упражнения без ухода с экрана',
+				'Превью плана показывает суперсет и «или» отдельно, с кругами и лестницей как на сайте',
+				'В билдере удалённое упражнение можно вернуть одним тапом. Очередь синка больше не застревает на одной битой записи'
+			],
+			en: [
+				'Set type is a four-way pick: work, warm-up, drop, failure. Tapping the set number no longer cycles them',
+				'Live workout opens this exercise’s history without leaving the screen',
+				'Plan preview shows supersets and “or” groups clearly, with rounds and ladders like on the site',
+				'In the builder, a removed exercise comes back with one tap. Sync no longer stalls behind one bad outbox row'
+			]
+		}
+	},
+	{
 		version: '0.31.1',
 		highlights: {
 			ru: [
