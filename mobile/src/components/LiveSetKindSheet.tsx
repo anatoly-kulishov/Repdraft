@@ -1,14 +1,12 @@
 import { Trash2 } from 'lucide-react-native';
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { loggedSetKind, setKindMessageKey } from '@repdraft/domain/session';
+import { SET_KINDS, loggedSetKind, setKindMessageKey } from '@repdraft/domain/session';
 import type { LoggedSet, SetKind } from '@repdraft/domain/types';
 import { useLocale } from '../state/locale';
 import { useAppColors } from '../state/theme';
 import { fontFamily, radius, space, touchMin, type ColorPalette } from '../theme';
 import { BottomSheet } from './BottomSheet';
-
-const SET_KINDS: SetKind[] = ['work', 'warmup', 'drop', 'failure'];
 
 type Props = {
 	open: boolean;

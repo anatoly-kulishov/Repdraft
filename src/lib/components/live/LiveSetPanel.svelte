@@ -24,7 +24,7 @@
 		nextWeightHint,
 		weightAboveLast
 	} from '$lib/domain/sessionPayoff';
-	import { exerciseBestWeightKg, loggedSetKind, setKindMessageKey } from '$lib/domain/session';
+	import { SET_KINDS, exerciseBestWeightKg, loggedSetKind, setKindMessageKey } from '$lib/domain/session';
 	import type { AppLocale } from '$lib/i18n/locale';
 	import { translate } from '$lib/i18n/messages';
 	import { live } from '$lib/stores/live';
@@ -49,8 +49,6 @@
 		| { kind: 'actions' }
 		| { kind: 'note' }
 		| { kind: 'setMenu'; index: number };
-
-	const SET_KINDS: SetKind[] = ['work', 'warmup', 'drop', 'failure'];
 
 	let {
 		session,

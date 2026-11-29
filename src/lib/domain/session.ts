@@ -2,7 +2,7 @@ export {
 	loggedSetKind,
 	setKindMessageKey,
 	isProgressSet,
-	nextSetKind
+	SET_KINDS
 } from './sessionSetKind';
 
 export {

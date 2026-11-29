@@ -27,19 +27,5 @@ export function isProgressSet(set: LoggedSet): boolean {
 	return loggedSetKind(set) !== 'warmup';
 }
 
-export function nextSetKind(kind: SetKind): SetKind {
-	switch (kind) {
-		case 'work':
-			return 'warmup';
-		case 'warmup':
-			return 'drop';
-		case 'drop':
-			return 'failure';
-		case 'failure':
-			return 'work';
-		default: {
-			const _exhaustive: never = kind;
-			return _exhaustive;
-		}
-	}
-}
+/** Picker order in the live set sheet (web + RN). One copy on purpose. */
+export const SET_KINDS: readonly SetKind[] = ['work', 'warmup', 'drop', 'failure'];
