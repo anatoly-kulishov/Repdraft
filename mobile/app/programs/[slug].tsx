@@ -181,7 +181,12 @@ export default function ProgramDetailScreen() {
 function makeStyles(colors: ColorPalette) {
 	return StyleSheet.create({
 		scroll: { flex: 1, backgroundColor: colors.bg },
-		root: { padding: space.lg, gap: space.lg },
+		root: {
+			/* Web /programs @390: title→lead 26, section gap 16, sides 18. */
+			paddingTop: space.page + space.sm,
+			paddingHorizontal: space.page,
+			gap: space.lg
+		},
 		fallback: { flex: 1, backgroundColor: colors.bg },
 		head: { gap: space.sm },
 		tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },

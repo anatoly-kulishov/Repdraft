@@ -252,7 +252,11 @@ function makeStyles(colors: ColorPalette) {
 	return StyleSheet.create({
 		page: { flex: 1, backgroundColor: colors.bg },
 		scroll: { flex: 1 },
-		root: { padding: space.lg, gap: 24 },
+		root: {
+			paddingTop: space.lg,
+			paddingHorizontal: space.page,
+			gap: space.lg
+		},
 		toast: {
 			color: colors.accentText,
 			fontFamily: fontFamily.semibold,

@@ -61,7 +61,12 @@ export default function ProgressScreen() {
 function makeStyles(colors: ColorPalette) {
 	return StyleSheet.create({
 		scroll: { flex: 1, backgroundColor: colors.bg },
-		root: { padding: space.lg, gap: space.lg },
+		root: {
+			/* Web /progress @390: header→tabs ~10, block gap 16, sides 18. */
+			paddingTop: space.md,
+			paddingHorizontal: space.page,
+			gap: space.lg
+		},
 		lead: {
 			color: colors.muted,
 			fontSize: 14,

@@ -435,7 +435,11 @@ export default function CoachScreen() {
 function makeStyles(colors: ColorPalette) {
 	return StyleSheet.create({
 		scroll: { flex: 1, backgroundColor: colors.bg },
-		root: { padding: space.lg, gap: space.md },
+		root: {
+			paddingTop: space.lg,
+			paddingHorizontal: space.page,
+			gap: space.lg
+		},
 		lead: { color: colors.muted, fontSize: 15, lineHeight: 21, fontFamily: fontFamily.regular },
 		title: { color: colors.text, fontWeight: '800', fontSize: 17, fontFamily: fontFamily.extrabold },
 		meta: { color: colors.muted, fontSize: 14, fontFamily: fontFamily.regular },

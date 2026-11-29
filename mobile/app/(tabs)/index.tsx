@@ -112,8 +112,12 @@ export default function WorkoutsScreen() {
 function makeStyles(colors: ColorPalette) {
 	return StyleSheet.create({
 		flexList: { flex: 1 },
-		list: { flexGrow: 1, padding: space.lg },
-		wrap: { gap: 24, paddingBottom: space.sm },
+		list: {
+			flexGrow: 1,
+			paddingTop: space.lg,
+			paddingHorizontal: space.page
+		},
+		wrap: { gap: space.xl + space.xs, paddingBottom: space.sm },
 		syncBanner: {
 			backgroundColor: colors.accentDim,
 			borderColor: colors.accent

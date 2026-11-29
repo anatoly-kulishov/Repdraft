@@ -264,7 +264,13 @@ export default function HistoryListScreen() {
 
 function makeStyles(colors: ColorPalette) {
 	return StyleSheet.create({
-		root: { flex: 1, padding: space.lg, backgroundColor: colors.bg, gap: space.sm },
+		root: {
+			flex: 1,
+			paddingTop: space.md,
+			paddingHorizontal: space.page,
+			backgroundColor: colors.bg,
+			gap: space.sm
+		},
 		search: {
 			minHeight: touchMin,
 			borderRadius: radius.md,

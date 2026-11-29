@@ -489,7 +489,13 @@ export default function ExercisesScreen() {
 
 function makeStyles(colors: ColorPalette) {
 	return StyleSheet.create({
-	root: { flex: 1, padding: space.md, gap: space.sm, backgroundColor: colors.bg },
+	root: {
+		flex: 1,
+		paddingTop: space.md,
+		paddingHorizontal: space.page,
+		gap: space.sm,
+		backgroundColor: colors.bg
+	},
 	search: {
 		minHeight: touchMin,
 		borderRadius: radius.sm,

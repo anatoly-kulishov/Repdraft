@@ -87,7 +87,10 @@ export default function SettingsProScreen() {
 function makeStyles(colors: ColorPalette) {
 	return StyleSheet.create({
 		scroll: { flex: 1, backgroundColor: colors.bg },
-		root: { padding: space.lg },
+		root: {
+			paddingTop: space.lg,
+			paddingHorizontal: space.page
+		},
 		card: {
 			borderWidth: 1,
 			borderColor: colors.border,

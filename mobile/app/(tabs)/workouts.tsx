@@ -483,7 +483,12 @@ function makeStyles(colors: ColorPalette) {
 	return StyleSheet.create({
 		root: { flex: 1, backgroundColor: colors.bg },
 		flexList: { flex: 1 },
-		list: { flexGrow: 1, padding: space.lg, gap: space.sm },
+		list: {
+			flexGrow: 1,
+			paddingTop: space.md,
+			paddingHorizontal: space.page,
+			gap: space.sm
+		},
 		headerWrap: { gap: space.md, paddingBottom: space.sm },
 		leadHint: { ...type.meta, color: colors.muted },
 		cycleCard: {

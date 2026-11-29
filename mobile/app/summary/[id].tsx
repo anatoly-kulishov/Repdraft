@@ -252,7 +252,11 @@ function makeStyles(colors: ColorPalette) {
 	return StyleSheet.create({
 	root: { flex: 1, backgroundColor: colors.bg },
 	flex: { flex: 1 },
-		scroll: { padding: space.lg, gap: space.md },
+		scroll: {
+			paddingTop: space.lg,
+			paddingHorizontal: space.page,
+			gap: space.lg
+		},
 		hero: { alignItems: 'center', gap: space.md, paddingVertical: space.sm },
 		checkGlow: {
 			width: 72,

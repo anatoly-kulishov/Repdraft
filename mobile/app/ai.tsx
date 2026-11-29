@@ -386,7 +386,12 @@ function makeStyles(colors: ColorPalette) {
 	return StyleSheet.create({
 		root: { flex: 1, backgroundColor: colors.bg },
 		flex: { flex: 1 },
-		scroll: { padding: space.lg, gap: space.md, flexGrow: 1 },
+		scroll: {
+			paddingTop: space.sm,
+			paddingHorizontal: space.page,
+			gap: space.sm,
+			flexGrow: 1
+		},
 		title: { ...type.title, color: colors.text },
 		chips: {
 			flexDirection: 'row',

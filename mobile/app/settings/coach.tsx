@@ -35,6 +35,10 @@ export default function SettingsCoachScreen() {
 function makeStyles(bg: string) {
 	return StyleSheet.create({
 		scroll: { flex: 1, backgroundColor: bg },
-		root: { padding: space.lg, gap: space.md }
+		root: {
+			paddingTop: space.lg,
+			paddingHorizontal: space.page,
+			gap: space.md
+		}
 	});
 }
