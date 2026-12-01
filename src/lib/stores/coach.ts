@@ -70,27 +70,63 @@ export function generateInviteCode(random: () => number = Math.random): string {
 	return code;
 }
 
-function demoSession(index: number, now: Date): WorkoutSession {
-	const daysAgo = index * 2 + 1;
+type DemoHistory = {
+	/** Days since each session; index 0 is the most recent. */
+	days: number[];
+	/** Top-set load per session, oldest first is irrelevant — aligned with `days`. */
+	weights?: number[];
+	/** Exercise treated as the story of this client. */
+	exerciseId?: string;
+	/** Sessions where the exercise was skipped (aligned with `days`). */
+	skipped?: boolean[];
+	/** Every set closed the rep target (no "target missed" story). */
+	allReps?: boolean;
+	planName?: string;
+};
+
+/** Demo history per persona, so "add demo client" fills the morning queue. */
+const DEMO_HISTORIES: DemoHistory[] = [
+	// 1. Newcomer: joined, never trained.
+	{ days: [] },
+	// 2. Silent: two weeks without a session — churn risk.
+	{ days: [16, 19, 22, 26], weights: [40, 42.5, 45, 45], planName: 'Push' },
+	// 3. Stalled bench: same load closed four sessions in a row.
+	{ days: [1, 3, 5, 7, 9], weights: [60, 60, 60, 60, 60], allReps: true, planName: 'Push' },
+	// 4. Steady: recent sessions, load creeping up — nothing to do.
+	{ days: [1, 3, 6, 8], weights: [40, 42.5, 45, 47.5], allReps: true, planName: 'Pull' },
+	// 5. Skipping the accessory: skipped twice in the last three sessions.
+	{ days: [2, 5, 9], weights: [12, 12, 12], exerciseId: '0294', skipped: [true, false, true], planName: 'Arms' }
+];
+
+function demoSession(
+	clientIndex: number,
+	index: number,
+	now: Date,
+	history: DemoHistory
+): WorkoutSession {
+	const daysAgo = history.days[index] ?? index * 2 + 1;
 	const started = new Date(now.getTime() - daysAgo * DAY_MS);
 	const finished = new Date(started.getTime() + 55 * 60_000);
-	const weight = 40 + index * 5;
+	const weight = history.weights?.[index] ?? 40;
+	const skipped = history.skipped?.[index] ?? false;
+	const missedLastSet = !history.allReps && index % 3 !== 0;
 	return {
-		id: `demo-session-${index}`,
+		id: `demo-session-${clientIndex + 1}-${index + 1}`,
 		planId: null,
-		planName: index % 2 === 0 ? 'Push' : 'Pull',
+		planName: history.planName ?? (index % 2 === 0 ? 'Push' : 'Pull'),
 		startedAt: started.toISOString(),
 		finishedAt: finished.toISOString(),
 		exercises: [
 			{
-				exerciseId: '0025',
+				exerciseId: history.exerciseId ?? '0025',
 				targetSets: 3,
 				targetReps: 8,
 				restSec: 90,
+				skipped,
 				sets: [
 					{ weightKg: weight, reps: 8, completed: true },
 					{ weightKg: weight, reps: 8, completed: true },
-					{ weightKg: weight, reps: 6, completed: index % 3 !== 0 }
+					{ weightKg: weight, reps: missedLastSet ? 6 : 8, completed: !missedLastSet }
 				]
 			}
 		]
@@ -130,7 +166,8 @@ export const coachPreview = {
 			}),
 			now
 		);
-		const sessions = Array.from({ length: 6 }, (_, i) => demoSession(i, now));
+		const history = DEMO_HISTORIES[index % DEMO_HISTORIES.length] ?? { days: [] };
+		const sessions = history.days.map((_, i) => demoSession(index, i, now, history));
 		const client: DemoClient = {
 			link,
 			displayName: DEMO_NAMES[index % DEMO_NAMES.length] ?? `Клиент ${index + 1}`,

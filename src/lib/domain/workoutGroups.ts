@@ -92,6 +92,73 @@ export function altGroupMemberRole(
 	return 'middle';
 }
 
+/**
+ * Display tree for the plan preview. A superset wraps its sequential steps so the
+ * screen can draw one frame around them; pick-one (“or”) members nest inside a step
+ * instead of looking like separate top-level cards.
+ */
+export type PlanDisplayStep =
+	| { kind: 'exercise'; index: number }
+	| { kind: 'alternatives'; indexes: number[] };
+
+export type PlanDisplayBlock =
+	| { kind: 'solo'; index: number }
+	| { kind: 'pick-one'; indexes: number[] }
+	| { kind: 'superset'; indexes: number[]; steps: PlanDisplayStep[] };
+
+function indexRange(start: number, end: number): number[] {
+	return Array.from({ length: end - start + 1 }, (_, i) => start + i);
+}
+
+/** Split one superset run into steps: single exercises and nested “or” groups. */
+function supersetSteps(
+	exercises: { altGroupId?: string | null }[],
+	start: number,
+	end: number
+): PlanDisplayStep[] {
+	const steps: PlanDisplayStep[] = [];
+	let i = start;
+	while (i <= end) {
+		const ab = altGroupBounds(exercises, i);
+		if (ab && ab.start === i && ab.end > i && ab.end <= end) {
+			steps.push({ kind: 'alternatives', indexes: indexRange(i, ab.end) });
+			i = ab.end + 1;
+			continue;
+		}
+		steps.push({ kind: 'exercise', index: i });
+		i += 1;
+	}
+	return steps;
+}
+
+export function planDisplayBlocks(
+	exercises: { groupId?: string | null; altGroupId?: string | null }[]
+): PlanDisplayBlock[] {
+	const blocks: PlanDisplayBlock[] = [];
+	let i = 0;
+	while (i < exercises.length) {
+		const gb = groupBounds(exercises, i);
+		if (gb && gb.start === i && gb.end > i) {
+			blocks.push({
+				kind: 'superset',
+				indexes: indexRange(i, gb.end),
+				steps: supersetSteps(exercises, i, gb.end)
+			});
+			i = gb.end + 1;
+			continue;
+		}
+		const ab = altGroupBounds(exercises, i);
+		if (ab && ab.start === i && ab.end > i) {
+			blocks.push({ kind: 'pick-one', indexes: indexRange(i, ab.end) });
+			i = ab.end + 1;
+			continue;
+		}
+		blocks.push({ kind: 'solo', index: i });
+		i += 1;
+	}
+	return blocks;
+}
+
 /** Snap drag destination so items do not land inside group/or interiors. */
 function clampDragMoveIndex(
 	exercises: { groupId?: string | null; altGroupId?: string | null }[],
@@ -356,6 +423,58 @@ export function updateManySets(
 			return { ...rest, sets: next };
 		})
 	);
+}
+
+/** Guard: preview blocks keep one superset frame with nested pick-one steps. */
+export function runPlanDisplayBlocksSelfCheck(): void {
+	const row = (exerciseId: string, groupId?: string | null, altGroupId?: string | null) => ({
+		exerciseId,
+		groupId,
+		altGroupId
+	});
+
+	// The screenshot case: one superset, two of its steps are pick-one pairs.
+	const supersetWithAlts = [
+		row('a', 'g'),
+		row('b', 'g', 'o1'),
+		row('c', 'g', 'o1'),
+		row('d', 'g', 'o2'),
+		row('e', 'g', 'o2'),
+		row('f')
+	];
+	const blocks = planDisplayBlocks(supersetWithAlts);
+	if (blocks.length !== 2) throw new Error(`plan display: want 2 blocks, got ${blocks.length}`);
+	const [superBlock, soloBlock] = blocks;
+	if (superBlock?.kind !== 'superset') throw new Error('plan display: first block must be a superset');
+	if (superBlock.steps.length !== 3) {
+		throw new Error(`plan display: want 3 superset steps, got ${superBlock.steps.length}`);
+	}
+	const stepKinds = superBlock.steps.map((step) =>
+		step.kind === 'alternatives' ? `or:${step.indexes.join(',')}` : `ex:${step.index}`
+	);
+	const wantSteps = ['ex:0', 'or:1,2', 'or:3,4'];
+	if (stepKinds.join('|') !== wantSteps.join('|')) {
+		throw new Error(`plan display: steps ${stepKinds.join('|')}`);
+	}
+	if (soloBlock?.kind !== 'solo' || soloBlock.index !== 5) {
+		throw new Error('plan display: last row must stay solo');
+	}
+
+	// Standalone “or” block stays pick-one, next row solo.
+	const pickOne = planDisplayBlocks([row('a', null, 'o'), row('b', null, 'o'), row('c')]);
+	if (pickOne[0]?.kind !== 'pick-one') throw new Error('plan display: standalone or must be pick-one');
+	if (pickOne[1]?.kind !== 'solo') throw new Error('plan display: row after or must stay solo');
+
+	// Superset built from one “or” pair: a single pick-one step, not two steps.
+	const pairOnly = planDisplayBlocks([row('a', 'g', 'o'), row('b', 'g', 'o')]);
+	const pairBlock = pairOnly[0];
+	if (pairOnly.length !== 1 || pairBlock?.kind !== 'superset') {
+		throw new Error('plan display: pair-only superset must be one block');
+	}
+	const pairStep = pairBlock.steps[0];
+	if (pairBlock.steps.length !== 1 || pairStep?.kind !== 'alternatives') {
+		throw new Error('plan display: pair-only superset must be one alternatives step');
+	}
 }
 
 export function updateGroupRest(plan: WorkoutPlan, groupId: string, restSec: number): WorkoutPlan {

@@ -330,36 +330,38 @@
   {
     "slug": "coach-mode",
     "title": "Тренер и клиенты: как подключить клиента",
-    "excerpt": "Код приглашения, назначение плана и что именно видит тренер.",
+    "excerpt": "Код приглашения, назначение плана, очередь «кому написать» и что видит тренер.",
     "coverTone": "teal",
     "locale": "ru",
     "tags": [
       "тренер",
       "coach",
-      "аккаунт"
+      "аккаунт",
+      "очередь"
     ],
     "exerciseIds": [],
     "coverIcon": "users",
     "ctaHref": "/clients",
     "ctaLabelKey": "articles.ctaCoach",
-    "bodyMd": "Режим тренера работает на аккаунте: войти нужно и тренеру, и клиенту.\n\n![Тренер и клиенты в профиле](/images/articles/coach-client-profile.jpg)\n\n## Тренер\n\n1. Профиль → **«Тренер и клиенты»** → **«Кабинет тренера»**\n2. **«Создать код»** и передайте клиенту: скопировать или «Поделиться»\n3. Клиент подключится - появится в списке с последней тренировкой и итогами\n4. Карточка клиента → **«Назначить тренировку»** → выберите свой план\n\n![Кабинет тренера: приглашение и клиенты](/images/articles/coach-clients.jpg)\n\n## Клиент\n\n1. Профиль → **«Тренер и клиенты»** → **«Мой тренер»**\n2. Введите код из приглашения → **«Подключиться»**\n3. Назначенный план появится на Главной: **«Добавить план»** или **«Скрыть»**\n\n![Мой тренер: подключение по коду](/images/articles/coach-my-coach-sheet.jpg)\n\n## Что видит тренер\n\n- Завершённые тренировки и подходы\n- Назначение - **снимок плана**: правки тренера после назначения не меняют план клиента, и наоборот\n\n## Отключение\n\n- Клиент: «Мой тренер» → **«Отключиться»**\n- Тренер: карточка клиента → **«Отключить»**\n\nПосле отключения доступ к тренировкам закрывается, история остаётся у каждого."
+    "bodyMd": "Режим тренера работает на аккаунте: войти нужно и тренеру, и клиенту.\n\n![Тренер и клиенты в профиле](/images/articles/coach-client-profile.jpg)\n\n## Тренер\n\n1. Профиль → **«Тренер и клиенты»** → **«Кабинет тренера»**\n2. **«Создать код»** и передайте клиенту: скопировать или «Поделиться»\n3. Клиент подключится - появится в списке с последней тренировкой и итогами\n4. Карточка клиента → **«Назначить тренировку»** → выберите свой план\n\n![Кабинет тренера: приглашение и клиенты](/images/articles/coach-clients.jpg)\n\n## Клиент\n\n1. Профиль → **«Тренер и клиенты»** → **«Мой тренер»**\n2. Введите код из приглашения → **«Подключиться»**\n3. Назначенный план появится на Главной: **«Добавить план»** или **«Скрыть»**\n\n![Мой тренер: подключение по коду](/images/articles/coach-my-coach-sheet.jpg)\n\n## Что видит тренер\n\n- Завершённые тренировки и подходы\n- Назначение - **снимок плана**: правки тренера после назначения не меняют план клиента, и наоборот\n\n## Очередь на сегодня\n\nНад списком клиентов стоит очередь: кому написать первым.\n\n- **Подключился, но не начал** - ни одной тренировки\n- **Тишина** - 5 дней без тренировки, с 10 дней это риск уйти\n- **Застой** - вес стоит четыре тренировки подряд, очередь называет следующий шаг\n- **Мимо цели** - цель не закрыта дважды подряд, очередь предлагает снизить вес\n- **Пропуски** - упражнение пропущено в 2 из 3 тренировок, очередь предлагает замену\n\nВ карточке - причина и готовый текст сообщения с числами. **«Скопировать»** кладёт его в буфер, **«Отправить…»** открывает мессенджер - сообщение отправляете вы, приложение ничего не рассылает само. **«Скрыть до завтра»** убирает карточку до утра, а после отправки она отдыхает три дня.\n\n## Отключение\n\n- Клиент: «Мой тренер» → **«Отключиться»**\n- Тренер: карточка клиента → **«Отключить»**\n\nПосле отключения доступ к тренировкам закрывается, история остаётся у каждого."
   },
   {
     "slug": "coach-mode",
     "title": "Coach and clients: how to connect a client",
-    "excerpt": "Invite code, plan assignment, and exactly what a coach can see.",
+    "excerpt": "Invite code, plan assignment, a “who to message first” queue, and exactly what a coach can see.",
     "coverTone": "teal",
     "locale": "en",
     "tags": [
       "coach",
       "account",
-      "client"
+      "client",
+      "queue"
     ],
     "exerciseIds": [],
     "coverIcon": "users",
     "ctaHref": "/clients",
     "ctaLabelKey": "articles.ctaCoach",
-    "bodyMd": "Coach mode needs an account: both the coach and the client sign in.\n\n![Coach and clients in Profile](/images/articles/coach-client-profile.jpg)\n\n## Coach\n\n1. Profile → **Coach and clients** → **Coach dashboard**\n2. Tap **Create code** and share it with the client\n3. Once connected, the client appears in the list with their last workout and totals\n4. Open the client card → **Assign a workout** → pick one of your plans\n\n![Coach dashboard: invite card and clients](/images/articles/coach-clients.jpg)\n\n## Client\n\n1. Profile → **Coach and clients** → **My coach**\n2. Enter the invite code → **Connect**\n3. The assigned plan shows on Home: **Add plan** or **Hide**\n\n![My coach: connection sheet](/images/articles/coach-my-coach-sheet.jpg)\n\n## What the coach sees\n\n- Finished workouts and sets\n- The assignment is a **snapshot**: later edits on either side do not leak into the other account\n\n## Disconnect\n\n- Client: My coach → **Disconnect**\n- Coach: client card → **Disconnect**\n\nAccess closes after disconnecting; each side keeps its own history."
+    "bodyMd": "Coach mode needs an account: both the coach and the client sign in.\n\n![Coach and clients in Profile](/images/articles/coach-client-profile.jpg)\n\n## Coach\n\n1. Profile → **Coach and clients** → **Coach dashboard**\n2. Tap **Create code** and share it with the client\n3. Once connected, the client appears in the list with their last workout and totals\n4. Open the client card → **Assign a workout** → pick one of your plans\n\n![Coach dashboard: invite card and clients](/images/articles/coach-clients.jpg)\n\n## Client\n\n1. Profile → **Coach and clients** → **My coach**\n2. Enter the invite code → **Connect**\n3. The assigned plan shows on Home: **Add plan** or **Hide**\n\n![My coach: connection sheet](/images/articles/coach-my-coach-sheet.jpg)\n\n## What the coach sees\n\n- Finished workouts and sets\n- The assignment is a **snapshot**: later edits on either side do not leak into the other account\n\n## Today's queue\n\nAbove the client list sits a queue: who to message first.\n\n- **Signed up, never trained** - no workouts yet\n- **Quiet** - five days without a workout; ten days reads as churn risk\n- **Stalled** - the same load for four sessions; the card names the next step\n- **Missed target** - the rep target missed twice in a row; the card suggests a lighter load\n- **Skipped** - an exercise dropped in two of the last three sessions; the card offers a swap\n\nEach card carries the reason and a ready message with the numbers. **Copy** puts it on the clipboard, **Send…** opens a messenger - you send it, the app never messages anyone on its own. **Hide until tomorrow** parks the card, and after sending it rests for three days.\n\n## Disconnect\n\n- Client: My coach → **Disconnect**\n- Coach: client card → **Disconnect**\n\nAccess closes after disconnecting; each side keeps its own history."
   },
   {
     "slug": "ai-coach-hints",

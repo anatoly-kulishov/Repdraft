@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { t, type Locale } from '@repdraft/i18n/messages';
+import { t, translatePlural, type Locale } from '@repdraft/i18n/messages';
 
 const KEY = 'repdraft:locale';
 
@@ -8,6 +8,8 @@ type Ctx = {
 	locale: Locale;
 	setLocale: (locale: Locale) => void;
 	tt: (key: string, vars?: Record<string, string | number>) => string;
+	/** Plural-aware lookup: `base.one` / `base.few` / `base.many`. */
+	ttp: (key: string, n: number, vars?: Record<string, string | number>) => string;
 };
 
 const LocaleContext = createContext<Ctx | null>(null);
@@ -30,7 +32,9 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
 		() => ({
 			locale,
 			setLocale,
-			tt: (key: string, vars?: Record<string, string | number>) => t(locale, key, vars)
+			tt: (key: string, vars?: Record<string, string | number>) => t(locale, key, vars),
+			ttp: (key: string, n: number, vars?: Record<string, string | number>) =>
+				translatePlural(locale, key, n, vars)
 		}),
 		[locale, setLocale]
 	);

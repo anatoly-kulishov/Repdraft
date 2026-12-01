@@ -14,6 +14,23 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.32.1',
+		highlights: {
+			ru: [
+				'Тренер видит утреннюю очередь: кому написать первым, почему и с готовым текстом сообщения',
+				'Черновик копируется или уходит в мессенджер, но отправляет его тренер: приложение никого не рассылает само',
+				'Карточка закрывается на сегодня, а после отправки отдыхает три дня, чтобы не напоминать дважды',
+				'В превью плана суперсет - один блок с шагами, а альтернативы «или» стоят внутри шага'
+			],
+			en: [
+				'Trainers see a morning queue: who to message first, why, and with the text ready',
+				'The draft is copied or handed to a messenger, but the trainer sends it: the app never messages anyone on its own',
+				'A card hides for today, and after sending it rests for three days so the same nudge does not repeat',
+				'In the plan preview a superset is one block with steps, and the “or” alternatives sit inside a step'
+			]
+		}
+	},
+	{
 		version: '0.32.0',
 		highlights: {
 			ru: [

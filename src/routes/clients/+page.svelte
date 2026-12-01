@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '$lib/styles/blocks/coach.css';
 	import { goto } from '$app/navigation';
+	import { onMount } from 'svelte';
 	import AppButton from '$lib/components/AppButton.svelte';
 	import CoachAssignSheet from '$lib/components/coach/CoachAssignSheet.svelte';
 	import Spinner from '$lib/components/Spinner.svelte';
@@ -22,12 +23,19 @@
 		type CoachSessionSummary
 	} from '$lib/domain/coach';
 	import { formatKgInt } from '$lib/domain/format';
-	import type { ExerciseIndexItem } from '$lib/domain/types';
+	import { buildCoachQueue, type CoachQueueItem } from '$lib/domain/coachQueue';
+	import { exerciseName } from '$lib/domain/exerciseName';
+	import type { ExerciseIndexItem, WorkoutSession } from '$lib/domain/types';
 	import { formatRelativeDayShort } from '$lib/i18n/format';
 	import { translate } from '$lib/i18n/messages';
 	import { isSupabaseConfigured } from '$lib/supabase/client';
 	import { auth } from '$lib/stores/auth';
 	import { coachClientRows, coachPreview, coachPreviewState } from '$lib/stores/coach';
+	import {
+		coachQueue,
+		coachQueueState,
+		queueItemVisible
+	} from '$lib/stores/coachQueue';
 	import { resolvedLocale } from '$lib/stores/locale';
 	import { toasts } from '$lib/stores/toasts';
 	import {
@@ -469,6 +477,106 @@
 	function sessionsFor(row: Row): CoachRecentSession[] {
 		return cloud ? (cloudSessions[row.key] ?? []) : previewSessions(row.clientUserId);
 	}
+
+	/** Full sessions (per-set detail) only exist on the local/preview path. */
+	function previewFullSessions(clientUserId: string): WorkoutSession[] {
+		const client = $coachPreviewState.clients.find(
+			(entry) => entry.link.clientUserId === clientUserId
+		);
+		return client?.sessions.filter((session) => Boolean(session.finishedAt)) ?? [];
+	}
+
+	// ---- Morning queue: signal → draft → the coach sends it ----
+
+	let canShare = $state(false);
+	let queueExpanded = $state(false);
+
+	onMount(() => {
+		canShare = typeof navigator !== 'undefined' && 'share' in navigator;
+	});
+
+	let queueClients = $derived.by(() =>
+		rows.map((row) => ({
+			clientUserId: row.clientUserId,
+			label: row.label,
+			summary: row.summary,
+			sessions: cloud ? undefined : previewFullSessions(row.clientUserId)
+		}))
+	);
+
+	let queueAll = $derived(
+		buildCoachQueue(queueClients, {
+			bodyPartFor: (id) => indexById.get(id)?.body_part ?? null,
+			equipmentFor: (id) => indexById.get(id)?.equipment ?? null,
+			limit: 12
+		})
+	);
+
+	let queueVisible = $derived(
+		queueAll.filter((item) => queueItemVisible($coachQueueState, item.id))
+	);
+	let queueShown = $derived(queueExpanded ? queueVisible : queueVisible.slice(0, 3));
+	let queueRest = $derived(Math.max(0, queueVisible.length - 3));
+
+	// Exercise names make the deep drafts concrete; load the catalog only when needed.
+	$effect(() => {
+		if (indexById.size === 0 && queueAll.some((item) => item.exerciseId)) void ensureIndex();
+	});
+
+	function queueRow(item: CoachQueueItem): Row | null {
+		return rows.find((row) => row.clientUserId === item.clientUserId) ?? null;
+	}
+
+	function queueExerciseName(id: string | null): string {
+		const meta = id ? indexById.get(id) : null;
+		return meta ? exerciseName(meta, lang) : translate(lang, 'coach.queueThisExercise');
+	}
+
+	function queueDraft(item: CoachQueueItem): string {
+		const params: Record<string, string | number> = { ...item.draftParams };
+		if (item.exerciseId) params.exercise = queueExerciseName(item.exerciseId);
+		if (item.altExerciseId) params.alt = queueExerciseName(item.altExerciseId);
+		return translate(lang, item.draftKey, params);
+	}
+
+	async function copyQueueDraft(item: CoachQueueItem) {
+		try {
+			await navigator.clipboard.writeText(queueDraft(item));
+			coachQueue.markSent(item.id);
+			toasts.show(translate(lang, 'coach.queueCopied'), 'success');
+		} catch {
+			toasts.show(translate(lang, 'coach.inviteCopyFail'), 'error');
+		}
+	}
+
+	async function shareQueueDraft(item: CoachQueueItem) {
+		const text = queueDraft(item);
+		try {
+			await navigator.share({ text });
+			// Shared = the coach handed the text to their messenger.
+			coachQueue.markSent(item.id);
+		} catch {
+			/* dismissed the share sheet */
+		}
+	}
+
+	function hideQueueItem(item: CoachQueueItem) {
+		coachQueue.hideUntilTomorrow(item.id);
+		toasts.show(translate(lang, 'coach.queueHidden'), 'success');
+	}
+
+	async function openQueueClient(item: CoachQueueItem) {
+		const row = queueRow(item);
+		if (!row) return;
+		if (item.signal === 'newcomer') {
+			await openAssign(row);
+			return;
+		}
+		if (!expanded[row.key]) await toggleRow(row);
+		document
+			.getElementById(`client-${row.key}`)
+			?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+	}
 </script>
 
 <SeoHead title={translate(lang, 'coach.pageTitle')} noindex />
@@ -564,6 +672,94 @@
 			{/if}
 		</div>
 	{:else}
+		{#if queueVisible.length > 0}
+			<div class="coach-block coach-queue-block">
+				<div class="coach-list-head">
+					<h2 class="coach-block-title">{translate(lang, 'coach.queueTitle')}</h2>
+					<span class="coach-week">
+						{translate(lang, 'coach.queueCount', { n: queueVisible.length })}
+					</span>
+				</div>
+				<p class="coach-hint coach-queue-trust">{translate(lang, 'coach.queueTrust')}</p>
+				<ul class="panel coach-queue">
+					{#each queueShown as item (item.id)}
+						<li class="coach-queue-item">
+							<div class="coach-queue-head">
+								<span class="coach-avatar">{clientInitials(item.clientLabel)}</span>
+								<span class="coach-queue-copy">
+									<span class="coach-name">{item.clientLabel}</span>
+									<span
+										class="coach-queue-title"
+										class:coach-queue-title--risk={item.severity === 'risk'}
+									>
+										{translate(lang, item.titleKey, item.titleParams)}
+									</span>
+									<span class="coach-row-last">
+										{translate(lang, item.whyKey, item.whyParams)}
+									</span>
+								</span>
+								<span
+									class="coach-queue-dot"
+									class:coach-queue-dot--risk={item.severity === 'risk'}
+									aria-hidden="true"
+								></span>
+							</div>
+							<p class="coach-queue-draft">
+								<span class="coach-queue-draft-label">
+									{translate(lang, 'coach.queueDraftLabel')}
+								</span>
+								{queueDraft(item)}
+							</p>
+							<div class="coach-queue-actions">
+								<AppButton
+									variant="secondary"
+									class="coach-queue-action"
+									onclick={() => void copyQueueDraft(item)}
+								>
+									{translate(lang, 'coach.queueCopy')}
+								</AppButton>
+								{#if canShare}
+									<AppButton
+										variant="ghost"
+										class="coach-queue-action"
+										onclick={() => void shareQueueDraft(item)}
+									>
+										{translate(lang, 'coach.queueShare')}
+									</AppButton>
+								{/if}
+								<AppButton
+									variant="ghost"
+									class="coach-queue-action"
+									onclick={() => void openQueueClient(item)}
+								>
+									{item.signal === 'newcomer'
+										? translate(lang, 'coach.assignTitle')
+										: translate(lang, 'coach.queueOpen')}
+								</AppButton>
+								<button
+									type="button"
+									class="coach-queue-hide"
+									onclick={() => hideQueueItem(item)}
+								>
+									{translate(lang, 'coach.queueHide')}
+								</button>
+							</div>
+						</li>
+					{/each}
+				</ul>
+				{#if queueRest > 0 || queueExpanded}
+					<AppButton
+						variant="link"
+						class="coach-queue-more"
+						onclick={() => (queueExpanded = !queueExpanded)}
+					>
+						{queueExpanded
+							? translate(lang, 'coach.queueLess')
+							: translate(lang, 'coach.queueMore', { n: queueRest })}
+					</AppButton>
+				{/if}
+			</div>
+		{/if}
 		<div class="coach-block">
 			<div class="coach-list-head">
 				<h2 class="coach-block-title">
@@ -593,7 +789,11 @@
 					{@const isOpen = expanded[row.key] ?? false}
 					{@const activeWeek = row.summary.sessions7d > 0}
 					{@const recent = sessionsFor(row)}
-					<li class="coach-row" class:coach-row--divider={idx > 0}>
+					<li
+						class="coach-row"
+						class:coach-row--divider={idx > 0}
+						id={`client-${row.key}`}
+					>
 						<div class="coach-row-main">
 							<button
 								type="button"
