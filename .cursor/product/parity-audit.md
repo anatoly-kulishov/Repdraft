@@ -34,7 +34,7 @@
 | Цикл | `src/routes/cycle/+page.svelte` | `mobile/app/cycle.tsx` | ОК (нет тостов) |
 | AI | `src/routes/ai/+page.svelte` | `mobile/app/ai.tsx` | action |
 | Тренер (подсказки) | `src/routes/coach/+page.svelte` | `mobile/app/coach.tsx` | info (веб: недельные подходы и глубокие карточки; RN: 30-дневные доли) |
-| Клиенты | `src/routes/clients/+page.svelte` | `mobile/app/clients.tsx` + `src/coach/*` | action |
+| Клиенты | `src/routes/clients/+page.svelte` | `mobile/app/clients.tsx` + `src/coach/*` | action (очередь на сегодня есть на обоих; глубокие сигналы пока только там, где есть история по подходам) |
 | Статьи | `src/routes/articles/+page.svelte` | `mobile/app/articles.tsx` | ОК |
 | Статья | `src/routes/articles/[slug]/+page.svelte` | `mobile/app/articles/[slug].tsx` | ОК |
 | Вход | `src/routes/auth/+page.svelte` | `mobile/app/auth.tsx` | info |
