@@ -25,6 +25,7 @@ function compileDomain() {
 			'src/lib/domain/coach.ts',
 			'src/lib/domain/coachHints.ts',
 			'src/lib/domain/coachInsights.ts',
+			'src/lib/domain/coachQueue.ts',
 			'src/lib/domain/trainingLoad.ts',
 			'src/lib/domain/progressOverview.ts',
 			'src/lib/domain/feedback.ts',
@@ -46,6 +47,7 @@ function compileDomain() {
 			'src/lib/domain/sessionRating.ts',
 			'src/lib/domain/programs.ts',
 			'src/lib/domain/exercisePick.ts',
+			'src/lib/domain/workoutGroups.ts',
 			'src/lib/seo/alternates.ts',
 			'--ignoreConfig',
 			'--ignoreDeprecations',
@@ -80,6 +82,7 @@ function run() {
 	const coach = require(join(outDir, 'domain', 'coach.js'));
 	const coachHints = require(join(outDir, 'domain', 'coachHints.js'));
 	const coachInsights = require(join(outDir, 'domain', 'coachInsights.js'));
+	const coachQueue = require(join(outDir, 'domain', 'coachQueue.js'));
 	const trainingLoad = require(join(outDir, 'domain', 'trainingLoad.js'));
 	const progressOverview = require(join(outDir, 'domain', 'progressOverview.js'));
 	const feedback = require(join(outDir, 'domain', 'feedback.js'));
@@ -103,6 +106,7 @@ function run() {
 	const exercisePickDomain = require(join(outDir, 'domain', 'exercisePick.js'));
 	const alternates = require(join(outDir, 'seo', 'alternates.js'));
 	const workoutDefaults = require(join(outDir, 'domain', 'workoutDefaults.js'));
+	const workoutGroups = require(join(outDir, 'domain', 'workoutGroups.js'));
 	const catalog = JSON.parse(
 		readFileSync(join(root, 'static', 'data', 'exercises.index.json'), 'utf8')
 	);
@@ -115,6 +119,8 @@ function run() {
 	console.log('✓ coach hints self-check');
 	coachInsights.runCoachInsightsSelfCheck();
 	console.log('✓ coach insights self-check');
+	coachQueue.runCoachQueueSelfCheck();
+	console.log('✓ coach queue self-check');
 	trainingLoad.runTrainingLoadSelfCheck();
 	console.log('✓ training load self-check');
 	progressOverview.runProgressOverviewSelfCheck();
@@ -161,6 +167,8 @@ function run() {
 	console.log('✓ URL alternates self-check');
 	workoutDefaults.runWorkoutDefaultsSelfCheck();
 	console.log('✓ workout unit defaults self-check');
+	workoutGroups.runPlanDisplayBlocksSelfCheck();
+	console.log('✓ plan display blocks self-check');
 
 	// Real catalog: holds and steady cardio must open as time, plyo stays reps.
 	const measureById = new Map(catalog.map((row) => [row.id, row]));

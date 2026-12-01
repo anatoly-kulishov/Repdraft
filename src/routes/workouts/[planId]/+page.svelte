@@ -10,7 +10,7 @@
 	import { isCustomExerciseId } from '$lib/domain/customExercises';
 	import { exerciseMetaHint } from '$lib/domain/labels.ru';
 	import type { ExerciseIndexItem, ExerciseMeasure, WorkoutExercise, WorkoutPlan } from '$lib/domain/types';
-	import { altGroupMemberRole, formatExercisePrescription, formatLadderLabel, groupMemberRole, hasLadderScheme, measureOf, planExerciseSlotCount, planPrescribedSetCount, planTargetSummary } from '$lib/domain/workout';
+	import { formatExercisePrescription, formatLadderLabel, hasLadderScheme, measureOf, planDisplayBlocks, planExerciseSlotCount, planPrescribedSetCount, planTargetSummary } from '$lib/domain/workout';
 	import { translate, translatePlural } from '$lib/i18n/messages';
 	import { cycleProgressNow } from '$lib/domain/cycle';
 	import { cycle } from '$lib/stores/cycle';
@@ -65,6 +65,17 @@
 	}
 	let showPreviewStartCoachmark = $derived(shouldShowCoachmark($onboarding, 'preview.start'));
 	let plan = $state<WorkoutPlan | null>(null);
+	let exercises = $derived(plan?.exercises ?? []);
+	/** Supersets wrap their steps; nested “or” pairs become pick-one steps. */
+	let blocks = $derived(planDisplayBlocks(exercises));
+	function roundsCount(index: number): number {
+		return Math.max(0, exercises[index]?.sets ?? 0);
+	}
+	/** Inside a superset the rounds live in the block header, so a step shows reps only. */
+	function stepReps(item: WorkoutExercise): string {
+		if (hasLadderScheme(item) && item.repsScheme) return formatLadderLabel(item.repsScheme);
+		return `${item.reps} ${repsUnit(item)}`;
+	}
 	let indexById = $state<Map<string, ExerciseIndexItem>>(
 		peekedIndex ? new Map(peekedIndex.map((item) => [item.id, item])) : new Map()
 	);
@@ -181,6 +192,87 @@
 	</AppButton>
 {/snippet}
 
+{#snippet previewRow(index: number, inGroup: boolean)}
+	{@const item = exercises[index]!}
+	{@const meta = indexById.get(item.exerciseId) ?? null}
+	{#if meta}
+		{@const title = exerciseName(meta, lang)}
+		{@const isCustomMeta = isCustomExerciseId(meta.id)}
+		{@const detailHref = isCustomMeta
+			? undefined
+			: `/exercise/${meta.id}?from=${encodeURIComponent(fromPath)}`}
+		<div class="workout-preview-row">
+			{#if isCustomMeta}
+				<div
+					class="workout-preview-thumb-btn media-well workout-preview-thumb !h-auto !min-h-[48px] !min-w-[48px] !p-0"
+					aria-hidden="true"
+				>
+					<img
+						src={`/${meta.image}`}
+						alt=""
+						width="120"
+						height="120"
+						loading="lazy"
+						decoding="async"
+					/>
+				</div>
+			{:else}
+				<AppButton
+					variant="ghost"
+					class="workout-preview-thumb-btn media-well workout-preview-thumb !h-auto !min-h-[48px] !min-w-[48px] !p-0"
+					aria-label={translate(lang, 'exercise.openTechnique', { name: title })}
+					onclick={() => {
+						technique = {
+							id: meta.id,
+							title,
+							hint: exerciseMetaHint(meta, lang),
+							image: meta.image
+						};
+					}}
+				>
+					<img
+						src={`/${meta.image}`}
+						alt=""
+						width="120"
+						height="120"
+						loading="lazy"
+						decoding="async"
+					/>
+				</AppButton>
+			{/if}
+			<a class="workout-preview-row-main" href={detailHref}>
+				<div class="workout-preview-row-body">
+					<p class="workout-preview-row-title">{title}</p>
+					<p class="workout-preview-row-sub tabular-nums">
+						{#if inGroup}
+							{stepReps(item)}
+						{:else}
+							{prescription(item)}
+						{/if}
+						<span class="workout-preview-row-dot" aria-hidden="true">·</span>
+						{exerciseMetaHint(meta, lang)}
+					</p>
+				</div>
+				{#if !isCustomMeta}
+					<span class="workout-preview-chevron" aria-hidden="true">
+						<LucideIcon icon={ChevronRight} size={ICON_BUTTON} />
+					</span>
+				{/if}
+			</a>
+		</div>
+	{:else}
+		<div class="workout-preview-row is-static">
+			<span class="media-well workout-preview-thumb is-placeholder" aria-hidden="true"></span>
+			<div class="workout-preview-row-body">
+				<p class="workout-preview-row-title">{item.exerciseId}</p>
+				<p class="workout-preview-row-sub tabular-nums">
+					{inGroup ? stepReps(item) : prescription(item)}
+				</p>
+			</div>
+		</div>
+	{/if}
+{/snippet}
+
 <SeoHead title={plan?.name ?? translate(lang, 'preview.title')} noindex />
 
 {#if loading}
@@ -250,118 +342,71 @@
 		/>
 
 		<ul class="workout-preview-list">
-			{#each plan.exercises as item, index (item.exerciseId + '-' + index)}
-				{@const meta = indexById.get(item.exerciseId) ?? null}
-				{@const role = groupMemberRole(plan.exercises, index)}
-				{@const altRole = altGroupMemberRole(plan.exercises, index)}
-				<li
-					class="workout-preview-item"
-					class:is-group={role !== 'solo'}
-					class:is-group-first={role === 'first'}
-					class:is-group-middle={role === 'middle'}
-					class:is-group-last={role === 'last'}
-					class:is-or={altRole !== 'solo'}
-					class:is-or-first={altRole === 'first'}
-					class:is-or-middle={altRole === 'middle'}
-					class:is-or-last={altRole === 'last'}
-				>
-					{#if role === 'first'}
-						<p class="workout-preview-group-badge">{translate(lang, 'builder.supersetBadge')}</p>
-					{/if}
-					{#if altRole === 'first'}
-						<p class="workout-preview-or-badge">{translate(lang, 'builder.orBadge')}</p>
-					{/if}
-					{#if altRole === 'middle' || altRole === 'last'}
-						<p class="workout-preview-or-divider" aria-hidden="true">
-							{translate(lang, 'builder.orDivider')}
+			{#each blocks as block, blockIndex (blockIndex)}
+				{#if block.kind === 'superset'}
+					<li class="workout-preview-block is-superset">
+						<p class="workout-preview-block-head">
+							<span class="workout-preview-block-badge">
+								{translate(lang, 'builder.supersetBadge')}
+							</span>
+							<span class="workout-preview-block-meta">
+								{translatePlural(lang, 'preview.roundsCount', roundsCount(block.indexes[0]!))}
+							</span>
 						</p>
-					{/if}
-					{#if meta}
-						{@const title = exerciseName(meta, lang)}
-						{@const isCustomMeta = isCustomExerciseId(meta.id)}
-						{@const detailHref = isCustomMeta
-							? undefined
-							: `/exercise/${meta.id}?from=${encodeURIComponent(fromPath)}`}
-						<div class="workout-preview-row">
-							{#if isCustomMeta}
-								<div
-									class="workout-preview-thumb-btn media-well workout-preview-thumb !h-auto !min-h-[48px] !min-w-[48px] !p-0"
-									aria-hidden="true"
-								>
-									<img
-										src={`/${meta.image}`}
-										alt=""
-										width="120"
-										height="120"
-										loading="lazy"
-										decoding="async"
-									/>
-								</div>
-							{:else}
-								<AppButton
-									variant="ghost"
-									class="workout-preview-thumb-btn media-well workout-preview-thumb !h-auto !min-h-[48px] !min-w-[48px] !p-0"
-									aria-label={translate(lang, 'exercise.openTechnique', { name: title })}
-									onclick={() => {
-										technique = {
-											id: meta.id,
-											title,
-											hint: exerciseMetaHint(meta, lang),
-											image: meta.image
-										};
-									}}
-								>
-									<img
-										src={`/${meta.image}`}
-										alt=""
-										width="120"
-										height="120"
-										loading="lazy"
-										decoding="async"
-									/>
-								</AppButton>
-							{/if}
-							<a class="workout-preview-row-main" href={detailHref}>
-								<div class="workout-preview-row-body">
-									<p class="workout-preview-row-title">{title}</p>
-									<p class="workout-preview-row-sub tabular-nums">
-										{#if role === 'solo'}
-											{prescription(item)}
-										{:else if role === 'first'}
-											{item.sets}
-											{translate(lang, 'builder.rounds').toLowerCase()} ·
-											{#if hasLadderScheme(item) && item.repsScheme}
-												{formatLadderLabel(item.repsScheme)}
-											{:else}
-												{item.reps}
-												{repsUnit(item)}
-											{/if}
-										{:else if hasLadderScheme(item) && item.repsScheme}
-											{formatLadderLabel(item.repsScheme)}
-										{:else}
-											{item.reps} {repsUnit(item)}
-										{/if}
-										<span class="workout-preview-row-dot" aria-hidden="true">·</span>
-										{exerciseMetaHint(meta, lang)}
-									</p>
-								</div>
-								{#if !isCustomMeta}
-									<span class="workout-preview-chevron" aria-hidden="true">
-										<LucideIcon icon={ChevronRight} size={ICON_BUTTON} />
+						<ol class="workout-preview-steps">
+							{#each block.steps as step, stepIndex (stepIndex)}
+								<li class="workout-preview-step">
+									<span class="workout-preview-step-rail" aria-hidden="true">
+										<span class="workout-preview-step-num">{stepIndex + 1}</span>
 									</span>
-								{/if}
-							</a>
-						</div>
-					{:else}
-						<div class="workout-preview-row is-static">
-							<span class="media-well workout-preview-thumb is-placeholder" aria-hidden="true"></span>
-							<div class="workout-preview-row-body">
-								<p class="workout-preview-row-title">{item.exerciseId}</p>
-								<p class="workout-preview-row-sub tabular-nums">{prescription(item)}</p>
-							</div>
-						</div>
-					{/if}
-				</li>
+									<div class="workout-preview-step-body">
+										{#if step.kind === 'alternatives'}
+											<div class="workout-preview-alts">
+												<p class="workout-preview-alts-head">
+													<span>{translate(lang, 'builder.orBadge')}</span>
+													<span>{translate(lang, 'builder.or', { n: step.indexes.length })}</span>
+												</p>
+												{#each step.indexes as index, altIndex (index)}
+													{#if altIndex > 0}
+														<p class="workout-preview-or-divider" aria-hidden="true">
+															{translate(lang, 'builder.orDivider')}
+														</p>
+													{/if}
+													{@render previewRow(index, true)}
+												{/each}
+											</div>
+										{:else}
+											{@render previewRow(step.index, true)}
+										{/if}
+									</div>
+								</li>
+							{/each}
+						</ol>
+					</li>
+				{:else if block.kind === 'pick-one'}
+					<li class="workout-preview-block is-alts">
+						<p class="workout-preview-block-head is-alts">
+							<span class="workout-preview-block-badge is-or">
+								{translate(lang, 'builder.orBadge')}
+							</span>
+							<span class="workout-preview-block-meta">
+								{translate(lang, 'builder.or', { n: block.indexes.length })}
+							</span>
+						</p>
+						{#each block.indexes as index, altIndex (index)}
+							{#if altIndex > 0}
+								<p class="workout-preview-or-divider" aria-hidden="true">
+									{translate(lang, 'builder.orDivider')}
+								</p>
+							{/if}
+							{@render previewRow(index, false)}
+						{/each}
+					</li>
+				{:else}
+					<li class="workout-preview-item">
+						{@render previewRow(block.index, false)}
+					</li>
+				{/if}
 			{/each}
 		</ul>
 

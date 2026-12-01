@@ -2524,108 +2524,165 @@ button.live-panel-thumb {
 	}
 }
 
-.workout-preview-item.is-group {
-	display: flex;
-	flex-direction: column;
-	gap: 0;
-	border: 1px solid color-mix(in srgb, var(--color-accent) 28%, var(--color-border));
+/* ---- Plan preview blocks: superset frame with nested pick-one steps ---- */
+
+.workout-preview-block {
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-panel);
 	background: var(--color-surface);
 	overflow: hidden;
 }
 
-.workout-preview-item.is-group-first {
-	border-radius: var(--radius-panel) var(--radius-panel) 0 0;
-	margin-bottom: -0.5rem;
+.workout-preview-block.is-superset {
+	border-color: color-mix(in srgb, var(--color-accent) 32%, var(--color-border));
 }
 
-.workout-preview-item.is-group-middle {
-	border-radius: 0;
-	border-top: 0;
-	margin-bottom: -0.5rem;
-}
-
-.workout-preview-item.is-group-last {
-	border-radius: 0 0 var(--radius-panel) var(--radius-panel);
-	border-top: 0;
-}
-
-.workout-preview-group-badge {
+.workout-preview-block-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
 	margin: 0;
-	padding: 0.45rem 0.75rem 0.15rem;
+	padding: 0.45rem 0.75rem;
+	background: color-mix(in srgb, var(--color-accent) 8%, var(--color-surface));
+	border-bottom: 1px solid color-mix(in srgb, var(--color-accent) 20%, var(--color-border));
+}
+
+.workout-preview-block-head.is-alts {
+	background: color-mix(in srgb, var(--color-surface-muted) 70%, var(--color-surface));
+	border-bottom-color: color-mix(in srgb, var(--color-border) 90%, transparent);
+}
+
+.workout-preview-block-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
 	font-size: 0.6875rem;
 	font-weight: 700;
-	letter-spacing: -0.01em;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
 	color: var(--color-accent-text);
 }
 
-.workout-preview-or-badge {
-	margin: 0;
-	padding: 0.45rem 0.75rem 0.15rem;
-	font-size: 0.75rem;
-	font-weight: 600;
-	letter-spacing: -0.01em;
-	text-transform: none;
+.workout-preview-block-badge.is-or {
 	color: var(--color-muted);
 }
 
-.workout-preview-or-divider {
-	margin: 0;
-	padding: 0.2rem 0.75rem;
-	text-align: center;
+.workout-preview-block-meta {
 	font-size: 0.75rem;
-	font-weight: 550;
-	letter-spacing: -0.01em;
-	text-transform: none;
+	font-weight: 500;
 	color: var(--color-muted);
-	line-height: 1.2;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
 }
 
-.workout-preview-item.is-or {
+.workout-preview-steps {
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.workout-preview-step {
+	display: grid;
+	grid-template-columns: 1.5rem minmax(0, 1fr);
+	gap: 0.15rem;
+	padding: 0.3rem 0.4rem 0.3rem 0.35rem;
+}
+
+.workout-preview-step + .workout-preview-step {
+	border-top: 1px solid color-mix(in srgb, var(--color-border) 80%, transparent);
+}
+
+.workout-preview-step-rail {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding-top: 0.85rem;
+}
+
+.workout-preview-step-num {
+	display: inline-grid;
+	place-items: center;
+	width: 1.15rem;
+	height: 1.15rem;
+	border-radius: 999px;
+	background: var(--color-accent-muted);
+	color: var(--color-accent-text);
+	font-size: 0.625rem;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+
+.workout-preview-step-body {
+	min-width: 0;
+}
+
+.workout-preview-step .workout-preview-row {
+	--media-native: 3.5rem;
+	padding: 0.5rem 0.35rem 0.5rem 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+}
+
+.workout-preview-step .workout-preview-row:hover {
+	background: color-mix(in srgb, var(--color-accent-muted) 45%, transparent);
+}
+
+.workout-preview-alts {
 	border: 1px solid color-mix(in srgb, var(--color-border) 90%, var(--color-muted));
-	background: color-mix(in srgb, var(--color-surface-muted) 35%, var(--color-surface));
+	border-radius: var(--radius-control);
+	background: color-mix(in srgb, var(--color-surface-muted) 55%, var(--color-surface));
 	overflow: hidden;
 }
 
-.workout-preview-item.is-or-first {
-	border-radius: var(--radius-panel) var(--radius-panel) 0 0;
-	margin-bottom: -0.5rem;
+.workout-preview-alts-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	margin: 0;
+	padding: 0.35rem 0.6rem;
+	border-bottom: 1px solid color-mix(in srgb, var(--color-border) 85%, transparent);
+	font-size: 0.6875rem;
+	font-weight: 600;
+	color: var(--color-muted);
 }
 
-.workout-preview-item.is-or-middle {
-	border-radius: 0;
-	border-top: 0;
-	margin-bottom: -0.5rem;
-}
-
-.workout-preview-item.is-or-last {
-	border-radius: 0 0 var(--radius-panel) var(--radius-panel);
-	border-top: 0;
-}
-
-.workout-preview-item.is-or .workout-preview-row {
+.workout-preview-alts .workout-preview-row,
+.workout-preview-block.is-alts > .workout-preview-row {
 	border: 0;
 	border-radius: 0;
 	background: transparent;
+	padding: 0.5rem 0.6rem;
+	--media-native: 3.5rem;
 }
 
-.workout-preview-item.is-or-middle .workout-preview-row,
-.workout-preview-item.is-or-last .workout-preview-row {
-	border-top: 1px solid color-mix(in srgb, var(--color-border) 85%, transparent);
+.workout-preview-alts .workout-preview-row:hover,
+.workout-preview-block.is-alts > .workout-preview-row:hover {
+	background: color-mix(in srgb, var(--color-accent-muted) 40%, transparent);
 }
 
-.workout-preview-item.is-group .workout-preview-row {
-	border: 0;
-	border-radius: 0;
-	background: transparent;
+.workout-preview-or-divider {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin: 0;
+	padding: 0.1rem 0.6rem;
+	font-size: 0.6875rem;
+	font-weight: 600;
+	line-height: 1.2;
+	color: var(--color-muted);
 }
 
-.workout-preview-item.is-group .workout-preview-row:hover {
-	background: color-mix(in srgb, var(--color-accent-muted) 55%, var(--color-surface));
-}
-
-.workout-preview-item.is-group-middle .workout-preview-row,
-.workout-preview-item.is-group-last .workout-preview-row {
-	border-top: 1px solid color-mix(in srgb, var(--color-border) 85%, transparent);
+.workout-preview-or-divider::before,
+.workout-preview-or-divider::after {
+	content: '';
+	flex: 1;
+	height: 1px;
+	background: color-mix(in srgb, var(--color-border) 90%, transparent);
 }
 
 .workout-preview-row {

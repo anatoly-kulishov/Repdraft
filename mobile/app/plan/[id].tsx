@@ -9,12 +9,11 @@ import {
 } from '@repdraft/domain/session';
 import type { WorkoutExercise, WorkoutPlan } from '@repdraft/domain/types';
 import {
-	altGroupMemberRole,
 	formatExercisePrescription,
 	formatLadderLabel,
-	groupMemberRole,
 	hasLadderScheme,
 	measureOf,
+	planDisplayBlocks,
 	planExerciseSlotCount,
 	planPrescribedSetCount,
 	planTargetSummary
@@ -48,7 +47,7 @@ export default function PlanPreviewScreen() {
 	const { id: idParam } = useLocalSearchParams<{ id: string }>();
 	const id = routeParam(idParam);
 	const router = useRouter();
-	const { locale, tt } = useLocale();
+	const { locale, tt, ttp } = useLocale();
 	const colors = useAppColors();
 	const styles = useMemo(() => makeStyles(colors), [colors]);
 	const bottomPad = useBottomChromePad(space.md);
@@ -141,6 +140,68 @@ export default function PlanPreviewScreen() {
 	const muscles = planTargetSummary(plan, indexById, locale);
 	const sets = planPrescribedSetCount(plan);
 	const slots = planExerciseSlotCount(plan);
+	const planExercises = plan.exercises;
+	/** Supersets wrap their steps; nested “or” pairs become pick-one steps. */
+	const blocks = planDisplayBlocks(planExercises);
+
+	function stepReps(ex: WorkoutExercise, measure: ReturnType<typeof measureOf>): string {
+		const unit =
+			measure === 'seconds'
+				? tt('common.sec')
+				: measure === 'minutes'
+					? tt('common.min')
+					: tt('builder.reps').toLowerCase();
+		if (hasLadderScheme(ex) && ex.repsScheme) return formatLadderLabel(ex.repsScheme);
+		return `${ex.reps} ${unit}`;
+	}
+
+	function renderRowBody(index: number, inGroup: boolean) {
+		const ex = planExercises[index]!;
+		const item = getIndexItem(ex.exerciseId);
+		const metaHint = item ? exerciseMetaHint(item, locale) : '';
+		const measure = measureOf(ex, item);
+		return (
+			<View style={inGroup ? styles.groupRow : styles.cardRow}>
+				<CatalogThumb imagePath={item?.image} size={inGroup ? 48 : 56} rounded={radius.sm} />
+				<View style={styles.cardBody}>
+					<Text style={styles.cardTitle} numberOfLines={2}>
+						{exerciseDisplayName(ex.exerciseId, locale)}
+					</Text>
+					<Text style={styles.cardMeta}>
+						{inGroup
+							? stepReps(ex, measure)
+							: formatExercisePrescription(
+									{ ...ex, measure },
+									{ seconds: tt('common.sec'), minutes: tt('common.min') }
+								)}{' '}
+						· {metaHint || item?.equipment || '-'}
+					</Text>
+				</View>
+			</View>
+		);
+	}
+
+	function renderRow(index: number, inGroup: boolean) {
+		const ex = planExercises[index]!;
+		return (
+			<Pressable
+				style={({ pressed }) => pressed && styles.pressed}
+				onPress={() => router.push(`/exercise/${ex.exerciseId}`)}
+			>
+				{renderRowBody(index, inGroup)}
+			</Pressable>
+		);
+	}
+
+	function renderOrDivider() {
+		return (
+			<View style={styles.orDivider} accessibilityElementsHidden>
+				<View style={styles.orLine} />
+				<Text style={styles.orText}>{tt('builder.orDivider')}</Text>
+				<View style={styles.orLine} />
+			</View>
+		);
+	}
 
 	return (
 		<View style={styles.root}>
@@ -181,57 +242,85 @@ export default function PlanPreviewScreen() {
 						}}
 					/>
 				) : null}
-				{plan.exercises.map((ex, i) => {
-					const gRole = groupMemberRole(plan.exercises, i);
-					const aRole = altGroupMemberRole(plan.exercises, i);
-					const item = getIndexItem(ex.exerciseId);
-					const metaHint = item ? exerciseMetaHint(item, locale) : '';
-					const measure = measureOf(ex, item);
-					const group = gRole !== 'solo';
-					const orGroup = aRole !== 'solo';
-					return (
-						<View key={`${ex.exerciseId}-${i}`}>
-							{gRole === 'first' ? (
-								<Text style={styles.badge}>{tt('builder.supersetBadge')}</Text>
-							) : null}
-							{aRole === 'first' ? (
-								<Text style={styles.orBadge}>{tt('builder.orBadge')}</Text>
-							) : null}
-							{aRole === 'middle' || aRole === 'last' ? (
-								<Text style={styles.orDivider} accessibilityElementsHidden>
-									{tt('builder.orDivider')}
-								</Text>
-							) : null}
-							<Pressable
-								style={({ pressed }) => pressed && styles.pressed}
-								onPress={() => router.push(`/exercise/${ex.exerciseId}`)}
-							>
-								<Panel
-									style={[
-										styles.card,
-										group && styles.cardGroup,
-										gRole === 'first' && styles.cardGroupFirst,
-										gRole === 'last' && styles.cardGroupLast,
-										orGroup && styles.cardOr,
-										aRole === 'first' && styles.cardOrFirst,
-										aRole === 'last' && styles.cardOrLast
-									]}
-								>
-									<View style={styles.cardRow}>
-										<CatalogThumb imagePath={item?.image} size={56} rounded={radius.sm} />
-										<View style={styles.cardBody}>
-											<Text style={styles.cardTitle} numberOfLines={2}>
-												{exerciseDisplayName(ex.exerciseId, locale)}
-											</Text>
-											<Text style={styles.cardMeta}>
-												{groupPrescription(ex, gRole, measure, tt)} ·{' '}
-												{metaHint || item?.equipment || '-'}
-											</Text>
+				{blocks.map((block, blockIndex) => {
+					if (block.kind === 'superset') {
+						const rounds = planExercises[block.indexes[0] ?? 0]?.sets ?? 0;
+						return (
+							<View key={`superset-${blockIndex}`} style={styles.block}>
+								<View style={styles.blockHead}>
+									<Text style={styles.blockBadge}>{tt('builder.supersetBadge')}</Text>
+									<Text style={styles.blockMeta}>
+										{ttp('preview.roundsCount', rounds)}
+									</Text>
+								</View>
+								{block.steps.map((step, stepIndex) => (
+									<View
+										key={`step-${blockIndex}-${stepIndex}`}
+										style={[styles.step, stepIndex > 0 && styles.stepDivider]}
+									>
+										<View style={styles.stepRail}>
+											<View style={styles.stepNum}>
+												<Text style={styles.stepNumText}>{stepIndex + 1}</Text>
+											</View>
+										</View>
+										<View style={styles.stepBody}>
+											{step.kind === 'alternatives' ? (
+												<View style={styles.alts}>
+													<View style={styles.altsHead}>
+														<Text style={styles.altsHeadText}>
+															{tt('builder.orBadge')}
+														</Text>
+														<Text style={styles.altsHeadText}>
+															{tt('builder.or', { n: step.indexes.length })}
+														</Text>
+													</View>
+													{step.indexes.map((index, altIndex) => (
+														<View key={`alt-${index}`}>
+															{altIndex > 0 ? renderOrDivider() : null}
+															{renderRow(index, true)}
+														</View>
+													))}
+												</View>
+											) : (
+												renderRow(step.index, true)
+											)}
 										</View>
 									</View>
-								</Panel>
-							</Pressable>
-						</View>
+								))}
+							</View>
+						);
+					}
+					if (block.kind === 'pick-one') {
+						return (
+							<View key={`or-${blockIndex}`} style={styles.block}>
+								<View style={[styles.blockHead, styles.blockHeadNeutral]}>
+									<Text style={[styles.blockBadge, styles.blockBadgeMuted]}>
+										{tt('builder.orBadge')}
+									</Text>
+									<Text style={styles.blockMeta}>
+										{tt('builder.or', { n: block.indexes.length })}
+									</Text>
+								</View>
+								{block.indexes.map((index, altIndex) => (
+									<View key={`pick-${index}`}>
+										{altIndex > 0 ? renderOrDivider() : null}
+										{renderRow(index, false)}
+									</View>
+								))}
+							</View>
+						);
+					}
+					return (
+						<Pressable
+							key={`solo-${block.index}`}
+							style={({ pressed }) => pressed && styles.pressed}
+							onPress={() => {
+								const ex = plan.exercises[block.index];
+								if (ex) router.push(`/exercise/${ex.exerciseId}`);
+							}}
+						>
+							<Panel style={styles.card}>{renderRowBody(block.index, false)}</Panel>
+						</Pressable>
 					);
 				})}
 			</ScrollView>
@@ -256,35 +345,6 @@ export default function PlanPreviewScreen() {
 			</View>
 		</View>
 	);
-}
-
-function groupPrescription(
-	ex: WorkoutExercise,
-	role: ReturnType<typeof groupMemberRole>,
-	measure: ReturnType<typeof measureOf>,
-	tt: (key: string, vars?: Record<string, string | number>) => string
-): string {
-	const unit =
-		measure === 'seconds'
-			? tt('common.sec')
-			: measure === 'minutes'
-				? tt('common.min')
-				: tt('builder.reps').toLowerCase();
-	if (role === 'solo') {
-		return formatExercisePrescription(
-			{ ...ex, measure },
-			{ seconds: tt('common.sec'), minutes: tt('common.min') }
-		);
-	}
-	if (role === 'first') {
-		const load =
-			hasLadderScheme(ex) && ex.repsScheme
-				? formatLadderLabel(ex.repsScheme)
-				: `${ex.reps} ${unit}`;
-		return `${ex.sets} ${tt('builder.rounds').toLowerCase()} · ${load}`;
-	}
-	if (hasLadderScheme(ex) && ex.repsScheme) return formatLadderLabel(ex.repsScheme);
-	return `${ex.reps} ${unit}`;
 }
 
 function makeStyles(colors: ColorPalette) {
@@ -327,45 +387,99 @@ function makeStyles(colors: ColorPalette) {
 			fontFamily: fontFamily.semibold
 		},
 		card: { minHeight: touchMin, gap: space.xs },
-		cardGroup: {
-			borderLeftWidth: 3,
-			borderLeftColor: colors.accent,
-			marginLeft: 2
-		},
-		cardGroupFirst: { borderTopLeftRadius: radius.md },
-		cardGroupLast: { marginBottom: space.xs },
-		cardOr: {
-			borderLeftWidth: 3,
-			borderLeftColor: colors.secondary
-		},
-		cardOrFirst: {},
-		cardOrLast: { marginBottom: space.xs },
 		cardRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+		groupRow: {
+			flexDirection: 'row',
+			alignItems: 'center',
+			gap: space.md,
+			paddingHorizontal: space.sm,
+			paddingVertical: space.xs
+		},
 		cardBody: { flex: 1, gap: space.xs },
 		pressed: { opacity: 0.85 },
-		badge: {
-			color: colors.accentLink,
-			fontSize: 11,
-			fontWeight: '800',
-			fontFamily: fontFamily.extrabold,
-			marginBottom: 2,
-			marginTop: space.xs
+		block: {
+			borderWidth: 1,
+			borderColor: colors.border,
+			borderRadius: radius.md,
+			backgroundColor: colors.panel,
+			overflow: 'hidden'
 		},
-		orBadge: {
-			color: colors.secondary,
+		blockHead: {
+			flexDirection: 'row',
+			alignItems: 'center',
+			justifyContent: 'space-between',
+			gap: space.sm,
+			paddingHorizontal: space.md,
+			paddingVertical: 6,
+			backgroundColor: colors.accentDim,
+			borderBottomWidth: 1,
+			borderBottomColor: colors.divider
+		},
+		blockHeadNeutral: { backgroundColor: colors.panelRaised },
+		blockBadge: {
+			color: colors.accentText,
 			fontSize: 11,
 			fontWeight: '800',
-			fontFamily: fontFamily.extrabold,
-			marginBottom: 2,
-			marginTop: space.xs
+			letterSpacing: 0.4,
+			textTransform: 'uppercase',
+			fontFamily: fontFamily.extrabold
+		},
+		blockBadgeMuted: { color: colors.muted },
+		blockMeta: { color: colors.muted, fontSize: 12, fontFamily: fontFamily.medium },
+		step: { flexDirection: 'row', paddingVertical: space.xs },
+		stepDivider: { borderTopWidth: 1, borderTopColor: colors.divider },
+		stepRail: { width: 22, alignItems: 'center', paddingTop: 14 },
+		stepNum: {
+			width: 18,
+			height: 18,
+			borderRadius: 9,
+			backgroundColor: colors.accentDim,
+			alignItems: 'center',
+			justifyContent: 'center'
+		},
+		stepNumText: {
+			color: colors.accentText,
+			fontSize: 10,
+			fontWeight: '700',
+			fontFamily: fontFamily.bold
+		},
+		stepBody: { flex: 1, minWidth: 0 },
+		alts: {
+			borderWidth: 1,
+			borderColor: colors.border,
+			borderRadius: radius.control,
+			backgroundColor: colors.panelRaised,
+			marginRight: space.xs,
+			overflow: 'hidden'
+		},
+		altsHead: {
+			flexDirection: 'row',
+			alignItems: 'center',
+			justifyContent: 'space-between',
+			gap: space.sm,
+			paddingHorizontal: space.sm,
+			paddingVertical: 4,
+			borderBottomWidth: 1,
+			borderBottomColor: colors.divider
+		},
+		altsHeadText: {
+			color: colors.muted,
+			fontSize: 11,
+			fontWeight: '600',
+			fontFamily: fontFamily.semibold
 		},
 		orDivider: {
+			flexDirection: 'row',
+			alignItems: 'center',
+			gap: space.sm,
+			paddingHorizontal: space.sm
+		},
+		orLine: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: colors.divider },
+		orText: {
 			color: colors.muted,
-			fontSize: 12,
-			fontWeight: '700',
-			fontFamily: fontFamily.bold,
-			textAlign: 'center',
-			marginVertical: 2
+			fontSize: 11,
+			fontWeight: '600',
+			fontFamily: fontFamily.semibold
 		},
 		cardTitle: { color: colors.text, fontSize: 16, fontWeight: '700', fontFamily: fontFamily.bold },
 		cardMeta: { color: colors.muted, fontFamily: fontFamily.regular },

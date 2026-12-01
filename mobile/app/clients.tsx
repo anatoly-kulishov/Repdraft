@@ -16,6 +16,7 @@ import { ClientSessionSheet } from '../src/coach/ClientSessionSheet';
 import { ClientsHeader } from '../src/coach/ClientsHeader';
 import { ClientsList } from '../src/coach/ClientsList';
 import { ClientsSkeleton } from '../src/coach/ClientsSkeleton';
+import { CoachQueue } from '../src/coach/CoachQueue';
 import { InviteCard } from '../src/coach/InviteCard';
 import { InviteSheets } from '../src/coach/InviteSheets';
 import { useCoachClients } from '../src/coach/useCoachClients';
@@ -168,6 +169,14 @@ export default function ClientsScreen() {
 					</View>
 				) : (
 					<View style={styles.listBlock}>
+						<CoachQueue
+							rows={coach.rows}
+							onToast={setAssignToast}
+							onOpen={(row) => {
+								if (!coach.expanded[row.key]) void coach.toggleRow(row);
+							}}
+							onAssign={(row) => void openAssign(row)}
+						/>
 						{coach.rows.length > 4 ? (
 							<TextInput
 								value={query}
