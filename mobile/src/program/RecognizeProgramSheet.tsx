@@ -82,8 +82,9 @@ export function RecognizeProgramSheet({ open, onDismiss }: Props) {
 				headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' }
 			});
 			if (!res.ok) return false;
-			const body = (await res.json()) as { pro?: boolean };
-			return Boolean(body.pro);
+			const body = (await res.json()) as { pro?: boolean; allowed?: boolean };
+			/* `allowed` folds identity + policy; `pro` is the billing flag. */
+			return Boolean(body.allowed ?? body.pro);
 		} catch {
 			return false;
 		}
@@ -106,7 +107,7 @@ export function RecognizeProgramSheet({ open, onDismiss }: Props) {
 			body: form
 		});
 		const body = (await res.json().catch(() => null)) as
-			| { ok?: boolean; code?: string; program?: RecognizedProgram }
+			| { ok?: boolean; code?: string; program?: RecognizedProgram; proUpgrade?: boolean }
 			| null;
 
 		if (res.status === 403 || body?.code === 'needPro') {
@@ -117,8 +118,12 @@ export function RecognizeProgramSheet({ open, onDismiss }: Props) {
 		if (!res.ok || !body?.ok || !body.program) {
 			const code = body?.code;
 			setErrorKey(
-				code === 'too_large'
-					? 'recognize.tooLarge'
+				code === 'rate_limit'
+					? body?.proUpgrade
+						? 'recognize.quotaFree'
+						: 'recognize.quota'
+					: code === 'too_large'
+						? 'recognize.tooLarge'
 					: code === 'no_program'
 						? 'recognize.noProgram'
 						: code === 'needAuth'

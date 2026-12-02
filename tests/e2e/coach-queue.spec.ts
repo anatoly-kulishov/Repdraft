@@ -16,7 +16,9 @@ function session(
 	opts: { weightKg: number; planName: string; skipped?: boolean }
 ) {
 	const started = new Date(Date.now() - daysAgo * DAY);
-	started.setUTCHours(9, 0, 0, 0);
+	/* Midnight, not 09:00: the queue counts whole days, and a fixture that lands
+	   later than "now" in the day reads as N-1 before 09:00 UTC. */
+	started.setUTCHours(0, 0, 0, 0);
 	return {
 		id,
 		planId: null,

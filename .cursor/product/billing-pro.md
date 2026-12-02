@@ -1,6 +1,18 @@
 # Repdraft Pro (billing + recognize)
 
-Pro v1 opens **program recognition** (photo / Excel → plan draft). Sacred loop, CSV history import, coach, and text `/ai` draft stay free. Text AI has a **daily quota** (default 10, shared with builder tune); photo recognition has its own cap (default 4/day) because the vision model costs ~10x a text call. Excel/CSV import is parsed locally and is never capped.
+All model calls are one access class: program recognition (photo / Excel → plan draft) and the text AI (plan draft, smart tune, builder tune). Sacred loop, CSV history import, coach and manual planning never call a model, so they stay free regardless of the policy below.
+
+**Temporary access policy (`AI_ACCESS_POLICY`, default `auth`).** While the client base is small, every **signed-in** account gets the AI features; billing is not consulted and no fake Pro badge is shown. A guest is still refused (401), so anonymous traffic cannot spend tokens.
+
+Free accounts are capped harder than Pro on every AI path (per account, per UTC day):
+
+| Path | Free | Pro | Env |
+|---|---|---|---|
+| Text: plan + smart tune + builder tune (one shared bucket) | 3 | 10 | `AI_FREE_PLAN_DAILY_LIMIT` / `AI_PLAN_DAILY_LIMIT` |
+| Photo recognition (vision, ~10x a text call) | 1 | 4 | `AI_FREE_RECOGNIZE_DAILY_LIMIT` / `AI_RECOGNIZE_DAILY_LIMIT` |
+| Excel/CSV import | unlimited (parsed locally) | unlimited | - |
+
+A free 429 carries `proUpgrade: true` and the free-specific copy (`aiDraft.rateLimitFree`, `recognize.quotaFree`) so the wall points at Pro instead of a dead end. Switching to `AI_ACCESS_POLICY=pro` restores the paywall with no code change; `open` is the self-host / local Ollama mode (Pro caps, no identity).
 
 ## Clients
 
@@ -8,7 +20,9 @@ Pro v1 opens **program recognition** (photo / Excel → plan draft). Sacred loop
 |---------|----------|
 | Web `/auth` | Pro card for signed-in users only; month/year checkout |
 | RN Profile | Status + «Оформить на сайте» (`WebBrowser` → `/auth?billing=1#pro`) |
-| Web `/ai`, empty workouts, RN `/ai` / empty workouts | Recognize entry; paywall without Pro |
+| Web `/ai`, RN `/ai` | Text draft form for a signed-in account; guest → sign-in card. Under `access=pro` a free user sees the Pro card instead. RN sends the session token, so the gate sees the account, not the IP |
+| Web plan preview, builder | AI tune entry hidden by `aiLocked()` (provider + identity + policy) instead of failing with 401/403 |
+| Recognize entry (web `/ai`, empty workouts, RN `/ai`) | Sheet probes `/api/ai/recognize-plan` → `allowed` (identity under `auth`, entitlement under `pro`); paywall only when refused |
 
 No native IAP in v1 (App Store / Play Billing deferred).
 
@@ -20,10 +34,10 @@ No native IAP in v1 (App Store / Play Billing deferred).
 | `POST /api/billing/webhook/yookassa` | Re-fetches payment via API; checks `paid` + amount; upserts entitlement |
 | `POST /api/billing/webhook/stripe` | Signed Stripe events → entitlement |
 | `GET/POST /api/billing/status`, `portal` | Status + manage/cancel |
-| `POST /api/ai/recognize-plan` | Auth + `userHasPro`; photo → vision + `aiRecognizeQuota` (429 `rate_limit`), Excel/CSV → exceljs, no quota |
-| `POST /api/ai/plan`, `/api/ai/tune`, `/api/ai/tune-plan` | Free; `aiDailyQuota` (one bucket, in-memory per instance) |
+| `POST /api/ai/plan`, `/api/ai/tune`, `/api/ai/tune-plan` | `requireAi` (policy gate + tier) → tiered `aiDailyQuota` → model |
+| `POST /api/ai/recognize-plan` | Auth (always, quota is per user) + `aiUserAccess`; photo → vision + tiered `aiRecognizeQuota` (429 `rate_limit`), Excel/CSV → exceljs, no quota |
 
-Domain: [`src/lib/domain/entitlement.ts`](../../src/lib/domain/entitlement.ts), [`recognizeProgram.ts`](../../src/lib/domain/recognizeProgram.ts). Gate: [`userHasPro`](../../src/lib/server/billing/requirePro.ts).
+Domain: [`src/lib/domain/entitlement.ts`](../../src/lib/domain/entitlement.ts), [`aiAccess.ts`](../../src/lib/domain/aiAccess.ts), [`recognizeProgram.ts`](../../src/lib/domain/recognizeProgram.ts). Gates: [`userHasPro`](../../src/lib/server/billing/requirePro.ts), [`requireAi`](../../src/lib/server/ai/requireAi.ts).
 
 ## Ops checklist
 
@@ -79,7 +93,10 @@ Domain: [`src/lib/domain/entitlement.ts`](../../src/lib/domain/entitlement.ts), 
 
 ## Known product rules
 
-- Pro unlocks **photo/Excel recognize** only. Text `/ai` + tune stay free (daily quota).
+- Policy lives in `domain/aiAccess` (`open` / `auth` / `pro`), resolved by `server/ai/requireAi`. Default `auth`: any signed-in account passes, guests get 401 `code: 'auth'` before the quota is spent. Under `pro` a signed-in free user gets 403 `code: 'pro'`.
+- Recognition always needs a session (its quota is keyed by user id); under `auth` the entitlement is only used to pick the tier, under `pro` it also gates. `GET /api/ai/recognize-plan` returns `pro` (billing truth), `allowed` (what the sheets gate on) and `tier`.
+- Quota tiers are separate in-memory buckets: a free call never consumes the Pro allowance of the same account. `requireAi` resolves the tier once per request (`userHasPro`), so a paid row immediately lifts every AI path.
+- Flipping `AI_ACCESS_POLICY=pro` is the whole migration back to paid AI; there is no schema or client change.
 - Photo recognition is capped per account (`AI_RECOGNIZE_DAILY_LIMIT`, default 4). 429 → `recognize.quota` in the sheet, which points the athlete to Excel/CSV. A failed recognition still spends the call (the model ran), except `unavailable`, which is refunded.
 - YooKassa is one-shot: cancel marks `canceled`, access until `current_period_end`. Renew stacks onto an open period; same `payment.id` is idempotent.
 - RN opens web checkout (`/auth/pro`); no native IAP in v1.

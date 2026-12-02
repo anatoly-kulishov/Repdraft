@@ -32,8 +32,20 @@ test.describe('API and error surfaces', () => {
 	}) => {
 		const aiStatus = await request.get('/api/ai/plan');
 		expect([200, 503]).toContain(aiStatus.status());
-		const aiBody = (await aiStatus.json()) as { available?: boolean };
+		const aiBody = (await aiStatus.json()) as { available?: boolean; access?: string };
 		if (aiStatus.status() === 503) expect(aiBody.available).toBe(false);
+		// Default policy: a signed-in account is enough, billing is not checked.
+		expect(aiBody.access).toBe('auth');
+
+		// Without cloud there is no session to verify, so the honest answer is
+		// "unavailable" - not a free pass for a guest with a valid brief.
+		const gatedBrief = await request.post('/api/ai/plan', {
+			data: { brief: 'всё тело, 60 минут, штанга' },
+			headers: { 'content-type': 'application/json' }
+		});
+		expect(gatedBrief.status()).toBe(503);
+		const gatedBody = (await gatedBrief.json()) as { code?: string };
+		expect(gatedBody.code).toBe('unavailable');
 
 		const invalidBrief = await request.post('/api/ai/plan', {
 			data: '{not json',

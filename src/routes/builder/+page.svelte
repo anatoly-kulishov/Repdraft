@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { aiLocked } from '$lib/api/aiClient';
 	import AppButton from '$lib/components/AppButton.svelte';
 	import AppInput from '$lib/components/AppInput.svelte';
 	import AppLabel from '$lib/components/AppLabel.svelte';
@@ -145,9 +146,7 @@
 				return;
 			}
 			try {
-				const res = await fetch('/api/ai/plan');
-				const data = (await res.json()) as { available?: boolean };
-				aiTuneAvailable = Boolean(data.available);
+				aiTuneAvailable = !(await aiLocked());
 			} catch {
 				aiTuneAvailable = false;
 			}

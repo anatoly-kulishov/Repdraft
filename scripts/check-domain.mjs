@@ -36,6 +36,7 @@ function compileDomain() {
 			'src/lib/domain/sessionPayoff.ts',
 			'src/lib/domain/networkError.ts',
 			'src/lib/domain/entitlement.ts',
+			'src/lib/domain/aiAccess.ts',
 			'src/lib/domain/recognizeProgram.ts',
 			'src/lib/domain/planTune.ts',
 			'src/lib/domain/homeKit.ts',
@@ -93,6 +94,7 @@ function run() {
 	const sessionPayoff = require(join(outDir, 'domain', 'sessionPayoff.js'));
 	const networkError = require(join(outDir, 'domain', 'networkError.js'));
 	const entitlement = require(join(outDir, 'domain', 'entitlement.js'));
+	const aiAccess = require(join(outDir, 'domain', 'aiAccess.js'));
 	const recognizeProgram = require(join(outDir, 'domain', 'recognizeProgram.js'));
 	const planTune = require(join(outDir, 'domain', 'planTune.js'));
 	const homeKit = require(join(outDir, 'domain', 'homeKit.js'));
@@ -141,6 +143,8 @@ function run() {
 	console.log('✓ network error self-check');
 	entitlement.runEntitlementSelfCheck();
 	console.log('✓ entitlement self-check');
+	aiAccess.runAiAccessSelfCheck();
+	console.log('✓ ai access self-check');
 	recognizeProgram.runRecognizeProgramSelfCheck();
 	console.log('✓ recognize program self-check');
 	planTune.runPlanTuneSelfCheck();

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { aiFetch, aiGateFailure } from '$lib/api/aiClient';
 	import AppButton from '$lib/components/AppButton.svelte';
 	import AppLabel from '$lib/components/AppLabel.svelte';
 	import AppTextarea from '$lib/components/AppTextarea.svelte';
@@ -184,7 +185,7 @@
 		busy = true;
 		result = null;
 		try {
-			const res = await fetch('/api/ai/tune-plan', {
+			const res = await aiFetch('/api/ai/tune-plan', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
@@ -196,13 +197,22 @@
 				ok?: boolean;
 				plan?: { name?: string; summary?: string; exercises?: unknown };
 				code?: string;
+				proUpgrade?: boolean;
 			};
 			if (myGen !== gen) return;
 			const rows = toRows(data.plan?.exercises);
 			if (!res.ok || !data.ok || rows.length === 0) {
 				cooldownUntil = Date.now() + RETRY_COOLDOWN_MS;
+				const gate = aiGateFailure(res.status, data.code);
+				if (gate) {
+					toasts.show(translate(lang, gate), 'error');
+					return;
+				}
 				if (res.status === 429 || data.code === 'rate_limit') {
-					toasts.show(translate(lang, 'aiDraft.rateLimit'), 'error');
+					toasts.show(
+						translate(lang, data.proUpgrade ? 'aiDraft.rateLimitFree' : 'aiDraft.rateLimit'),
+						'error'
+					);
 					return;
 				}
 				if (res.status === 503 || data.code === 'unavailable') {

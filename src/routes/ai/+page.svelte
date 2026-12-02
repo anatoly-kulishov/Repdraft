@@ -28,12 +28,21 @@
 		startSpeechDictation,
 		type DictationSession
 	} from '$lib/browser/speechDictation';
+	import {
+		aiFetch,
+		aiGateFailure,
+		fetchAiAvailability,
+		fetchProAccess,
+		type AiAccess,
+		type AiGateFailureKey
+	} from '$lib/api/aiClient';
 	import { loadExerciseIndex } from '$lib/data/loadExercises';
 	import { createEmptyDraft } from '$lib/domain/workout';
 	import { labelTarget } from '$lib/domain/labels.ru';
 	import type { AppLocale } from '$lib/i18n/locale';
 	import { translate } from '$lib/i18n/messages';
 	import SeoHead from '$lib/seo/SeoHead.svelte';
+	import { auth } from '$lib/stores/auth';
 	import { draft } from '$lib/stores/draft';
 	import { resolvedLocale } from '$lib/stores/locale';
 	import { toasts } from '$lib/stores/toasts';
@@ -111,8 +120,18 @@
 
 	type GenerateErr = {
 		ok: false;
-		code: 'unavailable' | 'invalid_brief' | 'invalid_plan' | 'upstream' | 'rate_limit';
+		code:
+			| 'unavailable'
+			| 'invalid_brief'
+			| 'invalid_plan'
+			| 'upstream'
+			| 'rate_limit'
+			| 'auth'
+			| 'pro';
 		error?: string;
+		limit?: number;
+		/** Free tier hit its smaller cap: the copy points at Pro. */
+		proUpgrade?: boolean;
 	};
 
 	type IndexItem = {
@@ -199,6 +218,12 @@
 	let offline = $state(false);
 	let available = $state<boolean | null>(null);
 	let providerName = $state<string | null>(null);
+	/** Server policy: `open` (no identity), `auth` (signed in) or `pro` (paid). */
+	let access = $state<AiAccess>('auth');
+	/** null = unknown (billing status failed); the server gate still decides. */
+	let proAccess = $state<boolean | null>(null);
+	/** Set when the route itself answered 401/403: the form is replaced by the gate. */
+	let gateKey = $state<AiGateFailureKey>(null);
 	let fieldError = $state<string | null>(null);
 	let plan = $state<PlanPayload | null>(null);
 	let planMeta = $state<{ provider: string; model: string; dropped: number } | null>(null);
@@ -245,6 +270,14 @@
 		writeAiDraftSession({ brief, plan, planMeta });
 	});
 
+	/** Sign-in / sign-out changes the answer: re-read the entitlement either way. */
+	$effect(() => {
+		if (!browser) return;
+		void access;
+		void $auth.user?.id;
+		void syncProAccess();
+	});
+
 	export const snapshot: Snapshot<AiDraftSnap> = {
 		capture: () => ({ brief, plan, planMeta }),
 		restore: (value) => {
@@ -267,15 +300,24 @@
 			providerName = null;
 			return;
 		}
-		try {
-			const res = await fetch('/api/ai/plan');
-			const data = (await res.json()) as { available?: boolean; provider?: string };
-			available = Boolean(data.available);
-			providerName = data.provider ?? null;
-		} catch {
-			available = false;
-			providerName = null;
+		const info = await fetchAiAvailability();
+		available = info.available;
+		providerName = info.provider;
+		access = info.access;
+	}
+
+	/** Pro state for this screen; the server re-checks it on every AI call. */
+	async function syncProAccess() {
+		/* Signing in clears the 401 wall without a reload. */
+		if (signedIn && gateKey === 'ai.needAuth') gateKey = null;
+		/* Only the paid policy needs billing; `auth` must not cost an extra request. */
+		if (access !== 'pro') {
+			proAccess = null;
+			return;
 		}
+		proAccess = await fetchProAccess();
+		/* A fresh entitlement clears a stale 403 (expired token, checkout return). */
+		if (proAccess) gateKey = null;
 	}
 
 	function stopDictation() {
@@ -396,7 +438,14 @@
 			case 'invalid_plan':
 				return err.error || translate(lang, 'aiDraft.generateFailed');
 			case 'rate_limit':
-				return translate(lang, 'aiDraft.rateLimit');
+				return translate(
+					lang,
+					err.proUpgrade ? 'aiDraft.rateLimitFree' : 'aiDraft.rateLimit'
+				);
+			case 'auth':
+				return translate(lang, 'ai.needAuth');
+			case 'pro':
+				return translate(lang, 'ai.proRequired');
 			case 'upstream':
 			default:
 				return translate(lang, 'aiDraft.upstreamError');
@@ -469,15 +518,20 @@
 				: withProfile;
 		busy = true;
 		try {
-			const res = await fetch('/api/ai/plan', {
+			const res = await aiFetch('/api/ai/plan', {
 				method: 'POST',
-				headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({ brief: requestBrief })
 			});
 			const data = (await res.json()) as GenerateOk | GenerateErr;
 			if (!res.ok || !data.ok) {
 				const err = data as GenerateErr;
 				if (err.code === 'unavailable') available = false;
+				const gate = aiGateFailure(res.status, err.code);
+				if (gate) {
+					gateKey = gate;
+					return;
+				}
 				fieldError = localizeError(err);
 				return;
 			}
@@ -544,6 +598,18 @@
 
 	let checking = $derived(available === null && !offline);
 	let blocked = $derived(offline || available === false);
+	let signedIn = $derived(Boolean($auth.user));
+	/** Sign-in wall: the policy needs an identity and this visitor has none. */
+	let gateSignIn = $derived(
+		gateKey === 'ai.needAuth' || (access !== 'open' && $auth.sessionKnown && !signedIn)
+	);
+	/** Pro wall: only the paid policy can ask, and only from a signed-in user. */
+	let gatePro = $derived(
+		gateKey === 'ai.proRequired' ||
+			(access === 'pro' && $auth.sessionKnown && signedIn && proAccess === false)
+	);
+	/** Paywall instead of a form that would answer 401/403. */
+	let locked = $derived(gateSignIn || gatePro);
 	let charCount = $derived(brief.length);
 	let planMinutes = $derived(plan ? estimatePlanMinutes(plan.exercises) : 0);
 </script>
@@ -564,6 +630,14 @@
 			description={translate(lang, 'aiDraft.lead')}
 			actionHref="/workouts"
 			actionLabel={translate(lang, 'aiDraft.back')}
+		/>
+	{:else if locked}
+		<EmptyState
+			centered
+			title={translate(lang, gateSignIn ? 'ai.needAuth' : 'ai.proLockedTitle')}
+			description={translate(lang, 'ai.proLockedLead')}
+			actionHref={gateSignIn ? '/auth' : '/auth/pro'}
+			actionLabel={translate(lang, gateSignIn ? 'ai.proLockedSignIn' : 'ai.proLockedCta')}
 		/>
 	{:else}
 		<div class="ai-draft-page__ai-bar" class:ai-draft-page__ai-bar--compact={Boolean(plan)} aria-live="polite">

@@ -244,6 +244,8 @@ const ru: Dict = {
 	'recognize.tooLarge': 'Файл слишком большой',
 	'recognize.quota':
 		'Лимит распознаваний по фото на сегодня исчерпан. Excel или CSV можно загрузить без ограничений, фото можно загрузить завтра',
+	'recognize.quotaFree':
+		'Бесплатный лимит распознаваний по фото на сегодня исчерпан. Excel или CSV можно загрузить без ограничений, с Pro фото можно чаще',
 	'planTune.cta': 'Подстроить под сегодня',
 	'planTune.title': 'Подстроить тренировку',
 	'planTune.lead': 'Что болит или на чём сделать акцент?',
@@ -660,6 +662,8 @@ const ru: Dict = {
 	'aiDraft.generateFailed': 'Не удалось сгенерировать план',
 	'aiDraft.upstreamError': 'Ошибка провайдера. Попробуй ещё раз.',
 	'aiDraft.rateLimit': 'Лимит ИИ на сегодня исчерпан. Завтра снова будет доступен.',
+	'aiDraft.rateLimitFree':
+		'Бесплатный лимит ИИ на сегодня исчерпан. Завтра он обновится, а с Pro запросов больше.',
 	'aiDraft.dropped': 'отброшено id: {n}',
 	'aiDraft.back': 'К тренировкам',
 	'aiDraft.examplesTitle': 'Шаблоны',
@@ -1788,6 +1792,15 @@ const ru: Dict = {
 	'ai.open': 'ИИ-черновик',
 	'ai.title': 'Черновик с ИИ',
 	'ai.unavailable': 'ИИ сейчас недоступен',
+	'ai.needAuth': 'Войдите в аккаунт, чтобы пользоваться ИИ',
+	'ai.signInLead':
+		'ИИ-функции расходуют токены модели, поэтому доступны только из аккаунта - так мы видим, кто сколько тратит. Вход бесплатный.',
+	'ai.proRequired': 'ИИ-функции входят в Repdraft Pro',
+	'ai.proLockedTitle': 'ИИ-функции в Repdraft Pro',
+	'ai.proLockedLead':
+		'Генерация плана, подстройка под сегодня и распознавание программы расходуют токены модели, поэтому входят в Pro. Планы, тренировки, история и прогресс остаются бесплатными.',
+	'ai.proLockedCta': 'Оформить Pro',
+	'ai.proLockedSignIn': 'Войти в аккаунт',
 	'builder.add': 'Добавить упражнения',
 	'builder.added': 'Добавлено',
 	'builder.alreadyInPlan': 'Уже в плане',
@@ -2347,6 +2360,8 @@ const en: Dict = {
 	'recognize.tooLarge': 'File is too large',
 	'recognize.quota':
 		'Today’s photo recognition limit is used up. Excel and CSV still work without limits, photos reset tomorrow',
+	'recognize.quotaFree':
+		'The free photo recognition limit for today is used up. Excel and CSV still work without limits; Pro gets more photos',
 	'recognize.noProgram': 'No program found in this file',
 	'planTune.cta': 'Tune for today',
 	'planTune.title': 'Tune this workout',
@@ -2757,6 +2772,8 @@ const en: Dict = {
 	'aiDraft.generateFailed': 'Could not generate a plan',
 	'aiDraft.upstreamError': 'Provider error. Try again.',
 	'aiDraft.rateLimit': 'AI limit for today is used up. It resets tomorrow.',
+	'aiDraft.rateLimitFree':
+		'The free AI limit for today is used up. It resets tomorrow; Pro gets more requests.',
 	'aiDraft.dropped': 'dropped ids: {n}',
 	'aiDraft.back': 'Back to workouts',
 	'aiDraft.examplesTitle': 'Templates',
@@ -3884,6 +3901,15 @@ const en: Dict = {
 	'ai.open': 'AI draft',
 	'ai.title': 'AI draft',
 	'ai.unavailable': 'AI unavailable now',
+	'ai.needAuth': 'Sign in to use AI',
+	'ai.signInLead':
+		'AI features spend model tokens, so they need an account - that is how we see who spends what. Signing in is free.',
+	'ai.proRequired': 'AI features are part of Repdraft Pro',
+	'ai.proLockedTitle': 'AI features are in Repdraft Pro',
+	'ai.proLockedLead':
+		'Plan generation, today’s tune and program recognition spend model tokens, so they live in Pro. Plans, workouts, history and progress stay free.',
+	'ai.proLockedCta': 'Get Pro',
+	'ai.proLockedSignIn': 'Sign in',
 	'builder.add': 'Add exercises',
 	'builder.added': 'Added',
 	'builder.alreadyInPlan': 'Already in plan',

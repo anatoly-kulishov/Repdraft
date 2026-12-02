@@ -111,6 +111,47 @@ export function billingSubscribeUrl(): string {
 	return `${webOrigin()}/auth/pro?billing=1`;
 }
 
+export type AiAccess = 'open' | 'auth' | 'pro';
+
+export type AiAvailability = {
+	available: boolean;
+	provider: string | null;
+	/** `open` = no identity; `auth` = signed in is enough; `pro` = paid entitlement. */
+	access: AiAccess;
+};
+
+function asAccess(value: unknown): AiAccess | null {
+	return value === 'open' || value === 'auth' || value === 'pro' ? value : null;
+}
+
+/** Public availability + policy for the AI routes (no session needed). */
+export async function fetchAiAvailability(): Promise<AiAvailability> {
+	try {
+		const res = await fetch(`${webOrigin()}/api/ai/plan`, {
+			headers: { Accept: 'application/json' }
+		});
+		const body = (await res.json().catch(() => null)) as {
+			available?: boolean;
+			provider?: string;
+			access?: unknown;
+			proRequired?: boolean;
+		} | null;
+		return {
+			available: Boolean(body?.available),
+			provider: body?.provider ?? null,
+			access: asAccess(body?.access) ?? (body?.proRequired === true ? 'pro' : 'auth')
+		};
+	} catch {
+		return { available: false, provider: null, access: 'auth' };
+	}
+}
+
+/** Authorization header for the AI routes, or an empty object for a guest. */
+export async function aiAuthHeaders(): Promise<Record<string, string>> {
+	const token = await accessToken().catch(() => null);
+	return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 export async function removeAvatarRemote(path: string | null): Promise<void> {
 	const sb = getSupabase();
 	if (!sb) throw new Error('cloud off');
