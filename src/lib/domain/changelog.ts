@@ -14,6 +14,23 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.32.3',
+		highlights: {
+			ru: [
+				'Под планом ИИ появились 👍/👎: оценка помогает делать следующие планы лучше',
+				'План больше не повторяет одну и ту же нагрузку во всех упражнениях',
+				'«Болят ноги» теперь исключает и бёдра, и голени, а не что-то одно',
+				'Генерация плана на несколько зон больше не зависает'
+			],
+			en: [
+				'AI plans now take a 👍/👎: your rating helps make the next plans better',
+				'A plan no longer repeats the same volume in every exercise',
+				'“My legs hurt” now excludes both thighs and calves, not just one',
+				'Multi-zone plan generation no longer hangs'
+			]
+		}
+	},
+	{
 		version: '0.32.2',
 		highlights: {
 			ru: [
