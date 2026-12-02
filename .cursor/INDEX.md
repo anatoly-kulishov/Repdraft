@@ -30,7 +30,8 @@
 | `delivery.md` | RN + web roles, prod URL, deploy pointer |
 | `rf-access.md` | RF VPS stack, GitHub Actions autodeploy, manual `deploy:vps` |
 | `seo-cutover-ru.md` | Canonical `.ru`, Yandex/Google Webmaster, sitemap |
-| `billing-pro.md` | Pro: YooKassa/Stripe, entitlements, recognize photo/Excel, AI daily quota |
+| `billing-pro.md` | Pro: YooKassa/Stripe, entitlements, `AI_ACCESS_POLICY` (`open`/`auth`/`pro`), tiered free/Pro AI quota |
+| `ai-next-steps.md` | План развития ИИ после v0.32.2: `check:ai`, tracing, retrieval eval, статусы клиента, MCP |
 | `exercise-rag.md` | `/ai` catalog RAG: pgvector SQL + `npm run build:embeddings` |
 | `plan-tune.md` | «Подстроить под сегодня»: `/api/ai/tune-plan`, diff, prescription lock |
 | `session-rating.md` | Оценка сессии 1-5: локальное хранение, где видна, идея отдавать её ИИ как сигнал самочувствия |
