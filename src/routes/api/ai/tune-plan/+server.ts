@@ -11,6 +11,8 @@ import { createAiReplyCache } from '$lib/server/ai/aiReplyCache';
 import { aiAvailability } from '$lib/server/ai/config';
 import { aiPolicy, requireAi } from '$lib/server/ai/requireAi';
 import { tuneWorkoutPlan, type TunePlanErr, type TunePlanInput, type TunePlanOk } from '$lib/server/ai/tunePlan';
+import { PROMPTS } from '$lib/server/ai/prompts/registry';
+import { finishAiTrace, startAiTrace, traceMeta } from '$lib/server/ai/trace';
 import { corsJson, corsPreflight } from '$lib/server/cors';
 import { normalizePlanTuneRows } from '$lib/domain/planTune';
 import { sanitizeAiBrief } from '$lib/domain/inputLimits';
@@ -112,20 +114,38 @@ export const POST: RequestHandler = async ({ request }) => {
 
 	const key = access.userId ? `u:${access.userId}` : await aiQuotaKey(request);
 	const cacheKey = replyKey(key, plan, brief);
+	const trace = startAiTrace({
+		route: 'tune-plan',
+		tier: access.tier,
+		brief,
+		promptId: PROMPTS.tune.id,
+		promptVersion: PROMPTS.tune.version
+	});
 
 	/* Cache hit: answer without touching quota or the provider. */
 	const cachedCall = replies.get(cacheKey);
 	if (cachedCall) {
 		try {
-			return reply(await cachedCall, peekAiDailyQuota(key, access.tier), true);
+			const cached = await cachedCall;
+			const cachedQuota = peekAiDailyQuota(key, access.tier);
+			traceMeta(trace, {
+				cache_hit: true,
+				quota_used: cachedQuota.used,
+				quota_limit: cachedQuota.limit
+			});
+			finishAiTrace(trace, 'ok');
+			return reply(cached, cachedQuota, true);
 		} catch {
 			replies.drop(cacheKey);
+			finishAiTrace(trace, 'upstream', 'cache_failed');
 			return corsJson({ ok: false, code: 'upstream', error: 'AI request failed' }, { status: 502 });
 		}
 	}
 
 	const quota = consumeAiDailyQuota(key, access.tier);
+	traceMeta(trace, { quota_used: quota.used, quota_limit: quota.limit });
 	if (!quota.ok) {
+		finishAiTrace(trace, 'rate_limit');
 		return corsJson(
 			{
 				ok: false,
@@ -141,9 +161,10 @@ export const POST: RequestHandler = async ({ request }) => {
 
 	let result: TunePlanOk | TunePlanErr;
 	try {
-		result = await replies.track(cacheKey, tuneWorkoutPlan(plan, brief));
+		result = await replies.track(cacheKey, tuneWorkoutPlan(plan, brief, trace));
 	} catch {
 		replies.drop(cacheKey);
+		finishAiTrace(trace, 'upstream', 'exception');
 		return corsJson({ ok: false, code: 'upstream', error: 'AI request failed' }, { status: 502 });
 	}
 	if (!result.ok) {
@@ -151,7 +172,9 @@ export const POST: RequestHandler = async ({ request }) => {
 		   it is unavailable, so give that call back to the athlete. */
 		replies.drop(cacheKey);
 		if (result.code === 'unavailable') refundAiDailyQuota(key, access.tier);
+		finishAiTrace(trace, result.code);
 		return failure(result);
 	}
+	finishAiTrace(trace, 'ok');
 	return reply(result, quota, false);
 };

@@ -586,6 +586,44 @@ a.ai-draft-page__exercise-title:focus-visible {
 	gap: 0.5rem;
 }
 
+.ai-draft-page__feedback {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	padding-top: 0.25rem;
+	border-top: 1px solid var(--color-border);
+}
+
+.ai-draft-page__feedback-label {
+	font-size: 0.85rem;
+	color: var(--color-muted);
+}
+
+.ai-draft-page__feedback-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	min-height: 2.75rem;
+	padding: 0 0.85rem;
+	border-radius: var(--radius-button);
+	border: 1px solid var(--color-border);
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+.ai-draft-page__feedback-btn[aria-pressed='true'] {
+	border-color: var(--color-accent);
+	color: var(--color-accent-text);
+}
+
+.ai-draft-page__feedback-thanks {
+	font-size: 0.85rem;
+	color: var(--color-accent-text);
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.ai-draft-page__composer::before,
 	.ai-draft-page__clear,

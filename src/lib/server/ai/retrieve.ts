@@ -1,11 +1,25 @@
 import type { ExerciseIndexItem } from '$lib/domain/types';
+import { mergeCandidates, rerankCandidates, type RankItem } from '$lib/domain/aiRanking';
+import { env as privateEnv } from '$env/dynamic/private';
 import { isExerciseRagConfigured } from '$lib/server/supabase/admin';
-import { effectivePartsFromBrief, popularity, slimCatalogForBrief } from './catalog';
+import {
+	effectivePartsFromBrief,
+	exclusionsFromBrief,
+	hintsFromBrief,
+	popularity,
+	slimCatalogForBrief,
+	targetsFromBrief
+} from './catalog';
 import { embedBrief } from './embeddings';
 import { matchExercisesByEmbedding } from './matchExercises';
 import { matchTemplate, type SplitTemplate } from './splitTemplates';
 
 export const RETRIEVE_TOP_K = 40;
+
+/** `AI_RERANK=1` enables the zone/equipment rerank after the hybrid merge. */
+function rerankEnabled(): boolean {
+	return /^(1|true|yes)$/i.test((privateEnv.AI_RERANK ?? '').trim());
+}
 
 export type ScoredExercise = {
 	exercise: ExerciseIndexItem;
@@ -62,14 +76,26 @@ export async function retrieve(
 	const topK = opts.topK ?? RETRIEVE_TOP_K;
 	const hinted = effectivePartsFromBrief(brief);
 	const regexSlim = slimCatalogForBrief(index, brief);
-	const regexIds = new Set(regexSlim.map((e) => e.id));
 
 	if (!isExerciseRagConfigured()) {
 		return regexResult(brief, index, topK);
 	}
 
 	const byId = new Map(index.map((e) => [e.id, e]));
-	const scoreMap = new Map<string, ScoredExercise>();
+	const rankById = new Map<string, RankItem>(
+		index.map((e) => [
+			e.id,
+			{
+				exerciseId: e.id,
+				bodyPart: e.body_part,
+				equipment: e.equipment,
+				popularity: popularity(e),
+				name: e.name_ru || e.name,
+				target: e.target
+			}
+		])
+	);
+	const regexItems: RankItem[] = regexSlim.map((e) => rankById.get(e.id)!);
 
 	try {
 		const q = await embedBrief(brief);
@@ -80,42 +106,39 @@ export async function retrieve(
 		if (!matched.length) {
 			return regexResult(brief, index, topK);
 		}
-		for (const row of matched) {
-			const exercise = byId.get(row.exerciseId);
-			if (!exercise) continue;
-			scoreMap.set(row.exerciseId, {
-				exercise,
-				score: row.similarity,
-				source: regexIds.has(row.exerciseId) ? 'hybrid' : 'cosine'
+		const cosine = matched
+			.filter((row) => byId.has(row.exerciseId))
+			.map((row) => ({ exerciseId: row.exerciseId, similarity: row.similarity }));
+		let merged = mergeCandidates(cosine, regexItems);
+		if (rerankEnabled()) {
+			merged = rerankCandidates(merged, rankById, {
+				bodyParts: hinted,
+				equipment: hintsFromBrief(brief).equipment,
+				excludeParts: exclusionsFromBrief(brief),
+				targets: targetsFromBrief(brief)
 			});
 		}
+		const top = merged.slice(0, topK);
+		const exercises = top
+			.map((hit) => byId.get(hit.exerciseId))
+			.filter((exercise): exercise is ExerciseIndexItem => Boolean(exercise));
+		const parts = hinted.length ? hinted : majorityParts(exercises);
+		return {
+			exercises,
+			template: matchTemplate(parts, hinted),
+			mode: 'hybrid',
+			scores: top
+				.map((hit) => {
+					const exercise = byId.get(hit.exerciseId);
+					return exercise
+						? { exercise, score: hit.score, source: hit.source }
+						: null;
+				})
+				.filter((row): row is ScoredExercise => Boolean(row))
+		};
 	} catch {
 		return regexResult(brief, index, topK);
 	}
-
-	for (const ex of regexSlim) {
-		const prev = scoreMap.get(ex.id);
-		if (prev) {
-			prev.score = Math.max(prev.score, 0.55 + popularity(ex) / 400);
-			prev.source = 'hybrid';
-		} else {
-			scoreMap.set(ex.id, {
-				exercise: ex,
-				score: 0.5 + popularity(ex) / 400,
-				source: 'regex'
-			});
-		}
-	}
-
-	const merged = [...scoreMap.values()].sort((a, b) => b.score - a.score);
-	const exercises = merged.slice(0, topK).map((s) => s.exercise);
-	const parts = hinted.length ? hinted : majorityParts(exercises);
-	return {
-		exercises,
-		template: matchTemplate(parts, hinted),
-		mode: 'hybrid',
-		scores: merged.slice(0, topK)
-	};
 }
 
 /** Sync path used when async retrieve is unnecessary (tests / offline). */

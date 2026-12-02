@@ -9,6 +9,8 @@ import {
 import { aiVisionAvailability } from '$lib/server/ai/config';
 import { recognizeProgramFromImage } from '$lib/server/ai/visionProgram';
 import { aiUserAccess } from '$lib/server/ai/requireAi';
+import { PROMPTS } from '$lib/server/ai/prompts/registry';
+import { finishAiTrace, startAiTrace, traceMeta } from '$lib/server/ai/trace';
 import {
 	recognizedProgramFromCsv,
 	recognizedProgramFromXlsx
@@ -177,8 +179,16 @@ export const POST: RequestHandler = async ({ request }) => {
 		/* The vision model is the expensive path: a photo costs a call, a
 		   spreadsheet is parsed locally for free. */
 		const quotaKey = recognizeKey(gate.user.id);
+		const trace = startAiTrace({
+			route: 'recognize-plan',
+			tier: access.tier,
+			promptId: PROMPTS.vision.id,
+			promptVersion: PROMPTS.vision.version
+		});
 		const quota = consumeAiRecognizeQuota(quotaKey, access.tier);
+		traceMeta(trace, { quota_used: quota.used, quota_limit: quota.limit });
 		if (!quota.ok) {
+			finishAiTrace(trace, 'rate_limit');
 			return jsonWithCors(
 				request,
 				{
@@ -194,13 +204,14 @@ export const POST: RequestHandler = async ({ request }) => {
 		}
 		recognizeQuota = quota;
 		const contentType = entry.type || 'image/jpeg';
-		const result = await recognizeProgramFromImage(bytes, filename, contentType);
+		const result = await recognizeProgramFromImage(bytes, filename, contentType, trace);
 		if (!result.ok) {
 			/* Never asked the model: give the call back, like the text routes. */
 			if (result.code === 'unavailable') {
 				refundAiRecognizeQuota(quotaKey, access.tier);
 				recognizeQuota = null;
 			}
+			finishAiTrace(trace, result.code);
 			const status =
 				result.code === 'unavailable' ? 503 : result.code === 'no_program' ? 422 : 502;
 			return jsonWithCors(
@@ -209,6 +220,7 @@ export const POST: RequestHandler = async ({ request }) => {
 				{ status }
 			);
 		}
+		finishAiTrace(trace, 'ok');
 		program = result.program;
 	} else {
 		const ext = extOf(filename);

@@ -100,6 +100,34 @@ Agent context: [`.cursor/INDEX.md`](./.cursor/INDEX.md) (entry: [`AGENTS.md`](./
 
 ---
 
+## AI engineering
+
+The AI draft is measured, not vibed. The model is a shortcut into the workout
+loop, so every model path has a trace, a golden-set eval and an offline gate:
+
+```bash
+npm run check:ai          # 50 briefs → real /api/ai/plan route, replayed model, scored
+npm run check:retrieval   # recall@10 / nDCG@10 / MRR for hybrid + rerank
+npm run ai:report         # latency, tokens, outcomes, kept_rate, thumb_up_ratio
+```
+
+- **Traces** (`src/lib/server/ai/trace.ts`): one record per call — prompt@version,
+  latency, tokens, cache hit, quota, retrieval mode, dropped ids, `padded`. No brief text.
+- **Prompts** (`src/lib/server/ai/prompts/`): templates + tool schemas live in one
+  place, versioned in `registry.ts`; bump the version when the text changes.
+- **Evals** (`scripts/check-ai.mjs`, `src/lib/domain/aiEval.ts`): record/replay at
+  the model boundary, so CI runs the real route with no provider key.
+- **Retrieval** (`src/lib/domain/aiRanking.ts`): the hybrid merge is pure and
+  snapshot-gated; `AI_RERANK=1` adds a zone/equipment rerank.
+- **Feedback** (`/api/ai/feedback`): 👍/👎 + "applied to builder" per trace id,
+  no brief, no PII; surfaced as `kept_rate` and `thumb_up_ratio`.
+
+Docs: [`docs/ai/README.md`](./docs/ai/README.md) · eval contract:
+[`docs/ai/EVALS.md`](./docs/ai/EVALS.md) · failure log:
+[`docs/ai/FAILURES.md`](./docs/ai/FAILURES.md).
+
+---
+
 ## Project map
 
 ```text

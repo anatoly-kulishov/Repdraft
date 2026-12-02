@@ -1,0 +1,9 @@
+{
+  "prompt_id": "ai.plan",
+  "model": "seed-script",
+  "saved_at": "2026-12-02T17:03:04.345Z",
+  "result": {
+    "content": "{\"name\":\"План: waist\",\"exercises\":[{\"exerciseId\":\"3296\",\"sets\":3,\"reps\":15,\"restSec\":45},{\"exerciseId\":\"0001\",\"sets\":3,\"reps\":12,\"restSec\":45},{\"exerciseId\":\"0002\",\"sets\":2,\"reps\":20,\"restSec\":30},{\"exerciseId\":\"0003\",\"sets\":3,\"reps\":15,\"restSec\":45},{\"exerciseId\":\"0006\",\"sets\":3,\"reps\":12,\"restSec\":45}]}",
+    "functionArguments": "{\"name\":\"План: waist\",\"exercises\":[{\"exerciseId\":\"3296\",\"sets\":3,\"reps\":15,\"restSec\":45},{\"exerciseId\":\"0001\",\"sets\":3,\"reps\":12,\"restSec\":45},{\"exerciseId\":\"0002\",\"sets\":2,\"reps\":20,\"restSec\":30},{\"exerciseId\":\"0003\",\"sets\":3,\"reps\":15,\"restSec\":45},{\"exerciseId\":\"0006\",\"sets\":3,\"reps\":12,\"restSec\":45}]}"
+  }
+}

@@ -1,4 +1,5 @@
 import { sanitizeAiBrief, AI_TUNE_NOTE_MAX } from '$lib/domain/inputLimits';
+import { isTuneGoal, type TuneGoal } from '$lib/domain/aiTune';
 import type { ExerciseIndexItem } from '$lib/domain/types';
 import { isExerciseRagConfigured } from '$lib/server/supabase/admin';
 import { loadExerciseIndex } from './catalog';
@@ -7,12 +8,22 @@ import { resolveAiConfig, type AiProvider } from './config';
 import { embed, exerciseEmbedText } from './embeddings';
 import { matchExercisesByEmbedding } from './matchExercises';
 import {
+	buildPrescriptionSystemPrompt,
+	buildPrescriptionUserPrompt,
+	goalBand,
+	PRESCRIPTION_LIMITS
+} from './prompts/prescription';
+import { PROMPTS } from './prompts/registry';
+import { readModelJson } from '$lib/domain/aiJson';
+import {
 	matchTemplate,
 	type SlotRole,
 	type TemplateSlot
 } from './splitTemplates';
+import { traceMeta, traceModel, type AiTraceContext } from './trace';
 
-export type TuneGoal = 'strength' | 'hypertrophy' | 'endurance' | 'general';
+export type { TuneGoal };
+export { isTuneGoal };
 
 export type TunePrior = {
 	sets: number;
@@ -52,33 +63,13 @@ export type TuneErr = {
 	error: string;
 };
 
-const SETS_MIN = 2;
-const SETS_MAX = 5;
-const REPS_MIN = 5;
-const REPS_MAX = 20;
-const REST_MIN = 30;
-const REST_MAX = 180;
+const SETS_MIN = PRESCRIPTION_LIMITS.setsMin;
+const SETS_MAX = PRESCRIPTION_LIMITS.setsMax;
+const REPS_MIN = PRESCRIPTION_LIMITS.repsMin;
+const REPS_MAX = PRESCRIPTION_LIMITS.repsMax;
+const REST_MIN = PRESCRIPTION_LIMITS.restMin;
+const REST_MAX = PRESCRIPTION_LIMITS.restMax;
 const PEER_TOP_K = 5;
-
-const GOALS: readonly TuneGoal[] = ['strength', 'hypertrophy', 'endurance', 'general'];
-
-/** Hard preferred bands by goal. LLM may drift; we clamp into these after parse. */
-type GoalBand = {
-	sets: [number, number];
-	reps: [number, number];
-	restSec: [number, number];
-};
-
-const GOAL_BANDS: Record<TuneGoal, GoalBand> = {
-	strength: { sets: [3, 5], reps: [5, 8], restSec: [120, 180] },
-	hypertrophy: { sets: [3, 4], reps: [8, 12], restSec: [60, 120] },
-	endurance: { sets: [2, 4], reps: [12, 20], restSec: [30, 75] },
-	general: { sets: [3, 4], reps: [8, 15], restSec: [60, 120] }
-};
-
-export function goalBand(goal: TuneGoal): GoalBand {
-	return GOAL_BANDS[isTuneGoal(goal) ? goal : 'general'];
-}
 
 /** Absolute clamp for sets/reps/rest (API prior + parse). */
 export function clampTuneAbsolute(sets: number, reps: number, restSec: number): {
@@ -118,33 +109,6 @@ function clampInt(n: unknown, min: number, max: number, fallback: number): numbe
 	const v = typeof n === 'number' ? n : Number(n);
 	if (!Number.isFinite(v)) return fallback;
 	return Math.min(max, Math.max(min, Math.round(v)));
-}
-
-function stripJsonFences(text: string): string {
-	let t = text.trim();
-	if (t.startsWith('```')) {
-		t = t.replace(/^```(?:json)?\s*/i, '');
-		const close = t.indexOf('```');
-		if (close >= 0) t = t.slice(0, close);
-	}
-	t = t.trim();
-	// Drop trailing prose after a JSON object (common Ollama / chat appendix).
-	if (t.startsWith('{')) {
-		let depth = 0;
-		for (let i = 0; i < t.length; i++) {
-			const ch = t[i];
-			if (ch === '{') depth++;
-			else if (ch === '}') {
-				depth--;
-				if (depth === 0) return t.slice(0, i + 1);
-			}
-		}
-	}
-	return t;
-}
-
-export function isTuneGoal(v: unknown): v is TuneGoal {
-	return typeof v === 'string' && (GOALS as readonly string[]).includes(v);
 }
 
 /** Heuristic role for picking a template slot. */
@@ -257,11 +221,6 @@ export async function retrievePrescriptionContext(
 	};
 }
 
-function formatBand(b: GoalBand): string {
-	const r = (lo: number, hi: number) => (lo === hi ? `${lo}` : `${lo}-${hi}`);
-	return `sets ${r(b.sets[0], b.sets[1])}, reps ${r(b.reps[0], b.reps[1])}, rest ${r(b.restSec[0], b.restSec[1])}s`;
-}
-
 function clampToBand(n: number, band: [number, number]): number {
 	return Math.min(band[1], Math.max(band[0], n));
 }
@@ -329,11 +288,17 @@ export function parsePrescriptionPayload(
 	lang: 'ru' | 'en' = 'ru',
 	goal: TuneGoal = 'general'
 ): TunePrescription {
+	return parsePrescriptionPayloadDetailed(raw, lang, goal).prescription;
+}
+
+export function parsePrescriptionPayloadDetailed(
+	raw: unknown,
+	lang: 'ru' | 'en' = 'ru',
+	goal: TuneGoal = 'general'
+): { prescription: TunePrescription; repaired: boolean } {
 	const g = isTuneGoal(goal) ? goal : 'general';
-	let obj: unknown = raw;
-	if (typeof raw === 'string') {
-		obj = JSON.parse(stripJsonFences(raw));
-	}
+	const parsed = readModelJson(raw);
+	const obj = parsed.value;
 	if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
 		throw new Error('Prescription payload is not an object');
 	}
@@ -342,124 +307,13 @@ export function parsePrescriptionPayload(
 		...clampTuneAbsolute(Number(rec.sets), Number(rec.reps), Number(rec.restSec)),
 		why: ''
 	};
-	return alignPrescriptionToGoal(absolute, g, lang);
+	return { prescription: alignPrescriptionToGoal(absolute, g, lang), repaired: parsed.repaired };
 }
 
-function goalHint(goal: TuneGoal, lang: 'ru' | 'en'): string {
-	const band = formatBand(goalBand(goal));
-	if (lang === 'en') {
-		switch (goal) {
-			case 'strength':
-				return `Goal: strength. Prefer lower reps, longer rest. Target band: ${band}.`;
-			case 'hypertrophy':
-				return `Goal: hypertrophy. Mid reps, moderate rest. Target band: ${band}.`;
-			case 'endurance':
-				return `Goal: endurance. Higher reps, shorter rest. Target band: ${band}.`;
-			case 'general':
-				return `Goal: general fitness. Balanced mid range. Target band: ${band}.`;
-			default: {
-				const _exhaustive: never = goal;
-				return _exhaustive;
-			}
-		}
-	}
-	switch (goal) {
-		case 'strength':
-			return `Цель: сила. Меньше повторов, длиннее отдых. Диапазон: ${band}.`;
-		case 'hypertrophy':
-			return `Цель: гипертрофия. Средние повторы, умеренный отдых. Диапазон: ${band}.`;
-		case 'endurance':
-			return `Цель: выносливость. Больше повторов, короче отдых. Диапазон: ${band}.`;
-		case 'general':
-			return `Цель: общий тонус. Сбалансированный средний диапазон. Диапазон: ${band}.`;
-		default: {
-			const _exhaustive: never = goal;
-			return _exhaustive;
-		}
-	}
-}
-
-function buildSystemPrompt(ctx: PrescriptionContext, lang: 'ru' | 'en'): string {
-	const ex = ctx.exercise;
-	const title = lang === 'ru' && ex.name_ru ? ex.name_ru : ex.name;
-	const slotLine = ctx.slot
-		? lang === 'en'
-			? `Template slot: ${formatSlot(ctx.slot)}`
-			: `Слот шаблона: ${formatSlot(ctx.slot)}`
-		: lang === 'en'
-			? 'No template slot; use role heuristics.'
-			: 'Слота шаблона нет; опирайся на роль упражнения.';
-	const peerLines =
-		ctx.peers.length === 0
-			? ''
-			: (lang === 'en' ? 'Similar catalog peers:\n' : 'Похожие из каталога:\n') +
-				ctx.peers
-					.map((p) => {
-						const n = lang === 'ru' && p.name_ru ? p.name_ru : p.name;
-						return `- ${n} | ${p.body_part} | ${p.equipment} | ${p.target}`;
-					})
-					.join('\n');
-
-	if (lang === 'en') {
-		return `You are a Repdraft API that suggests sets × reps × rest for ONE gym exercise. Not a coach chat.
-Return ONLY valid JSON (no markdown):
-{"sets":3,"reps":10,"restSec":90}
-
-Rules:
-1. Integers only: sets ${SETS_MIN}-${SETS_MAX}, reps ${REPS_MIN}-${REPS_MAX}, restSec ${REST_MIN}-${REST_MAX}.
-2. Goal band from the user message is PRIMARY. Numbers MUST stay inside that band.
-3. Template slot is secondary context (role/equipment). Do not follow slot ranges if they conflict with the goal band.
-4. Do not invent ladders, dropsets, tempos, or other schemes. Only sets, reps, restSec.
-5. Do not invent other exercises or rewrite the whole plan.
-
-Exercise: ${title} | zone ${ex.body_part} | equipment ${ex.equipment} | target ${ex.target}
-${slotLine}
-${peerLines}`.trim();
-	}
-
-	return `Ты — API подбора нагрузки для одного упражнения в Repdraft. Не чат-коуч.
-Верни ТОЛЬКО валидный JSON без markdown:
-{"sets":3,"reps":10,"restSec":90}
-
-Правила:
-1. Целые: sets ${SETS_MIN}-${SETS_MAX}, reps ${REPS_MIN}-${REPS_MAX}, restSec ${REST_MIN}-${REST_MAX}.
-2. Диапазон цели из сообщения пользователя - ГЛАВНЫЙ. Цифры ОБЯЗАНЫ быть внутри него.
-3. Слот шаблона - вторичный контекст (роль/оборудование). Не следуй слоту, если он противоречит диапазону цели.
-4. Не выдумывай лесенки, дроп-сеты, темпо и другие схемы. Только sets, reps, restSec.
-5. Не выдумывай другие упражнения и не переписывай весь план.
-
-Упражнение: ${title} | зона ${ex.body_part} | оборудование ${ex.equipment} | target ${ex.target}
-${slotLine}
-${peerLines}`.trim();
-}
-
-function buildUserPrompt(input: TuneInput, lang: 'ru' | 'en'): string {
-	const goal = input.goal && isTuneGoal(input.goal) ? input.goal : 'general';
-	const parts: string[] = [goalHint(goal, lang)];
-	if (
-		typeof input.sets === 'number' ||
-		typeof input.reps === 'number' ||
-		typeof input.restSec === 'number'
-	) {
-		const cur = `${input.sets ?? '-'}×${input.reps ?? '-'}, rest ${input.restSec ?? '-'}s`;
-		parts.push(lang === 'en' ? `Current draft: ${cur}` : `Сейчас в черновике: ${cur}`);
-	}
-	if (input.prior) {
-		const p = `${input.prior.sets}×${input.prior.reps}, rest ${input.prior.restSec}s`;
-		parts.push(
-			lang === 'en'
-				? `Previous suggestion: ${p}. Refine per the note.`
-				: `Прошлое предложение: ${p}. Уточни по заметке.`
-		);
-	}
-	const note = sanitizeAiBrief(input.note ?? '', AI_TUNE_NOTE_MAX);
-	if (note) {
-		parts.push(lang === 'en' ? `Athlete note: ${note}` : `Заметка: ${note}`);
-	}
-	return parts.join('\n');
-}
-
-export async function tunePrescription(input: TuneInput): Promise<TuneOk | TuneErr> {
+export async function tunePrescription(
+	input: TuneInput,
+	trace?: AiTraceContext
+): Promise<TuneOk | TuneErr> {
 	const exerciseId = String(input.exerciseId ?? '').trim();
 	if (!exerciseId) {
 		return { ok: false, code: 'invalid_input', error: 'Missing exerciseId' };
@@ -474,12 +328,14 @@ export async function tunePrescription(input: TuneInput): Promise<TuneOk | TuneE
 	if (!cfg) {
 		return { ok: false, code: 'unavailable', error: 'AI provider not configured' };
 	}
+	traceMeta(trace, { provider: cfg.provider, model: cfg.model });
 
 	const lang = input.lang === 'en' ? 'en' : 'ru';
-	const system = buildSystemPrompt(ctx, lang);
-	const user = buildUserPrompt(input, lang);
+	const system = buildPrescriptionSystemPrompt(ctx, lang);
+	const user = buildPrescriptionUserPrompt(input, lang);
 
 	try {
+		const modelStarted = Date.now();
 		let raw: unknown;
 		if (cfg.provider === 'gigachat') {
 			const result = await chatCompletion(cfg, {
@@ -488,9 +344,12 @@ export async function tunePrescription(input: TuneInput): Promise<TuneOk | TuneE
 					{ role: 'user', content: user }
 				],
 				functions: [SUBMIT_PRESCRIPTION_FUNCTION],
-				functionCall: { name: 'submit_prescription' }
+				functionCall: { name: 'submit_prescription' },
+				promptId: PROMPTS.prescription.id,
+				promptVersion: PROMPTS.prescription.version
 			});
 			if (!result.functionArguments) {
+				traceModel(trace, { latencyMs: Date.now() - modelStarted });
 				return {
 					ok: false,
 					code: 'upstream',
@@ -506,26 +365,32 @@ export async function tunePrescription(input: TuneInput): Promise<TuneOk | TuneE
 						{ role: 'system', content: system },
 						{ role: 'user', content: user }
 					],
-					jsonObject: true
+					jsonObject: true,
+					promptId: PROMPTS.prescription.id,
+					promptVersion: PROMPTS.prescription.version
 				});
 			} catch {
 				result = await chatCompletion(cfg, {
 					messages: [
 						{ role: 'system', content: system },
 						{ role: 'user', content: user }
-					]
+					],
+					promptId: PROMPTS.prescription.id,
+					promptVersion: PROMPTS.prescription.version
 				});
 			}
 			raw = result.content ?? '{}';
 		}
+		traceModel(trace, { latencyMs: Date.now() - modelStarted });
 
 		const goal = input.goal && isTuneGoal(input.goal) ? input.goal : 'general';
-		const prescription = parsePrescriptionPayload(raw, lang, goal);
+		const parsed = parsePrescriptionPayloadDetailed(raw, lang, goal);
+		if (parsed.repaired) traceMeta(trace, { repaired: true });
 		return {
 			ok: true,
 			provider: cfg.provider,
 			model: cfg.model,
-			prescription
+			prescription: parsed.prescription
 		};
 	} catch (e) {
 		const msg = e instanceof Error ? e.message : 'Upstream error';

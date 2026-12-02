@@ -6,6 +6,14 @@ import type { RecognizedProgram, RecognizedRow } from '$lib/domain/recognizeProg
 import { clampPlanName } from '$lib/domain/inputLimits';
 import { chatCompletion, deleteFile, uploadFile } from './chat';
 import { resolveVisionAiConfig, type AiProvider } from './config';
+import {
+	SUBMIT_PROGRAM_FUNCTION,
+	VISION_SYSTEM_PROMPT,
+	VISION_USER_PROMPT
+} from './prompts/vision';
+import { PROMPTS } from './prompts/registry';
+import { readModelJson } from '$lib/domain/aiJson';
+import { traceMeta, traceModel, type AiTraceContext } from './trace';
 
 export type VisionProgramOk = {
 	ok: true;
@@ -20,49 +28,15 @@ export type VisionProgramErr = {
 	error: string;
 };
 
-const SUBMIT_PROGRAM_FUNCTION = {
-	name: 'submit_program',
-	description: 'Распознанная силовая программа с листа: названия как написано, подходы и повторы',
-	parameters: {
-		type: 'object',
-		properties: {
-			name: { type: 'string', description: 'Краткое название программы или дня' },
-			exercises: {
-				type: 'array',
-				minItems: 1,
-				maxItems: 40,
-				items: {
-					type: 'object',
-					properties: {
-						name: { type: 'string', description: 'Название упражнения как на листе' },
-						sets: { type: 'integer', minimum: 1, maximum: 99 },
-						reps: { type: 'integer', minimum: 1, maximum: 999 },
-						restSec: { type: 'integer', minimum: 0, maximum: 999 }
-					},
-					required: ['name', 'sets', 'reps']
-				}
-			}
-		},
-		required: ['name', 'exercises']
-	}
-};
-
-const SYSTEM_PROMPT = `Ты — API распознавания программы тренировки с фото бумажного листа для приложения Repdraft.
-Не чат-бот. Не придумывай упражнения, которых нет на фото.
-
-Верни только то, что видно на листе:
-- name: короткое название программы или дня (или "Программа", если заголовка нет)
-- exercises: список { name, sets, reps, restSec? }
-  - name — дословно как написано (язык листа)
-  - sets / reps — числа с листа; если диапазон (8-12) — бери верхнее
-  - restSec — только если указан отдых в секундах/минутах (минуты × 60)
-
-Если на фото нет программы упражнений — верни пустой exercises.`;
-
-function parseProgramPayload(raw: string): RecognizedProgram | null {
+function parseProgramPayloadDetailed(
+	raw: string
+): { program: RecognizedProgram; repaired: boolean } | null {
 	let data: unknown;
+	let repaired = false;
 	try {
-		data = JSON.parse(raw);
+		const parsed = readModelJson(raw);
+		data = parsed.value;
+		repaired = parsed.repaired;
 	} catch {
 		return null;
 	}
@@ -97,44 +71,56 @@ function parseProgramPayload(raw: string): RecognizedProgram | null {
 		});
 	}
 	if (rows.length === 0) return null;
-	return { name, rows };
+	return { program: { name, rows }, repaired };
 }
 
 export async function recognizeProgramFromImage(
 	bytes: Buffer,
 	filename: string,
-	contentType: string
+	contentType: string,
+	trace?: AiTraceContext
 ): Promise<VisionProgramOk | VisionProgramErr> {
 	const cfg = resolveVisionAiConfig();
 	if (!cfg) {
 		return { ok: false, code: 'unavailable', error: 'Vision AI not configured' };
 	}
+	traceMeta(trace, { provider: cfg.provider, model: cfg.model });
 
 	let fileId: string | null = null;
+	const modelStarted = Date.now();
 	try {
 		fileId = await uploadFile(cfg, bytes, filename, contentType);
 		const result = await chatCompletion(cfg, {
 			messages: [
-				{ role: 'system', content: SYSTEM_PROMPT },
+				{ role: 'system', content: VISION_SYSTEM_PROMPT },
 				{
 					role: 'user',
-					content: 'Распознай программу на фото и вызови submit_program.',
+					content: VISION_USER_PROMPT,
 					attachments: [fileId]
 				}
 			],
 			functions: [SUBMIT_PROGRAM_FUNCTION],
 			functionCall: { name: 'submit_program' },
-			temperature: 0.1
+			temperature: 0.1,
+			promptId: PROMPTS.vision.id,
+			promptVersion: PROMPTS.vision.version
 		});
+		traceModel(trace, { latencyMs: Date.now() - modelStarted, usage: result.usage });
 		const raw = result.functionArguments ?? result.content;
 		if (!raw) {
 			return { ok: false, code: 'upstream', error: 'Vision model returned empty response' };
 		}
-		const program = parseProgramPayload(raw);
-		if (!program) {
+		const parsed = parseProgramPayloadDetailed(raw);
+		if (!parsed) {
 			return { ok: false, code: 'no_program', error: 'No program found on image' };
 		}
-		return { ok: true, provider: cfg.provider, model: cfg.model, program };
+		if (parsed.repaired) traceMeta(trace, { repaired: true });
+		return {
+			ok: true,
+			provider: cfg.provider,
+			model: cfg.model,
+			program: parsed.program
+		};
 	} catch (err) {
 		const msg = err instanceof Error ? err.message : String(err);
 		return { ok: false, code: 'upstream', error: msg.slice(0, 300) };

@@ -32,7 +32,8 @@ const PART_RULES: Array<[RegExp, string[]]> = [
 	[/(?<!пред)плеч|shoulder|дельт/, ['shoulders']],
 	[/трицеп|триц|triceps|tricep/, ['upper arms']],
 	[/бицеп|biceps|бицух|банк[аиу]/, ['upper arms']],
-	[/рук[аиуеы]?|\barms?\b/, ['upper arms']],
+	// «рук» only at a word start: «инструкции» must not become an arms day.
+	[/(?<![а-яё])рук[аиуеы]?|\barms?\b/, ['upper arms']],
 	// «leg(s)» as word (not college); RU slang булки/галифе
 	[/ног|\blegs?\b|квадр|ягод|glute|бедр|ляшк|галифе|булк/, ['upper legs', 'lower legs']],
 	[/пресс|core|waist|абдом/, ['waist']],
@@ -104,16 +105,23 @@ export function exclusionsFromBrief(brief: string): string[] {
 		for (const m of clause.matchAll(PAIN_MARKER)) {
 			if (m.index == null) continue;
 			const center = m.index + m[0].length / 2;
-			let nearest: PartMatch | null = null;
 			let nearestDist = Infinity;
+			/* Several parts can share one word's span («ноги» = upper + lower legs);
+			   pain excludes all of them, not just whichever came first. */
+			const nearestParts: PartMatch[] = [];
 			for (const p of parts) {
 				const dist = Math.abs(p.start + (p.end - p.start) / 2 - center);
-				if (dist < nearestDist) {
+				if (dist < nearestDist - 0.001) {
 					nearestDist = dist;
-					nearest = p;
+					nearestParts.length = 0;
+					nearestParts.push(p);
+				} else if (Math.abs(dist - nearestDist) <= 0.001) {
+					nearestParts.push(p);
 				}
 			}
-			if (nearest && nearestDist <= 30) excluded.push(nearest.part);
+			if (nearestDist <= 30) {
+				for (const part of nearestParts) excluded.push(part.part);
+			}
 		}
 	}
 	return [...new Set(excluded)];

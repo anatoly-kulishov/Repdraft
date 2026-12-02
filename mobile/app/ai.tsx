@@ -35,6 +35,7 @@ import { RecognizeProgramSheet } from '../src/program/RecognizeProgramSheet';
 import { useLocale } from '../src/state/locale';
 import { getAthleteProfile, getHomeKitSelection } from '../src/state/prefs';
 import { plansRepo } from '../src/storage/plansRepo';
+import { aiFeedbackRepo } from '../src/storage/aiFeedbackRepo';
 import { pushPlan } from '../src/sync/cloudSync';
 import { useAppColors } from '../src/state/theme';
 import { fontFamily, radius, space, touchMin, type, type ColorPalette } from '../src/theme';
@@ -57,6 +58,7 @@ type AiOk = {
 	model: string;
 	plan: AiPlanPayload;
 	droppedUnknownIds: number;
+	traceId?: string;
 };
 
 type AiErr = {
@@ -113,6 +115,9 @@ export default function AiDraftScreen() {
 	const [error, setError] = useState<string | null>(null);
 	const [plan, setPlan] = useState<AiPlanPayload | null>(null);
 	const [planMeta, setPlanMeta] = useState<{ provider: string; model: string; dropped: number } | null>(null);
+	const [planTraceId, setPlanTraceId] = useState<string | null>(null);
+	const [feedbackVerdict, setFeedbackVerdict] = useState<'up' | 'down' | null>(null);
+	const [feedbackSent, setFeedbackSent] = useState(false);
 	const [index, setIndex] = useState<Map<string, { name: string; name_ru?: string; target: string }>>(new Map());
 	const [recognizeOpen, setRecognizeOpen] = useState(false);
 	const [isPro, setIsPro] = useState(false);
@@ -178,6 +183,9 @@ export default function AiDraftScreen() {
 			return;
 		}
 		setBusy(true);
+		setPlanTraceId(null);
+		setFeedbackVerdict(null);
+		setFeedbackSent(false);
 		try {
 			const kit = await getHomeKitSelection();
 			const profile = await getAthleteProfile();
@@ -204,6 +212,7 @@ export default function AiDraftScreen() {
 			const ok = data as AiOk;
 			setPlan(ok.plan);
 			setPlanMeta({ provider: ok.provider, model: ok.model, dropped: ok.droppedUnknownIds });
+			setPlanTraceId(ok.traceId ?? null);
 		} catch {
 			setError(tt('aiDraft.unavailable'));
 		} finally {
@@ -229,7 +238,28 @@ export default function AiDraftScreen() {
 		} catch {
 			/* offline */
 		}
+		if (planTraceId) {
+			void aiFeedbackRepo.submit({
+				traceId: planTraceId,
+				promptId: 'ai.plan',
+				verdict: feedbackVerdict,
+				kept: true
+			});
+		}
 		router.replace(`/builder/${draft.id}`);
+	}
+
+	function ratePlan(verdict: 'up' | 'down') {
+		if (!planTraceId) return;
+		setFeedbackVerdict(verdict);
+		setFeedbackSent(true);
+		void aiFeedbackRepo.submit({
+			traceId: planTraceId,
+			promptId: 'ai.plan',
+			verdict,
+			/* A thumb is an opinion, not a decision: only "apply" says kept. */
+			kept: null
+		});
 	}
 
 	function exerciseMeta(id: string): { title: string; targetLabel: string } | null {
@@ -408,6 +438,38 @@ export default function AiDraftScreen() {
 								onPress={() => void applyPlan()}
 							/>
 						</View>
+						{planTraceId ? (
+							<View style={styles.feedbackRow}>
+								<Text style={styles.feedbackLabel}>{tt('aiDraft.feedbackQuestion')}</Text>
+								<Pressable
+									accessibilityRole="button"
+									accessibilityState={{ selected: feedbackVerdict === 'up' }}
+									onPress={() => ratePlan('up')}
+									style={({ pressed }) => [
+										styles.feedbackBtn,
+										feedbackVerdict === 'up' && styles.feedbackBtnActive,
+										pressed && styles.pressed
+									]}
+								>
+									<Text style={styles.feedbackBtnText}>👍 {tt('aiDraft.feedbackUp')}</Text>
+								</Pressable>
+								<Pressable
+									accessibilityRole="button"
+									accessibilityState={{ selected: feedbackVerdict === 'down' }}
+									onPress={() => ratePlan('down')}
+									style={({ pressed }) => [
+										styles.feedbackBtn,
+										feedbackVerdict === 'down' && styles.feedbackBtnActive,
+										pressed && styles.pressed
+									]}
+								>
+									<Text style={styles.feedbackBtnText}>👎 {tt('aiDraft.feedbackDown')}</Text>
+								</Pressable>
+								{feedbackSent ? (
+									<Text style={styles.feedbackThanks}>{tt('aiDraft.feedbackThanks')}</Text>
+								) : null}
+							</View>
+						) : null}
 					</Panel>
 				) : null}
 
@@ -560,6 +622,29 @@ function makeStyles(colors: ColorPalette) {
 		},
 		spec: { color: colors.muted, fontSize: 13, fontFamily: fontFamily.regular },
 		planAction: { marginTop: space.sm },
+		feedbackRow: {
+			flexDirection: 'row',
+			flexWrap: 'wrap',
+			alignItems: 'center',
+			gap: space.sm,
+			marginTop: space.sm,
+			paddingTop: space.sm,
+			borderTopWidth: StyleSheet.hairlineWidth,
+			borderTopColor: colors.border
+		},
+		feedbackLabel: { ...type.meta, color: colors.muted },
+		feedbackBtn: {
+			minHeight: touchMin - 8,
+			paddingHorizontal: space.md,
+			paddingVertical: space.xs,
+			borderRadius: radius.pill,
+			borderWidth: 1,
+			borderColor: colors.border,
+			justifyContent: 'center'
+		},
+		feedbackBtnActive: { borderColor: colors.accentLink, backgroundColor: colors.panelRaised },
+		feedbackBtnText: { ...type.meta, color: colors.text, fontFamily: fontFamily.semibold },
+		feedbackThanks: { ...type.meta, color: colors.accentLink, fontFamily: fontFamily.semibold },
 		recognizeWrap: { marginTop: space.sm }
 	});
 }

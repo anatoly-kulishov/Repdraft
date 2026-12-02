@@ -1,0 +1,9 @@
+{
+  "prompt_id": "ai.plan",
+  "model": "seed-script",
+  "saved_at": "2026-12-02T17:03:04.357Z",
+  "result": {
+    "content": "{\"name\":\"План: chest + upper arms\",\"exercises\":[{\"exerciseId\":\"0025\",\"sets\":5,\"reps\":6,\"restSec\":150},{\"exerciseId\":\"0031\",\"sets\":4,\"reps\":15,\"restSec\":75},{\"exerciseId\":\"0251\",\"sets\":3,\"reps\":10,\"restSec\":90},{\"exerciseId\":\"0047\",\"sets\":5,\"reps\":6,\"restSec\":150},{\"exerciseId\":\"0662\",\"sets\":4,\"reps\":8,\"restSec\":120}]}",
+    "functionArguments": "{\"name\":\"План: chest + upper arms\",\"exercises\":[{\"exerciseId\":\"0025\",\"sets\":5,\"reps\":6,\"restSec\":150},{\"exerciseId\":\"0031\",\"sets\":4,\"reps\":15,\"restSec\":75},{\"exerciseId\":\"0251\",\"sets\":3,\"reps\":10,\"restSec\":90},{\"exerciseId\":\"0047\",\"sets\":5,\"reps\":6,\"restSec\":150},{\"exerciseId\":\"0662\",\"sets\":4,\"reps\":8,\"restSec\":120}]}"
+  }
+}

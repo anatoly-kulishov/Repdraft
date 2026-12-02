@@ -1,0 +1,41 @@
+name: AI eval
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ai-eval-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check-ai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      # No provider key: the harness boots the production bundle with recorded
+      # model responses and scores the plan contract against the golden briefs.
+      - name: Eval (replay)
+        env:
+          CI: 'true'
+          PUBLIC_SITE_URL: https://www.repdraft.ru
+        run: npm run check:ai
+
+      - name: Retrieval eval
+        run: npm run check:retrieval
+
+      - name: Domain self-checks
+        run: npm run check:domain

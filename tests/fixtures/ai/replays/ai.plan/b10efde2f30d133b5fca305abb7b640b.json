@@ -1,0 +1,9 @@
+{
+  "prompt_id": "ai.plan",
+  "model": "seed-script",
+  "saved_at": "2026-12-02T17:03:04.338Z",
+  "result": {
+    "content": "{\"name\":\"План: chest + back\",\"exercises\":[{\"exerciseId\":\"0025\",\"sets\":5,\"reps\":6,\"restSec\":150},{\"exerciseId\":\"3017\",\"sets\":4,\"reps\":8,\"restSec\":120},{\"exerciseId\":\"0047\",\"sets\":3,\"reps\":10,\"restSec\":90},{\"exerciseId\":\"0033\",\"sets\":5,\"reps\":6,\"restSec\":150},{\"exerciseId\":\"1255\",\"sets\":4,\"reps\":8,\"restSec\":120},{\"exerciseId\":\"0036\",\"sets\":3,\"reps\":10,\"restSec\":90}]}",
+    "functionArguments": "{\"name\":\"План: chest + back\",\"exercises\":[{\"exerciseId\":\"0025\",\"sets\":5,\"reps\":6,\"restSec\":150},{\"exerciseId\":\"3017\",\"sets\":4,\"reps\":8,\"restSec\":120},{\"exerciseId\":\"0047\",\"sets\":3,\"reps\":10,\"restSec\":90},{\"exerciseId\":\"0033\",\"sets\":5,\"reps\":6,\"restSec\":150},{\"exerciseId\":\"1255\",\"sets\":4,\"reps\":8,\"restSec\":120},{\"exerciseId\":\"0036\",\"sets\":3,\"reps\":10,\"restSec\":90}]}"
+  }
+}

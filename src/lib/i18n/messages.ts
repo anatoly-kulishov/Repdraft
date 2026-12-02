@@ -665,6 +665,10 @@ const ru: Dict = {
 	'aiDraft.rateLimitFree':
 		'Бесплатный лимит ИИ на сегодня исчерпан. Завтра он обновится, а с Pro запросов больше.',
 	'aiDraft.dropped': 'отброшено id: {n}',
+	'aiDraft.feedbackQuestion': 'План пригодился?',
+	'aiDraft.feedbackUp': 'Да',
+	'aiDraft.feedbackDown': 'Нет',
+	'aiDraft.feedbackThanks': 'Спасибо! Учту в следующих планах.',
 	'aiDraft.back': 'К тренировкам',
 	'aiDraft.examplesTitle': 'Шаблоны',
 	'aiDraft.exerciseCount': '{n} упр.',
@@ -2775,6 +2779,10 @@ const en: Dict = {
 	'aiDraft.rateLimitFree':
 		'The free AI limit for today is used up. It resets tomorrow; Pro gets more requests.',
 	'aiDraft.dropped': 'dropped ids: {n}',
+	'aiDraft.feedbackQuestion': 'Was this plan useful?',
+	'aiDraft.feedbackUp': 'Yes',
+	'aiDraft.feedbackDown': 'No',
+	'aiDraft.feedbackThanks': 'Thanks! I will use it for the next plans.',
 	'aiDraft.back': 'Back to workouts',
 	'aiDraft.examplesTitle': 'Templates',
 	'aiDraft.exerciseCount': '{n} exercises',
