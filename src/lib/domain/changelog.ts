@@ -14,6 +14,23 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.32.2',
+		highlights: {
+			ru: [
+				'ИИ теперь работает только из аккаунта: гость видит «Войти», а не форму запроса',
+				'Бесплатный аккаунт получает 3 запроса к ИИ в день и 1 распознавание по фото, Pro - больше',
+				'Распознавание программы по фото теперь доступно и бесплатному аккаунту - один раз в день',
+				'Excel и CSV по-прежнему без ограничений: файл разбирается на устройстве'
+			],
+			en: [
+				'AI now works from an account only: a guest sees “Sign in” instead of the request form',
+				'A free account gets 3 AI requests a day and 1 photo recognition, Pro gets more',
+				'Program recognition from a photo is now available to a free account too - once a day',
+				'Excel and CSV stay unlimited: the file is parsed on the device'
+			]
+		}
+	},
+	{
 		version: '0.32.1',
 		highlights: {
 			ru: [
