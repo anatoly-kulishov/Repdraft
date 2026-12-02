@@ -36,6 +36,10 @@ scripts/set-vercel-env.mjs
 # Generated ad captures (`npm run ads`) — keep on disk, not in git
 marketing/ads/
 
+# Local AI run traces (`npm run ai:report`) — runtime data, not source
+data/ai-runs/
+data/ai-feedback/
+
 # Competitor UI captures / local mockups (keep on disk, not in public git)
 .cursor/product/competitor-screens/
 .cursor/product/*-mockup.png

@@ -52,11 +52,14 @@
 	import { AI_BRIEF_MAX, sanitizeAiBrief } from '$lib/domain/inputLimits';
 	import { withFromParam } from '$lib/domain/navigation';
 	import { athleteProfile, homeKitSelection } from '$lib/stores/prefs';
+	import { submitAiFeedback } from '$lib/storage/aiFeedbackRepository';
 	import {
 		Microphone as Mic,
 		MicrophoneSlash as MicOff,
 		ArrowsClockwise as RefreshCw,
 		Sparkle as Sparkles,
+		ThumbsDown,
+		ThumbsUp,
 		X,
 	} from 'phosphor-svelte';
 	import { onMount, tick } from 'svelte';
@@ -116,6 +119,7 @@
 		model: string;
 		plan: PlanPayload;
 		droppedUnknownIds: number;
+		traceId?: string;
 	};
 
 	type GenerateErr = {
@@ -227,6 +231,9 @@
 	let fieldError = $state<string | null>(null);
 	let plan = $state<PlanPayload | null>(null);
 	let planMeta = $state<{ provider: string; model: string; dropped: number } | null>(null);
+	let planTraceId = $state<string | null>(null);
+	let feedbackVerdict = $state<'up' | 'down' | null>(null);
+	let feedbackSent = $state(false);
 	let index = $state<IndexItem[]>([]);
 	let dictationOk = $state(false);
 	let dictationBlock = $state<'insecure' | 'unsupported' | null>(null);
@@ -498,6 +505,9 @@
 		fieldError = null;
 		plan = null;
 		planMeta = null;
+		planTraceId = null;
+		feedbackVerdict = null;
+		feedbackSent = false;
 		refreshOnline();
 		if (offline || available === false) {
 			fieldError = translate(lang, 'aiDraft.unavailable');
@@ -542,6 +552,7 @@
 				model: ok.model,
 				dropped: ok.droppedUnknownIds
 			};
+			planTraceId = ok.traceId ?? null;
 			await tick();
 			const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 			document
@@ -568,8 +579,29 @@
 				restSec: e.restSec
 			}))
 		});
+		if (planTraceId) {
+			void submitAiFeedback({
+				traceId: planTraceId,
+				promptId: 'ai.plan',
+				verdict: feedbackVerdict,
+				kept: true
+			});
+		}
 		toasts.show(translate(lang, 'aiDraft.addedToast'), 'success');
 		void goto('/builder');
+	}
+
+	function ratePlan(verdict: 'up' | 'down') {
+		if (!planTraceId) return;
+		feedbackVerdict = verdict;
+		feedbackSent = true;
+		void submitAiFeedback({
+			traceId: planTraceId,
+			promptId: 'ai.plan',
+			verdict,
+			/* A thumb is an opinion, not a decision: only "apply" says kept. */
+			kept: null
+		});
 	}
 
 	function exerciseMeta(id: string): { title: string; targetLabel: string } | null {
@@ -878,6 +910,36 @@
 										{translate(lang, 'aiDraft.addToBuilder')}
 									</AppButton>
 								</MetalFx>
+								{#if planTraceId}
+									<div class="ai-draft-page__feedback">
+										<span class="ai-draft-page__feedback-label">
+											{translate(lang, 'aiDraft.feedbackQuestion')}
+										</span>
+										<button
+											type="button"
+											class="ai-draft-page__feedback-btn"
+											aria-pressed={feedbackVerdict === 'up'}
+											onclick={() => ratePlan('up')}
+										>
+											<ThumbsUp size={16} aria-hidden="true" />
+											{translate(lang, 'aiDraft.feedbackUp')}
+										</button>
+										<button
+											type="button"
+											class="ai-draft-page__feedback-btn"
+											aria-pressed={feedbackVerdict === 'down'}
+											onclick={() => ratePlan('down')}
+										>
+											<ThumbsDown size={16} aria-hidden="true" />
+											{translate(lang, 'aiDraft.feedbackDown')}
+										</button>
+										{#if feedbackSent}
+											<span class="ai-draft-page__feedback-thanks" aria-live="polite">
+												{translate(lang, 'aiDraft.feedbackThanks')}
+											</span>
+										{/if}
+									</div>
+								{/if}
 							</div>
 						</section>
 					</BorderBeam>

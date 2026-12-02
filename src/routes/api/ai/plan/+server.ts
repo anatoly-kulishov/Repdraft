@@ -7,7 +7,9 @@ import {
 } from '$lib/server/ai/aiDailyQuota';
 import { aiAvailability } from '$lib/server/ai/config';
 import { generateWorkoutPlan } from '$lib/server/ai/generatePlan';
+import { PROMPTS } from '$lib/server/ai/prompts/registry';
 import { aiPolicy, requireAi } from '$lib/server/ai/requireAi';
+import { finishAiTrace, startAiTrace, traceMeta } from '$lib/server/ai/trace';
 import { corsJson, corsPreflight } from '$lib/server/cors';
 
 export const OPTIONS: RequestHandler = async () => corsPreflight();
@@ -58,8 +60,17 @@ export const POST: RequestHandler = async ({ request }) => {
 	}
 
 	const key = access.userId ? `u:${access.userId}` : await aiQuotaKey(request);
+	const trace = startAiTrace({
+		route: 'plan',
+		tier: access.tier,
+		brief,
+		promptId: PROMPTS.plan.id,
+		promptVersion: PROMPTS.plan.version
+	});
 	const quota = consumeAiDailyQuota(key, access.tier);
+	traceMeta(trace, { quota_used: quota.used, quota_limit: quota.limit });
 	if (!quota.ok) {
+		finishAiTrace(trace, 'rate_limit');
 		return corsJson(
 			{
 				ok: false,
@@ -73,10 +84,11 @@ export const POST: RequestHandler = async ({ request }) => {
 		);
 	}
 
-	const result = await generateWorkoutPlan(brief);
+	const result = await generateWorkoutPlan(brief, trace);
 	if (!result.ok) {
 		/* No provider configured: the model was never asked, give the call back. */
 		if (result.code === 'unavailable') refundAiDailyQuota(key, access.tier);
+		finishAiTrace(trace, result.code);
 		const status =
 			result.code === 'unavailable'
 				? 503
@@ -87,5 +99,11 @@ export const POST: RequestHandler = async ({ request }) => {
 						: 502;
 		return corsJson(result, { status });
 	}
-	return corsJson({ ...result, remaining: quota.remaining, limit: quota.limit });
+	finishAiTrace(trace, 'ok');
+	return corsJson({
+		...result,
+		remaining: quota.remaining,
+		limit: quota.limit,
+		traceId: trace.trace_id
+	});
 };

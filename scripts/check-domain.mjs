@@ -37,6 +37,10 @@ function compileDomain() {
 			'src/lib/domain/networkError.ts',
 			'src/lib/domain/entitlement.ts',
 			'src/lib/domain/aiAccess.ts',
+			'src/lib/domain/aiEval.ts',
+			'src/lib/domain/aiJson.ts',
+			'src/lib/domain/aiFeedback.ts',
+			'src/lib/domain/aiRanking.ts',
 			'src/lib/domain/recognizeProgram.ts',
 			'src/lib/domain/planTune.ts',
 			'src/lib/domain/homeKit.ts',
@@ -95,6 +99,10 @@ function run() {
 	const networkError = require(join(outDir, 'domain', 'networkError.js'));
 	const entitlement = require(join(outDir, 'domain', 'entitlement.js'));
 	const aiAccess = require(join(outDir, 'domain', 'aiAccess.js'));
+	const aiEval = require(join(outDir, 'domain', 'aiEval.js'));
+	const aiRanking = require(join(outDir, 'domain', 'aiRanking.js'));
+	const aiJson = require(join(outDir, 'domain', 'aiJson.js'));
+	const aiFeedback = require(join(outDir, 'domain', 'aiFeedback.js'));
 	const recognizeProgram = require(join(outDir, 'domain', 'recognizeProgram.js'));
 	const planTune = require(join(outDir, 'domain', 'planTune.js'));
 	const homeKit = require(join(outDir, 'domain', 'homeKit.js'));
@@ -145,6 +153,14 @@ function run() {
 	console.log('✓ entitlement self-check');
 	aiAccess.runAiAccessSelfCheck();
 	console.log('✓ ai access self-check');
+	aiEval.runAiEvalSelfCheck();
+	console.log('✓ ai eval scorer self-check');
+	aiRanking.runAiRankingSelfCheck();
+	console.log('✓ ai ranking self-check');
+	aiJson.runAiJsonSelfCheck();
+	console.log('✓ ai json repair self-check');
+	aiFeedback.runAiFeedbackSelfCheck();
+	console.log('✓ ai feedback self-check');
 	recognizeProgram.runRecognizeProgramSelfCheck();
 	console.log('✓ recognize program self-check');
 	planTune.runPlanTuneSelfCheck();

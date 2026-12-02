@@ -19,7 +19,7 @@
 
 <p align="center">
   <a href="https://www.repdraft.ru"><img alt="Live" src="https://img.shields.io/badge/live-repdraft.ru-0B0F14?style=flat-square" /></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-0.32.2-0B0F14?style=flat-square" />
+  <img alt="Version" src="https://img.shields.io/badge/version-0.32.3-0B0F14?style=flat-square" />
   <img alt="Expo" src="https://img.shields.io/badge/Expo-RN-000020?style=flat-square&logo=expo&logoColor=white" />
   <img alt="SvelteKit" src="https://img.shields.io/badge/SvelteKit-5-FF3E00?style=flat-square&logo=svelte&logoColor=white" />
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white" />
@@ -97,6 +97,34 @@ npm run check:mobile   # RN (tsc)
 | Web host | RF VPS (Node) - [www.repdraft.ru](https://www.repdraft.ru) |
 
 Agent context: [`.cursor/INDEX.md`](./.cursor/INDEX.md) (entry: [`AGENTS.md`](./AGENTS.md)).
+
+---
+
+## AI engineering
+
+The AI draft is measured, not vibed. The model is a shortcut into the workout
+loop, so every model path has a trace, a golden-set eval and an offline gate:
+
+```bash
+npm run check:ai          # 50 briefs → real /api/ai/plan route, replayed model, scored
+npm run check:retrieval   # recall@10 / nDCG@10 / MRR for hybrid + rerank
+npm run ai:report         # latency, tokens, outcomes, kept_rate, thumb_up_ratio
+```
+
+- **Traces** (`src/lib/server/ai/trace.ts`): one record per call — prompt@version,
+  latency, tokens, cache hit, quota, retrieval mode, dropped ids, `padded`. No brief text.
+- **Prompts** (`src/lib/server/ai/prompts/`): templates + tool schemas live in one
+  place, versioned in `registry.ts`; bump the version when the text changes.
+- **Evals** (`scripts/check-ai.mjs`, `src/lib/domain/aiEval.ts`): record/replay at
+  the model boundary, so CI runs the real route with no provider key.
+- **Retrieval** (`src/lib/domain/aiRanking.ts`): the hybrid merge is pure and
+  snapshot-gated; `AI_RERANK=1` adds a zone/equipment rerank.
+- **Feedback** (`/api/ai/feedback`): 👍/👎 + "applied to builder" per trace id,
+  no brief, no PII; surfaced as `kept_rate` and `thumb_up_ratio`.
+
+Docs: [`docs/ai/README.md`](./docs/ai/README.md) · eval contract:
+[`docs/ai/EVALS.md`](./docs/ai/EVALS.md) · failure log:
+[`docs/ai/FAILURES.md`](./docs/ai/FAILURES.md).
 
 ---
 

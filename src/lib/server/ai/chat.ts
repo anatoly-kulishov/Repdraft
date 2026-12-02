@@ -3,6 +3,7 @@ import https from 'node:https';
 import http from 'node:http';
 import { URL } from 'node:url';
 import type { AiConfig } from './config';
+import { isReplayRecording, replayCompletion, saveReplay } from './replay';
 
 export type ChatMessage = {
 	role: 'system' | 'user' | 'assistant';
@@ -20,6 +21,8 @@ type FunctionDef = {
 export type ChatResult = {
 	content: string | null;
 	functionArguments: string | null;
+	usage?: { prompt_tokens?: number; completion_tokens?: number };
+	finishReason?: string | null;
 };
 
 let cachedToken: { value: string; expiresAt: number } | null = null;
@@ -255,8 +258,17 @@ export async function chatCompletion(
 		functions?: FunctionDef[];
 		functionCall?: { name: string };
 		jsonObject?: boolean;
+		/** Stable prompt identity (trace + replay key). */
+		promptId?: string;
+		/** Bump when the prompt text changes; invalidates old recordings. */
+		promptVersion?: number;
 	}
 ): Promise<ChatResult> {
+	const ref = { id: opts.promptId ?? 'ai.chat', version: opts.promptVersion ?? 0 };
+	if (cfg.provider === 'replay') {
+		return replayCompletion(ref, opts.messages, cfg.model);
+	}
+
 	const payload: Record<string, unknown> = {
 		model: cfg.model,
 		messages: opts.messages,
@@ -275,19 +287,28 @@ export async function chatCompletion(
 	}
 
 	const data = JSON.parse(res.text) as {
+		usage?: { prompt_tokens?: number; completion_tokens?: number };
 		choices?: Array<{
+			finish_reason?: string | null;
 			message?: {
 				content?: string | null;
 				function_call?: { name?: string; arguments?: string };
 			};
 		}>;
 	};
-	const msg = data.choices?.[0]?.message;
+	const choice = data.choices?.[0];
+	const msg = choice?.message;
 	const fnArgs = msg?.function_call?.arguments ?? null;
-	return {
+	const result: ChatResult = {
 		content: msg?.content ?? null,
-		functionArguments: typeof fnArgs === 'string' ? fnArgs : fnArgs ? JSON.stringify(fnArgs) : null
+		functionArguments: typeof fnArgs === 'string' ? fnArgs : fnArgs ? JSON.stringify(fnArgs) : null,
+		...(data.usage ? { usage: data.usage } : {}),
+		...(choice?.finish_reason ? { finishReason: choice.finish_reason } : {})
 	};
+	if (isReplayRecording()) {
+		saveReplay(ref, opts.messages, result, cfg.model);
+	}
+	return result;
 }
 
 const FILE_UPLOAD_TIMEOUT_MS = 60_000;
@@ -302,6 +323,9 @@ export async function uploadFile(
 	filename: string,
 	contentType: string
 ): Promise<string> {
+	if (cfg.provider === 'replay') {
+		return 'replay-file';
+	}
 	if (cfg.provider !== 'gigachat') {
 		throw new Error('File upload is only supported for GigaChat');
 	}

@@ -12,8 +12,17 @@ import {
 } from './catalog';
 import { chatCompletion } from './chat';
 import { resolveAiConfig, type AiProvider } from './config';
+import {
+	buildPlanSystemPrompt,
+	PLAN_MAX_EXERCISES,
+	PLAN_MIN_EXERCISES,
+	SUBMIT_PLAN_FUNCTION
+} from './prompts/plan';
+import { PROMPTS } from './prompts/registry';
+import { readModelJson } from '$lib/domain/aiJson';
 import { retrieve } from './retrieve';
 import { formatTemplateForPrompt } from './splitTemplates';
+import { traceMeta, traceModel, type AiTraceContext } from './trace';
 
 export type AiPlanExercise = {
 	exerciseId: string;
@@ -41,8 +50,43 @@ export type GeneratePlanErr = {
 	error: string;
 };
 
-const MIN_EXERCISES = 5;
-const MAX_EXERCISES = 8;
+const MIN_EXERCISES = PLAN_MIN_EXERCISES;
+const MAX_EXERCISES = PLAN_MAX_EXERCISES;
+
+const COMPOUND_PARTS = new Set(['chest', 'back', 'upper legs', 'lower legs']);
+
+/**
+ * Deterministic volume for a row the server inserts itself (coverage/padding).
+ * Rotates through three plausible bands so a repaired plan still satisfies the
+ * "≥3 distinct prescriptions" rule the prompt asks the model for.
+ */
+function prescriptionForPart(
+	part: string,
+	index: number
+): Pick<AiPlanExercise, 'sets' | 'reps' | 'restSec'> {
+	if (part === 'waist') {
+		const mixes = [
+			{ sets: 3, reps: 15, restSec: 45 },
+			{ sets: 3, reps: 12, restSec: 45 },
+			{ sets: 2, reps: 20, restSec: 30 }
+		];
+		return mixes[index % mixes.length];
+	}
+	if (COMPOUND_PARTS.has(part)) {
+		const mixes = [
+			{ sets: 5, reps: 6, restSec: 150 },
+			{ sets: 4, reps: 8, restSec: 120 },
+			{ sets: 3, reps: 10, restSec: 90 }
+		];
+		return mixes[index % mixes.length];
+	}
+	const mixes = [
+		{ sets: 3, reps: 12, restSec: 60 },
+		{ sets: 4, reps: 15, restSec: 75 },
+		{ sets: 2, reps: 15, restSec: 45 }
+	];
+	return mixes[index % mixes.length];
+}
 
 /** Fine-grained catalog targets that belong to a body_part. */
 const TARGET_TO_PART: Record<string, string> = {
@@ -55,93 +99,16 @@ const TARGET_TO_PART: Record<string, string> = {
 	biceps: 'upper arms'
 };
 
-const SYSTEM_TEMPLATE = `Ты — API генерации плана тренировки для приложения Repdraft. Не чат-бот.
-Собери силовой план для зала: безопасный, логичный по нагрузке, без воды.
-
-Верни ТОЛЬКО валидный JSON без markdown:
-{
-  "name": "краткое название плана",
-  "exercises": [
-    {"exerciseId": "<id из каталога>", "sets": 4, "reps": 6, "restSec": 150},
-    {"exerciseId": "<id из каталога>", "sets": 3, "reps": 10, "restSec": 90},
-    {"exerciseId": "<id из каталога>", "sets": 3, "reps": 12, "restSec": 60}
-  ]
-}
-
-Правила состава:
-1. exerciseId — СТРОГО из списка каталога ниже. Не выдумывай id.
-2. ОБЯЗАТЕЛЬНО ${MIN_EXERCISES}–${MAX_EXERCISES} упражнений. Норма для «полноценной» сессии — 6.
-3. Без дублей id. Порядок: тяжёлые/базовые (multi-joint) → вспомогательные → изоляция.
-4. Учитывай зоны и оборудование из brief (штанга/гантели/кабель/тренажёры и т.д.).
-5. Если в brief есть минуты — уложись в бюджет: ~45 мин ≈ 5–6 упр., ~60 мин ≈ 6–7, ~75+ ≈ 7–8.
-6. Если brief мусорный — простой full-body из каталога (${MIN_EXERCISES}+ упр.), всё равно с разной нагрузкой.
-
-Программирование sets / reps / restSec (обязательно варьируй, не копируй один шаблон на все):
-7. База (жим/тяга/присед/гребля и аналоги): sets 3–5, reps 5–8, restSec 120–180.
-8. Вспомогательные compound: sets 3–4, reps 8–12, restSec 90–120.
-9. Изоляция (бицепс/трицепс/дельты/икры/голень и т.п.): sets 2-3, reps 10-15, restSec 45-75.
-10. Кор / лёгкая техника: sets 2–3, reps 12–20, restSec 30–60.
-11. В одном плане минимум 3 разных комбинации (sets,reps,restSec). Не ставь всем одинаковые 3×10×90.
-12. Диапазоны чисел: sets 2–5, reps 5–20, restSec 30–180 (целые).
-13. Не дублируй почти одинаковые движения (две тяги в наклоне, три сгибания на бицепс со штангой). Один паттерн — одно упражнение; смена плоскости/оборудования только если даёт явный смысл.
-14. Если ниже есть РЕФЕРЕНС СПЛИТ — следуй его слотам (role + bodyPart + нагрузка). Без референса: сплит из двух зон = 2–3 базы + 1–2 изоляции на вторую зону; изоляция одной мышцы — не больше ~40% списка.
-15. Если brief задаёт зону (руки/грудь/ноги/…) — бери ТОЛЬКО упражнения этой зоны (и явно названных соседних). Не подмешивай присед/ягодицы в план на руки и т.п.
-16. Если brief называет НЕСКОЛЬКО зон (например «спина и трицепс») — в плане ОБЯЗАНЫ быть упражнения КАЖДОЙ зоны (не меньше 1–2 на вторичную). Не оставляй только первую зону.
-17. Если brief называет мышцу изоляции (трицепс/бицепс/…) — для upper arms бери target этой мышцы, не соседнюю.
-18. Если ниже указаны ИСКЛЮЧЕНИЯ — не бери упражнения этих зон вообще, даже ради количества. Название плана не должно упоминать исключённые зоны.
-
-{template}
-
-КАТАЛОГ (id | название | зона | оборудование | target):
-{catalog}`;
-
-const SUBMIT_PLAN_FUNCTION = {
-	name: 'submit_plan',
-	description: `Силовой план ${MIN_EXERCISES}–${MAX_EXERCISES} упр. с разной нагрузкой (база тяжелее, изоляция легче)`,
-	parameters: {
-		type: 'object',
-		properties: {
-			name: { type: 'string' },
-			exercises: {
-				type: 'array',
-				minItems: MIN_EXERCISES,
-				maxItems: MAX_EXERCISES,
-				items: {
-					type: 'object',
-					properties: {
-						exerciseId: { type: 'string' },
-						sets: { type: 'integer', minimum: 2, maximum: 5 },
-						reps: { type: 'integer', minimum: 5, maximum: 20 },
-						restSec: { type: 'integer', minimum: 30, maximum: 180 }
-					},
-					required: ['exerciseId', 'sets', 'reps', 'restSec']
-				}
-			}
-		},
-		required: ['name', 'exercises']
-	}
-};
-
 function clampInt(n: unknown, min: number, max: number, fallback: number): number {
 	const v = typeof n === 'number' ? n : Number(n);
 	if (!Number.isFinite(v)) return fallback;
 	return Math.min(max, Math.max(min, Math.round(v)));
 }
 
-function stripJsonFences(text: string): string {
-	let t = text.trim();
-	if (t.startsWith('```')) {
-		t = t.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
-	}
-	return t.trim();
-}
-
 /** Exported for domain selfchecks. */
-export function parsePlanPayload(raw: unknown): AiPlan {
-	let obj: unknown = raw;
-	if (typeof raw === 'string') {
-		obj = JSON.parse(stripJsonFences(raw));
-	}
+export function parsePlanPayloadDetailed(raw: unknown): { plan: AiPlan; repaired: boolean } {
+	const parsed = readModelJson(raw);
+	const obj = parsed.value;
 	if (!obj || typeof obj !== 'object') {
 		throw new Error('Plan payload is not an object');
 	}
@@ -168,7 +135,11 @@ export function parsePlanPayload(raw: unknown): AiPlan {
 		});
 	}
 	if (!exercises.length) throw new Error('No valid exercises after parse');
-	return { name, exercises };
+	return { plan: { name, exercises }, repaired: parsed.repaired };
+}
+
+export function parsePlanPayload(raw: unknown): AiPlan {
+	return parsePlanPayloadDetailed(raw).plan;
 }
 
 /** Drop unknown ids. Empty result is OK: caller pads from the slim catalog. */
@@ -225,7 +196,12 @@ export function padToMinExercises(
 		if (exercises.length >= targetMin) break;
 		if (have.has(ex.id)) continue;
 		have.add(ex.id);
-		exercises.push({ exerciseId: ex.id, sets: 3, reps: 10, restSec: 90 });
+		/* Rotate the volume: a plan that had to be padded must still look like
+		   programming, not five identical 3×10×90 rows. */
+		exercises.push({
+			exerciseId: ex.id,
+			...prescriptionForPart(ex.body_part, exercises.length)
+		});
 	}
 	const poolIds = new Set(pool.map((ex) => ex.id));
 	for (const id of have) poolIds.add(id);
@@ -292,12 +268,6 @@ export function ensureHintCoverage(
 	};
 
 	const placeRow = (pick: ExerciseIndexItem, preferReplacePart: string | null) => {
-		const row = {
-			exerciseId: pick.id,
-			sets: 3,
-			reps: targets.includes('triceps') || targets.includes('biceps') ? 12 : 10,
-			restSec: 60
-		};
 		const counts = countByPart();
 		let overPart = preferReplacePart ?? '';
 		let overCount = preferReplacePart ? (counts.get(preferReplacePart) ?? 0) : -1;
@@ -314,6 +284,13 @@ export function ensureHintCoverage(
 			overPart && overCount > 1
 				? exercises.map((e) => partOf(e.exerciseId)).lastIndexOf(overPart)
 				: -1;
+		/* A swap is a substitution, not a reset: keep the replaced row's volume so
+		   coverage does not flatten the model's programming into 3×10×90. */
+		const replaced = replaceIdx >= 0 ? exercises[replaceIdx] : null;
+		const volume = replaced
+			? { sets: replaced.sets, reps: replaced.reps, restSec: replaced.restSec }
+			: prescriptionForPart(pick.body_part, exercises.length);
+		const row = { exerciseId: pick.id, ...volume };
 		if (replaceIdx >= 0) {
 			exercises[replaceIdx] = row;
 		} else if (exercises.length < MAX_EXERCISES) {
@@ -360,13 +337,18 @@ export function ensureHintCoverage(
 	}
 	for (const part of parts) {
 		if (part === primary) continue;
-		while ((countByPart().get(part) ?? 0) < 2) {
+		/* Bounded: a swap can replace a row of the same part (no progress), so a
+		   plain `while` can spin forever on a large catalog. */
+		for (let guard = 0; guard < MAX_EXERCISES; guard += 1) {
+			const countBefore = countByPart().get(part) ?? 0;
+			if (countBefore >= 2) break;
 			const pick = pickForPart(part);
 			if (!pick) break;
 			const before = exercises.map((e) => e.exerciseId).join(',');
 			placeRow(pick, primary);
 			const after = exercises.map((e) => e.exerciseId).join(',');
 			if (before === after) break;
+			if ((countByPart().get(part) ?? 0) <= countBefore) break;
 		}
 	}
 
@@ -382,7 +364,10 @@ export function toWorkoutExercises(plan: AiPlan): WorkoutExercise[] {
 	}));
 }
 
-export async function generateWorkoutPlan(briefRaw: string): Promise<GeneratePlanOk | GeneratePlanErr> {
+export async function generateWorkoutPlan(
+	briefRaw: string,
+	trace?: AiTraceContext
+): Promise<GeneratePlanOk | GeneratePlanErr> {
 	const brief = sanitizeAiBrief(briefRaw);
 	if (!brief) {
 		return { ok: false, code: 'invalid_brief', error: 'Empty brief' };
@@ -396,6 +381,12 @@ export async function generateWorkoutPlan(briefRaw: string): Promise<GeneratePla
 	const index = loadExerciseIndex();
 	const allowed = catalogWhitelist(index);
 	const retrieved = await retrieve(brief, index);
+	traceMeta(trace, {
+		provider: cfg.provider,
+		model: cfg.model,
+		retrieve_mode: retrieved.mode,
+		retrieved_count: retrieved.exercises.length
+	});
 	const slimRaw = retrieved.exercises.length
 		? retrieved.exercises
 		: slimCatalogForBrief(index, brief);
@@ -422,19 +413,15 @@ export async function generateWorkoutPlan(briefRaw: string): Promise<GeneratePla
 	const templateBlock = retrieved.template
 		? formatTemplateForPrompt(retrieved.template)
 		: '';
-	const targetHint =
-		targets.length > 0
-			? `\nЦелевые мышцы (target): ${targets.join(', ')}. Для рук предпочитай эти target.`
-			: '';
-	const excludeHint = exclude.length
-		? `\nИСКЛЮЧЕНИЯ (body_part): ${exclude.join(', ')}. Не бери упражнения с этими body_part и не упоминай их в названии.`
-		: '';
-	const system = SYSTEM_TEMPLATE.replace('{catalog}', catalogPromptLines(safeSlim)).replace(
-		'{template}',
-		templateBlock + targetHint + excludeHint
-	);
+	const system = buildPlanSystemPrompt({
+		catalog: catalogPromptLines(safeSlim),
+		templateBlock,
+		targets,
+		exclude
+	});
 
 	try {
+		const modelStarted = Date.now();
 		let raw: unknown;
 		if (cfg.provider === 'gigachat') {
 			const result = await chatCompletion(cfg, {
@@ -443,9 +430,12 @@ export async function generateWorkoutPlan(briefRaw: string): Promise<GeneratePla
 					{ role: 'user', content: brief }
 				],
 				functions: [SUBMIT_PLAN_FUNCTION],
-				functionCall: { name: 'submit_plan' }
+				functionCall: { name: 'submit_plan' },
+				promptId: PROMPTS.plan.id,
+				promptVersion: PROMPTS.plan.version
 			});
 			if (!result.functionArguments) {
+				traceModel(trace, { latencyMs: Date.now() - modelStarted });
 				return {
 					ok: false,
 					code: 'upstream',
@@ -461,29 +451,39 @@ export async function generateWorkoutPlan(briefRaw: string): Promise<GeneratePla
 						{ role: 'system', content: system },
 						{ role: 'user', content: brief }
 					],
-					jsonObject: true
+					jsonObject: true,
+					promptId: PROMPTS.plan.id,
+					promptVersion: PROMPTS.plan.version
 				});
 			} catch {
 				result = await chatCompletion(cfg, {
 					messages: [
 						{ role: 'system', content: system },
 						{ role: 'user', content: brief }
-					]
+					],
+					promptId: PROMPTS.plan.id,
+					promptVersion: PROMPTS.plan.version
 				});
 			}
 			raw = result.content ?? '{}';
 		}
+		traceModel(trace, { latencyMs: Date.now() - modelStarted });
 
-		let plan = parsePlanPayload(raw);
+		const parsedPlan = parsePlanPayloadDetailed(raw);
+		if (parsedPlan.repaired) traceMeta(trace, { repaired: true });
+		let plan = parsedPlan.plan;
 		const beforeKnown = plan.exercises.length;
 		plan = filterKnownIds(plan, allowed);
 		const droppedUnknownIds = beforeKnown - plan.exercises.length;
+		traceMeta(trace, { dropped_unknown_ids: droppedUnknownIds });
 		plan = filterExcludedParts(plan, index, exclude);
 		plan = filterToBodyHints(plan, index, parts);
 		const fallbackPool = parts.length
 			? []
 			: index.filter((ex) => !exclude.includes(ex.body_part));
+		const beforePad = plan.exercises.length;
 		plan = padToMinExercises(plan, safeSlim, allowed, fallbackPool, wantCount);
+		traceMeta(trace, { padded: plan.exercises.length > beforePad });
 		plan = ensureHintCoverage(plan, index, parts, safeSlim, allowed, targets);
 		// Coverage may swap a row in; keep the exclusion contract absolute.
 		plan = filterExcludedParts(plan, index, exclude);

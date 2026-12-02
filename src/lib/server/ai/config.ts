@@ -1,6 +1,7 @@
 import { env as privateEnv } from '$env/dynamic/private';
+import { replayDir } from './replay';
 
-export type AiProvider = 'gigachat' | 'ollama';
+export type AiProvider = 'gigachat' | 'ollama' | 'replay';
 
 export type AiConfig = {
 	provider: AiProvider;
@@ -53,9 +54,28 @@ function gigachatConfig(model: string): AiConfig | null {
 	};
 }
 
-/** Private env dual profile (GigaChat RF / Ollama local). */
+/**
+ * Replay profile: used by the offline eval harness and never in a real product
+ * path (production requires an explicit `ALLOW_AI_REPLAY=1`).
+ */
+function replayConfig(model: string): AiConfig {
+	return {
+		provider: 'replay',
+		baseUrl: 'replay://model',
+		model,
+		apiKey: '',
+		oauthUrl: '',
+		scope: '',
+		sslVerify: true
+	};
+}
+
+/** Private env dual profile (GigaChat RF / Ollama local / recorded replay). */
 export function resolveAiConfig(): AiConfig | null {
 	const raw = trim(privateEnv.AI_PROVIDER || privateEnv.LLM_PROVIDER).toLowerCase() || 'gigachat';
+	if (raw === 'replay') {
+		return replayDir() ? replayConfig(trim(privateEnv.AI_REPLAY_MODEL) || 'replay-chat') : null;
+	}
 	const provider: AiProvider = raw === 'ollama' ? 'ollama' : 'gigachat';
 	if (provider === 'ollama') {
 		return ollamaConfig(trim(privateEnv.OLLAMA_MODEL) || 'qwen2.5:3b');
@@ -66,7 +86,11 @@ export function resolveAiConfig(): AiConfig | null {
 /** Vision-capable GigaChat model (GigaChat-2 has no vision; default Max). */
 export function resolveVisionAiConfig(): AiConfig | null {
 	const base = resolveAiConfig();
-	if (!base || base.provider !== 'gigachat') return null;
+	if (!base) return null;
+	if (base.provider === 'replay') {
+		return { ...base, model: trim(privateEnv.AI_REPLAY_VISION_MODEL) || 'replay-vision' };
+	}
+	if (base.provider !== 'gigachat') return null;
 	const model = trim(privateEnv.AI_VISION_MODEL) || 'GigaChat-2-Max';
 	return { ...base, model };
 }

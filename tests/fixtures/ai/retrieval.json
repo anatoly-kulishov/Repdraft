@@ -1,0 +1,6685 @@
+{
+	"generated_from": "tests/fixtures/ai/briefs.json",
+	"queries": [
+		{
+			"id": "upper-barbell-60",
+			"brief": "верх тела, штанга, 60 минут",
+			"hints": {
+				"bodyParts": [
+					"chest",
+					"back"
+				],
+				"equipment": [
+					"barbell"
+				],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"0025",
+				"3017",
+				"0047",
+				"0095",
+				"1316",
+				"0027",
+				"0033",
+				"0034"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0426",
+					"similarity": 0.9212
+				},
+				{
+					"exerciseId": "1463",
+					"similarity": 0.9142
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.9041
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.8992
+				},
+				{
+					"exerciseId": "0585",
+					"similarity": 0.8885
+				},
+				{
+					"exerciseId": "1004",
+					"similarity": 0.883
+				},
+				{
+					"exerciseId": "1003",
+					"similarity": 0.8749
+				},
+				{
+					"exerciseId": "1022",
+					"similarity": 0.8666
+				},
+				{
+					"exerciseId": "1008",
+					"similarity": 0.8561
+				},
+				{
+					"exerciseId": "0157",
+					"similarity": 0.8501
+				},
+				{
+					"exerciseId": "3697",
+					"similarity": 0.8434
+				},
+				{
+					"exerciseId": "0202",
+					"similarity": 0.8351
+				},
+				{
+					"exerciseId": "0025",
+					"similarity": 0.7438
+				},
+				{
+					"exerciseId": "3017",
+					"similarity": 0.7233
+				},
+				{
+					"exerciseId": "0047",
+					"similarity": 0.7013
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0025",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 100,
+					"name": "Жим штанги лёжа",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "3017",
+					"bodyPart": "back",
+					"equipment": "barbell",
+					"popularity": 95,
+					"name": "Тяга Пендлея со штангой",
+					"target": "upper back"
+				},
+				{
+					"exerciseId": "0047",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 89,
+					"name": "Жим штанги на наклонной скамье",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0095",
+					"bodyPart": "back",
+					"equipment": "barbell",
+					"popularity": 80,
+					"name": "Шраги со штангой",
+					"target": "traps"
+				},
+				{
+					"exerciseId": "1316",
+					"bodyPart": "back",
+					"equipment": "barbell",
+					"popularity": 25,
+					"name": "Пуловер согнутыми руками со штангой",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "0027",
+					"bodyPart": "back",
+					"equipment": "barbell",
+					"popularity": 25,
+					"name": "Тяга штанги в наклоне",
+					"target": "upper back"
+				},
+				{
+					"exerciseId": "0033",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 25,
+					"name": "Жим штанги на наклонной скамье вниз",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0034",
+					"bodyPart": "back",
+					"equipment": "barbell",
+					"popularity": 25,
+					"name": "Пуловер согнутыми руками на наклонной скамье вниз",
+					"target": "lats"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "upper-dumbbell-40",
+			"brief": "верх тела, гантели, 40 минут",
+			"hints": {
+				"bodyParts": [
+					"chest",
+					"back"
+				],
+				"equipment": [
+					"dumbbell"
+				],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"0293",
+				"1274",
+				"0288",
+				"0289",
+				"0301",
+				"0303",
+				"0305",
+				"0304"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0043",
+					"similarity": 0.9236
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.9155
+				},
+				{
+					"exerciseId": "0085",
+					"similarity": 0.9073
+				},
+				{
+					"exerciseId": "0054",
+					"similarity": 0.8979
+				},
+				{
+					"exerciseId": "1463",
+					"similarity": 0.8899
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.883
+				},
+				{
+					"exerciseId": "0031",
+					"similarity": 0.8752
+				},
+				{
+					"exerciseId": "0061",
+					"similarity": 0.8658
+				},
+				{
+					"exerciseId": "0042",
+					"similarity": 0.857
+				},
+				{
+					"exerciseId": "1372",
+					"similarity": 0.8482
+				},
+				{
+					"exerciseId": "0585",
+					"similarity": 0.8403
+				},
+				{
+					"exerciseId": "1004",
+					"similarity": 0.8338
+				},
+				{
+					"exerciseId": "0293",
+					"similarity": 0.7408
+				},
+				{
+					"exerciseId": "1274",
+					"similarity": 0.7224
+				},
+				{
+					"exerciseId": "0288",
+					"similarity": 0.7055
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0293",
+					"bodyPart": "back",
+					"equipment": "dumbbell",
+					"popularity": 80,
+					"name": "Тяга гантели одной рукой в наклоне",
+					"target": "upper back"
+				},
+				{
+					"exerciseId": "1274",
+					"bodyPart": "chest",
+					"equipment": "dumbbell",
+					"popularity": 25,
+					"name": "Глубокие отжимания",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0288",
+					"bodyPart": "chest",
+					"equipment": "dumbbell",
+					"popularity": 25,
+					"name": "Вокруг пуловер с гантелями",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0289",
+					"bodyPart": "chest",
+					"equipment": "dumbbell",
+					"popularity": 25,
+					"name": "Жим гантелей лёжа",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0301",
+					"bodyPart": "chest",
+					"equipment": "dumbbell",
+					"popularity": 25,
+					"name": "Жим гантелей на наклонной скамье вниз",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0303",
+					"bodyPart": "chest",
+					"equipment": "dumbbell",
+					"popularity": 25,
+					"name": "Молотковый жим с гантелями на наклонной скамье вниз",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0305",
+					"bodyPart": "back",
+					"equipment": "dumbbell",
+					"popularity": 25,
+					"name": "Шраги вниз головой с гантелями",
+					"target": "traps"
+				},
+				{
+					"exerciseId": "0304",
+					"bodyPart": "back",
+					"equipment": "dumbbell",
+					"popularity": 25,
+					"name": "Шраги вниз головой с гантелями (вариант 2)",
+					"target": "traps"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "lower-barbell-60",
+			"brief": "ноги, штанга, 60 минут",
+			"hints": {
+				"bodyParts": [
+					"upper legs"
+				],
+				"equipment": [
+					"barbell"
+				],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"0043",
+				"0032",
+				"0085",
+				"0054",
+				"0042",
+				"0024",
+				"0026",
+				"0028"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0652",
+					"similarity": 0.9219
+				},
+				{
+					"exerciseId": "0426",
+					"similarity": 0.9128
+				},
+				{
+					"exerciseId": "0251",
+					"similarity": 0.9066
+				},
+				{
+					"exerciseId": "1326",
+					"similarity": 0.8967
+				},
+				{
+					"exerciseId": "0662",
+					"similarity": 0.8913
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.8831
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.8755
+				},
+				{
+					"exerciseId": "0293",
+					"similarity": 0.8649
+				},
+				{
+					"exerciseId": "3297",
+					"similarity": 0.8579
+				},
+				{
+					"exerciseId": "3116",
+					"similarity": 0.8503
+				},
+				{
+					"exerciseId": "1022",
+					"similarity": 0.8413
+				},
+				{
+					"exerciseId": "0150",
+					"similarity": 0.8326
+				},
+				{
+					"exerciseId": "0043",
+					"similarity": 0.7478
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.7214
+				},
+				{
+					"exerciseId": "0085",
+					"similarity": 0.7098
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0043",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 99,
+					"name": "Приседания со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0032",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 98,
+					"name": "Становая тяга",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0085",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 94,
+					"name": "Румынская тяга со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0054",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 93,
+					"name": "Выпады со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0042",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 80,
+					"name": "Приседания со штангой на груди",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0024",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 25,
+					"name": "Фронтальный присед со штангой со скамьи",
+					"target": "quads"
+				},
+				{
+					"exerciseId": "0026",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 25,
+					"name": "На скамье присед со штангой",
+					"target": "quads"
+				},
+				{
+					"exerciseId": "0028",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 25,
+					"name": "Взятие на грудь и жим со штангой",
+					"target": "quads"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "full-body-60",
+			"brief": "всё тело, 60 минут",
+			"hints": {
+				"bodyParts": [
+					"chest",
+					"back",
+					"upper legs"
+				],
+				"equipment": [],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"0025",
+				"0043",
+				"0032",
+				"0652",
+				"3017",
+				"0085",
+				"0054",
+				"0251"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0426",
+					"similarity": 0.9203
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.914
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.9058
+				},
+				{
+					"exerciseId": "0031",
+					"similarity": 0.8994
+				},
+				{
+					"exerciseId": "0061",
+					"similarity": 0.8887
+				},
+				{
+					"exerciseId": "1372",
+					"similarity": 0.8831
+				},
+				{
+					"exerciseId": "1022",
+					"similarity": 0.8758
+				},
+				{
+					"exerciseId": "3697",
+					"similarity": 0.864
+				},
+				{
+					"exerciseId": "0202",
+					"similarity": 0.8588
+				},
+				{
+					"exerciseId": "0225",
+					"similarity": 0.8483
+				},
+				{
+					"exerciseId": "0233",
+					"similarity": 0.8422
+				},
+				{
+					"exerciseId": "2331",
+					"similarity": 0.8354
+				},
+				{
+					"exerciseId": "0025",
+					"similarity": 0.7448
+				},
+				{
+					"exerciseId": "0043",
+					"similarity": 0.7205
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.704
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0025",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 100,
+					"name": "Жим штанги лёжа",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0043",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 99,
+					"name": "Приседания со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0032",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 98,
+					"name": "Становая тяга",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0652",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 97,
+					"name": "Подтягивания на перекладине",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "3017",
+					"bodyPart": "back",
+					"equipment": "barbell",
+					"popularity": 95,
+					"name": "Тяга Пендлея со штангой",
+					"target": "upper back"
+				},
+				{
+					"exerciseId": "0085",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 94,
+					"name": "Румынская тяга со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0054",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 93,
+					"name": "Выпады со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0251",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 91,
+					"name": "Отжимания на брусьях на грудь",
+					"target": "pectorals"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "back-and-biceps",
+			"brief": "спина и бицепс, 50 минут",
+			"hints": {
+				"bodyParts": [
+					"back",
+					"upper arms"
+				],
+				"equipment": [],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"0652",
+				"3017",
+				"1326",
+				"0031",
+				"0061",
+				"0095",
+				"0293",
+				"3297"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0025",
+					"similarity": 0.9226
+				},
+				{
+					"exerciseId": "0043",
+					"similarity": 0.9153
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.9051
+				},
+				{
+					"exerciseId": "0426",
+					"similarity": 0.8982
+				},
+				{
+					"exerciseId": "0085",
+					"similarity": 0.89
+				},
+				{
+					"exerciseId": "0054",
+					"similarity": 0.8832
+				},
+				{
+					"exerciseId": "0251",
+					"similarity": 0.8721
+				},
+				{
+					"exerciseId": "0047",
+					"similarity": 0.8672
+				},
+				{
+					"exerciseId": "0662",
+					"similarity": 0.8597
+				},
+				{
+					"exerciseId": "1463",
+					"similarity": 0.8504
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.8431
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.8342
+				},
+				{
+					"exerciseId": "0652",
+					"similarity": 0.7418
+				},
+				{
+					"exerciseId": "3017",
+					"similarity": 0.7296
+				},
+				{
+					"exerciseId": "1326",
+					"similarity": 0.7082
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0652",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 97,
+					"name": "Подтягивания на перекладине",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "3017",
+					"bodyPart": "back",
+					"equipment": "barbell",
+					"popularity": 95,
+					"name": "Тяга Пендлея со штангой",
+					"target": "upper back"
+				},
+				{
+					"exerciseId": "1326",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 90,
+					"name": "Подтягивания обратным хватом",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "0031",
+					"bodyPart": "upper arms",
+					"equipment": "barbell",
+					"popularity": 82,
+					"name": "Подъём штанги на бицепс стоя",
+					"target": "biceps"
+				},
+				{
+					"exerciseId": "0061",
+					"bodyPart": "upper arms",
+					"equipment": "barbell",
+					"popularity": 81,
+					"name": "Французский жим лёжа (другой ракурс)",
+					"target": "triceps"
+				},
+				{
+					"exerciseId": "0095",
+					"bodyPart": "back",
+					"equipment": "barbell",
+					"popularity": 80,
+					"name": "Шраги со штангой",
+					"target": "traps"
+				},
+				{
+					"exerciseId": "0293",
+					"bodyPart": "back",
+					"equipment": "dumbbell",
+					"popularity": 80,
+					"name": "Тяга гантели одной рукой в наклоне",
+					"target": "upper back"
+				},
+				{
+					"exerciseId": "3297",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 35,
+					"name": "Задний рычаг",
+					"target": "upper back"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "chest-and-triceps",
+			"brief": "грудь и трицепс, 45 минут",
+			"hints": {
+				"bodyParts": [
+					"chest",
+					"upper arms"
+				],
+				"equipment": [],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"0025",
+				"0251",
+				"0047",
+				"0662",
+				"0031",
+				"0061",
+				"3294",
+				"0023"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0043",
+					"similarity": 0.921
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.9125
+				},
+				{
+					"exerciseId": "0652",
+					"similarity": 0.9044
+				},
+				{
+					"exerciseId": "0426",
+					"similarity": 0.8969
+				},
+				{
+					"exerciseId": "3017",
+					"similarity": 0.8914
+				},
+				{
+					"exerciseId": "0085",
+					"similarity": 0.8832
+				},
+				{
+					"exerciseId": "0054",
+					"similarity": 0.8725
+				},
+				{
+					"exerciseId": "1326",
+					"similarity": 0.8663
+				},
+				{
+					"exerciseId": "1463",
+					"similarity": 0.8566
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.8485
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.8401
+				},
+				{
+					"exerciseId": "0042",
+					"similarity": 0.8329
+				},
+				{
+					"exerciseId": "0025",
+					"similarity": 0.7488
+				},
+				{
+					"exerciseId": "0251",
+					"similarity": 0.7287
+				},
+				{
+					"exerciseId": "0047",
+					"similarity": 0.7025
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0025",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 100,
+					"name": "Жим штанги лёжа",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0251",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 91,
+					"name": "Отжимания на брусьях на грудь",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0047",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 89,
+					"name": "Жим штанги на наклонной скамье",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0662",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 87,
+					"name": "Отжимания от пола",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0031",
+					"bodyPart": "upper arms",
+					"equipment": "barbell",
+					"popularity": 82,
+					"name": "Подъём штанги на бицепс стоя",
+					"target": "biceps"
+				},
+				{
+					"exerciseId": "0061",
+					"bodyPart": "upper arms",
+					"equipment": "barbell",
+					"popularity": 81,
+					"name": "Французский жим лёжа (другой ракурс)",
+					"target": "triceps"
+				},
+				{
+					"exerciseId": "3294",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 25,
+					"name": "Отжимания лучника",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0023",
+					"bodyPart": "upper arms",
+					"equipment": "barbell",
+					"popularity": 25,
+					"name": "Поочерёдный подъём на бицепс со штангой",
+					"target": "biceps"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "shoulders-dumbbell-40",
+			"brief": "плечи, гантели, 40 минут",
+			"hints": {
+				"bodyParts": [
+					"shoulders"
+				],
+				"equipment": [
+					"dumbbell"
+				],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"0426",
+				"0334",
+				"0286",
+				"2137",
+				"0287",
+				"0290",
+				"0299",
+				"2136"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0025",
+					"similarity": 0.9233
+				},
+				{
+					"exerciseId": "0043",
+					"similarity": 0.9138
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.9076
+				},
+				{
+					"exerciseId": "0652",
+					"similarity": 0.8997
+				},
+				{
+					"exerciseId": "3017",
+					"similarity": 0.8888
+				},
+				{
+					"exerciseId": "0085",
+					"similarity": 0.8833
+				},
+				{
+					"exerciseId": "0054",
+					"similarity": 0.8728
+				},
+				{
+					"exerciseId": "0251",
+					"similarity": 0.8654
+				},
+				{
+					"exerciseId": "1326",
+					"similarity": 0.8575
+				},
+				{
+					"exerciseId": "0047",
+					"similarity": 0.8506
+				},
+				{
+					"exerciseId": "0662",
+					"similarity": 0.841
+				},
+				{
+					"exerciseId": "1463",
+					"similarity": 0.8357
+				},
+				{
+					"exerciseId": "0426",
+					"similarity": 0.7458
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.7278
+				},
+				{
+					"exerciseId": "0286",
+					"similarity": 0.7067
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0426",
+					"bodyPart": "shoulders",
+					"equipment": "dumbbell",
+					"popularity": 96,
+					"name": "Жим гантелей стоя над головой",
+					"target": "delts"
+				},
+				{
+					"exerciseId": "0334",
+					"bodyPart": "shoulders",
+					"equipment": "dumbbell",
+					"popularity": 85,
+					"name": "Разведение гантелей стоя",
+					"target": "delts"
+				},
+				{
+					"exerciseId": "0286",
+					"bodyPart": "shoulders",
+					"equipment": "dumbbell",
+					"popularity": 25,
+					"name": "Поочерёдный боковой жим с гантелями",
+					"target": "delts"
+				},
+				{
+					"exerciseId": "2137",
+					"bodyPart": "shoulders",
+					"equipment": "dumbbell",
+					"popularity": 25,
+					"name": "Жим Арнольда",
+					"target": "delts"
+				},
+				{
+					"exerciseId": "0287",
+					"bodyPart": "shoulders",
+					"equipment": "dumbbell",
+					"popularity": 25,
+					"name": "Жим Арнольда (другой ракурс)",
+					"target": "delts"
+				},
+				{
+					"exerciseId": "0290",
+					"bodyPart": "shoulders",
+					"equipment": "dumbbell",
+					"popularity": 25,
+					"name": "Жим на скамье сидя с гантелями",
+					"target": "delts"
+				},
+				{
+					"exerciseId": "0299",
+					"bodyPart": "shoulders",
+					"equipment": "dumbbell",
+					"popularity": 25,
+					"name": "Кубинский жим с гантелями",
+					"target": "delts"
+				},
+				{
+					"exerciseId": "2136",
+					"bodyPart": "shoulders",
+					"equipment": "dumbbell",
+					"popularity": 25,
+					"name": "Кубинский жим с гантелями (вариант 2)",
+					"target": "delts"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "arms-dumbbell",
+			"brief": "руки, гантели, 40 минут",
+			"hints": {
+				"bodyParts": [
+					"upper arms"
+				],
+				"equipment": [
+					"dumbbell"
+				],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"0285",
+				"2403",
+				"1646",
+				"1647",
+				"1648",
+				"1649",
+				"1650",
+				"1651"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0025",
+					"similarity": 0.9217
+				},
+				{
+					"exerciseId": "0043",
+					"similarity": 0.9151
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.9069
+				},
+				{
+					"exerciseId": "0652",
+					"similarity": 0.8984
+				},
+				{
+					"exerciseId": "3017",
+					"similarity": 0.8902
+				},
+				{
+					"exerciseId": "0085",
+					"similarity": 0.8833
+				},
+				{
+					"exerciseId": "0054",
+					"similarity": 0.8731
+				},
+				{
+					"exerciseId": "0251",
+					"similarity": 0.8646
+				},
+				{
+					"exerciseId": "1326",
+					"similarity": 0.8585
+				},
+				{
+					"exerciseId": "0047",
+					"similarity": 0.8487
+				},
+				{
+					"exerciseId": "0662",
+					"similarity": 0.8419
+				},
+				{
+					"exerciseId": "1463",
+					"similarity": 0.8345
+				},
+				{
+					"exerciseId": "0285",
+					"similarity": 0.7428
+				},
+				{
+					"exerciseId": "2403",
+					"similarity": 0.7268
+				},
+				{
+					"exerciseId": "1646",
+					"similarity": 0.701
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0285",
+					"bodyPart": "upper arms",
+					"equipment": "dumbbell",
+					"popularity": 25,
+					"name": "Поочерёдный подъём гантелей на бицепс",
+					"target": "biceps"
+				},
+				{
+					"exerciseId": "2403",
+					"bodyPart": "upper arms",
+					"equipment": "dumbbell",
+					"popularity": 25,
+					"name": "Поочерёдный подъём на бицепс с гантелями (бластером для рук)",
+					"target": "biceps"
+				},
+				{
+					"exerciseId": "1646",
+					"bodyPart": "upper arms",
+					"equipment": "dumbbell",
+					"popularity": 25,
+					"name": "Поочерёдное молотковое сгибание на скамье скотта с гантелями",
+					"target": "biceps"
+				},
+				{
+					"exerciseId": "1647",
+					"bodyPart": "upper arms",
+					"equipment": "dumbbell",
+					"popularity": 25,
+					"name": "Поочерёдное сгибание на скамье скотта с гантелями",
+					"target": "biceps"
+				},
+				{
+					"exerciseId": "1648",
+					"bodyPart": "upper arms",
+					"equipment": "dumbbell",
+					"popularity": 25,
+					"name": "Поочерёдное сидя молотковый подъём на бицепс с гантелями",
+					"target": "biceps"
+				},
+				{
+					"exerciseId": "1649",
+					"bodyPart": "upper arms",
+					"equipment": "dumbbell",
+					"popularity": 25,
+					"name": "Поочерёдный подъём на бицепс ногой поднятыми на фитболе с гантелями",
+					"target": "biceps"
+				},
+				{
+					"exerciseId": "1650",
+					"bodyPart": "upper arms",
+					"equipment": "dumbbell",
+					"popularity": 25,
+					"name": "Поочерёдное сидя подъём на бицепс на фитболе с гантелями",
+					"target": "biceps"
+				},
+				{
+					"exerciseId": "1651",
+					"bodyPart": "upper arms",
+					"equipment": "dumbbell",
+					"popularity": 25,
+					"name": "Выпад со сгибанием на бицепс (боулинг) с гантелями",
+					"target": "biceps"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "legs-and-glutes",
+			"brief": "ягодицы и ноги, 50 минут",
+			"hints": {
+				"bodyParts": [
+					"upper legs"
+				],
+				"equipment": [],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"0043",
+				"0032",
+				"0085",
+				"0054",
+				"1463",
+				"0042",
+				"0585",
+				"1004"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0025",
+					"similarity": 0.92
+				},
+				{
+					"exerciseId": "0652",
+					"similarity": 0.9123
+				},
+				{
+					"exerciseId": "0426",
+					"similarity": 0.9061
+				},
+				{
+					"exerciseId": "3017",
+					"similarity": 0.8972
+				},
+				{
+					"exerciseId": "0251",
+					"similarity": 0.8916
+				},
+				{
+					"exerciseId": "1326",
+					"similarity": 0.8833
+				},
+				{
+					"exerciseId": "0047",
+					"similarity": 0.8734
+				},
+				{
+					"exerciseId": "0662",
+					"similarity": 0.8677
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.8594
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.8508
+				},
+				{
+					"exerciseId": "0031",
+					"similarity": 0.8429
+				},
+				{
+					"exerciseId": "0061",
+					"similarity": 0.8333
+				},
+				{
+					"exerciseId": "0043",
+					"similarity": 0.7498
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.7259
+				},
+				{
+					"exerciseId": "0085",
+					"similarity": 0.7052
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0043",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 99,
+					"name": "Приседания со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0032",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 98,
+					"name": "Становая тяга",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0085",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 94,
+					"name": "Румынская тяга со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0054",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 93,
+					"name": "Выпады со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "1463",
+					"bodyPart": "upper legs",
+					"equipment": "sled machine",
+					"popularity": 86,
+					"name": "Жим ногами под 45° (вид сбоку)",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0042",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 80,
+					"name": "Приседания со штангой на груди",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0585",
+					"bodyPart": "upper legs",
+					"equipment": "leverage machine",
+					"popularity": 80,
+					"name": "Разгибания ног",
+					"target": "quads"
+				},
+				{
+					"exerciseId": "1004",
+					"bodyPart": "upper legs",
+					"equipment": "band",
+					"popularity": 35,
+					"name": "Присед с резинкой",
+					"target": "glutes"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "core-bodyweight-30",
+			"brief": "пресс и кор, 30 минут",
+			"hints": {
+				"bodyParts": [
+					"waist"
+				],
+				"equipment": [
+					"body weight"
+				],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"3296",
+				"0001",
+				"0002",
+				"0003",
+				"0006",
+				"2355",
+				"2333",
+				"3204"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0025",
+					"similarity": 0.9224
+				},
+				{
+					"exerciseId": "0043",
+					"similarity": 0.9136
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.9054
+				},
+				{
+					"exerciseId": "0426",
+					"similarity": 0.8999
+				},
+				{
+					"exerciseId": "3017",
+					"similarity": 0.8889
+				},
+				{
+					"exerciseId": "0085",
+					"similarity": 0.8834
+				},
+				{
+					"exerciseId": "0054",
+					"similarity": 0.8737
+				},
+				{
+					"exerciseId": "0047",
+					"similarity": 0.8668
+				},
+				{
+					"exerciseId": "1463",
+					"similarity": 0.8563
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.8489
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.8438
+				},
+				{
+					"exerciseId": "0031",
+					"similarity": 0.832
+				},
+				{
+					"exerciseId": "3296",
+					"similarity": 0.7468
+				},
+				{
+					"exerciseId": "0001",
+					"similarity": 0.725
+				},
+				{
+					"exerciseId": "0002",
+					"similarity": 0.7095
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "3296",
+					"bodyPart": "waist",
+					"equipment": "body weight",
+					"popularity": 35,
+					"name": "Передний рычаг",
+					"target": "abs"
+				},
+				{
+					"exerciseId": "0001",
+					"bodyPart": "waist",
+					"equipment": "body weight",
+					"popularity": 25,
+					"name": "Скручивания на 3/4",
+					"target": "abs"
+				},
+				{
+					"exerciseId": "0002",
+					"bodyPart": "waist",
+					"equipment": "body weight",
+					"popularity": 25,
+					"name": "Наклон в сторону под 45°",
+					"target": "abs"
+				},
+				{
+					"exerciseId": "0003",
+					"bodyPart": "waist",
+					"equipment": "body weight",
+					"popularity": 25,
+					"name": "Велосипедные скручивания",
+					"target": "abs"
+				},
+				{
+					"exerciseId": "0006",
+					"bodyPart": "waist",
+					"equipment": "body weight",
+					"popularity": 25,
+					"name": "Поочерёдные касания пяток",
+					"target": "abs"
+				},
+				{
+					"exerciseId": "2355",
+					"bodyPart": "waist",
+					"equipment": "body weight",
+					"popularity": 25,
+					"name": "Разведение рук в висе с согнутыми коленями",
+					"target": "abs"
+				},
+				{
+					"exerciseId": "2333",
+					"bodyPart": "waist",
+					"equipment": "body weight",
+					"popularity": 25,
+					"name": "Разведение рук в висе прямой ногами",
+					"target": "abs"
+				},
+				{
+					"exerciseId": "3204",
+					"bodyPart": "waist",
+					"equipment": "body weight",
+					"popularity": 25,
+					"name": "Руками над головой полный скручивания",
+					"target": "abs"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "home-bodyweight-full",
+			"brief": "дома, без оборудования, всё тело",
+			"hints": {
+				"bodyParts": [
+					"chest",
+					"back",
+					"upper legs"
+				],
+				"equipment": [
+					"body weight"
+				],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"0652",
+				"0251",
+				"1326",
+				"0662",
+				"3297",
+				"1512",
+				"3293",
+				"3294"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0426",
+					"similarity": 0.9207
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.9148
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.9046
+				},
+				{
+					"exerciseId": "0031",
+					"similarity": 0.8987
+				},
+				{
+					"exerciseId": "0061",
+					"similarity": 0.8903
+				},
+				{
+					"exerciseId": "1372",
+					"similarity": 0.8834
+				},
+				{
+					"exerciseId": "1022",
+					"similarity": 0.874
+				},
+				{
+					"exerciseId": "3697",
+					"similarity": 0.866
+				},
+				{
+					"exerciseId": "0202",
+					"similarity": 0.8572
+				},
+				{
+					"exerciseId": "0225",
+					"similarity": 0.851
+				},
+				{
+					"exerciseId": "0233",
+					"similarity": 0.8407
+				},
+				{
+					"exerciseId": "2331",
+					"similarity": 0.8348
+				},
+				{
+					"exerciseId": "0652",
+					"similarity": 0.7438
+				},
+				{
+					"exerciseId": "0251",
+					"similarity": 0.7241
+				},
+				{
+					"exerciseId": "1326",
+					"similarity": 0.7037
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0652",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 97,
+					"name": "Подтягивания на перекладине",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "0251",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 91,
+					"name": "Отжимания на брусьях на грудь",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "1326",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 90,
+					"name": "Подтягивания обратным хватом",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "0662",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 87,
+					"name": "Отжимания от пола",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "3297",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 35,
+					"name": "Задний рычаг",
+					"target": "upper back"
+				},
+				{
+					"exerciseId": "1512",
+					"bodyPart": "upper legs",
+					"equipment": "body weight",
+					"popularity": 25,
+					"name": "Растяжка на четвереньках",
+					"target": "quads"
+				},
+				{
+					"exerciseId": "3293",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 25,
+					"name": "Подтягивания лучника",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "3294",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 25,
+					"name": "Отжимания лучника",
+					"target": "pectorals"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "home-dumbbell-upper",
+			"brief": "дома, гантели, верх тела",
+			"hints": {
+				"bodyParts": [
+					"chest",
+					"back"
+				],
+				"equipment": [
+					"dumbbell"
+				],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"0293",
+				"1274",
+				"0288",
+				"0289",
+				"0301",
+				"0303",
+				"0305",
+				"0304"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0043",
+					"similarity": 0.9231
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.9121
+				},
+				{
+					"exerciseId": "0085",
+					"similarity": 0.9079
+				},
+				{
+					"exerciseId": "0054",
+					"similarity": 0.8974
+				},
+				{
+					"exerciseId": "1463",
+					"similarity": 0.8917
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.8835
+				},
+				{
+					"exerciseId": "0031",
+					"similarity": 0.8743
+				},
+				{
+					"exerciseId": "0061",
+					"similarity": 0.8651
+				},
+				{
+					"exerciseId": "0042",
+					"similarity": 0.8581
+				},
+				{
+					"exerciseId": "1372",
+					"similarity": 0.8491
+				},
+				{
+					"exerciseId": "0585",
+					"similarity": 0.8417
+				},
+				{
+					"exerciseId": "1004",
+					"similarity": 0.8336
+				},
+				{
+					"exerciseId": "0293",
+					"similarity": 0.7408
+				},
+				{
+					"exerciseId": "1274",
+					"similarity": 0.7231
+				},
+				{
+					"exerciseId": "0288",
+					"similarity": 0.708
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0293",
+					"bodyPart": "back",
+					"equipment": "dumbbell",
+					"popularity": 80,
+					"name": "Тяга гантели одной рукой в наклоне",
+					"target": "upper back"
+				},
+				{
+					"exerciseId": "1274",
+					"bodyPart": "chest",
+					"equipment": "dumbbell",
+					"popularity": 25,
+					"name": "Глубокие отжимания",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0288",
+					"bodyPart": "chest",
+					"equipment": "dumbbell",
+					"popularity": 25,
+					"name": "Вокруг пуловер с гантелями",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0289",
+					"bodyPart": "chest",
+					"equipment": "dumbbell",
+					"popularity": 25,
+					"name": "Жим гантелей лёжа",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0301",
+					"bodyPart": "chest",
+					"equipment": "dumbbell",
+					"popularity": 25,
+					"name": "Жим гантелей на наклонной скамье вниз",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0303",
+					"bodyPart": "chest",
+					"equipment": "dumbbell",
+					"popularity": 25,
+					"name": "Молотковый жим с гантелями на наклонной скамье вниз",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0305",
+					"bodyPart": "back",
+					"equipment": "dumbbell",
+					"popularity": 25,
+					"name": "Шраги вниз головой с гантелями",
+					"target": "traps"
+				},
+				{
+					"exerciseId": "0304",
+					"bodyPart": "back",
+					"equipment": "dumbbell",
+					"popularity": 25,
+					"name": "Шраги вниз головой с гантелями (вариант 2)",
+					"target": "traps"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "gym-machines-60",
+			"brief": "зал, тренажёры, 60 минут",
+			"hints": {
+				"bodyParts": [
+					"chest",
+					"back",
+					"upper legs"
+				],
+				"equipment": [
+					"leverage machine"
+				],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"0585",
+				"0579",
+				"2611",
+				"1347",
+				"2736",
+				"0009",
+				"0015",
+				"0017"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0426",
+					"similarity": 0.9214
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.9133
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.9071
+				},
+				{
+					"exerciseId": "0031",
+					"similarity": 0.8962
+				},
+				{
+					"exerciseId": "0061",
+					"similarity": 0.8891
+				},
+				{
+					"exerciseId": "1372",
+					"similarity": 0.8835
+				},
+				{
+					"exerciseId": "1022",
+					"similarity": 0.8746
+				},
+				{
+					"exerciseId": "3697",
+					"similarity": 0.8642
+				},
+				{
+					"exerciseId": "0202",
+					"similarity": 0.859
+				},
+				{
+					"exerciseId": "0225",
+					"similarity": 0.8512
+				},
+				{
+					"exerciseId": "0233",
+					"similarity": 0.8426
+				},
+				{
+					"exerciseId": "3296",
+					"similarity": 0.8324
+				},
+				{
+					"exerciseId": "0585",
+					"similarity": 0.7478
+				},
+				{
+					"exerciseId": "0579",
+					"similarity": 0.7222
+				},
+				{
+					"exerciseId": "2611",
+					"similarity": 0.7022
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0585",
+					"bodyPart": "upper legs",
+					"equipment": "leverage machine",
+					"popularity": 80,
+					"name": "Разгибания ног",
+					"target": "quads"
+				},
+				{
+					"exerciseId": "0579",
+					"bodyPart": "back",
+					"equipment": "leverage machine",
+					"popularity": 35,
+					"name": "Передняя тяга в рычажном тренажёре",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "2611",
+					"bodyPart": "upper legs",
+					"equipment": "leverage machine",
+					"popularity": 35,
+					"name": "Горизонтальный одной жим ногами в рычажном тренажёре",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "1347",
+					"bodyPart": "back",
+					"equipment": "leverage machine",
+					"popularity": 35,
+					"name": "Боковая широкая тяга в рычажном тренажёре одной рукой",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "2736",
+					"bodyPart": "back",
+					"equipment": "leverage machine",
+					"popularity": 35,
+					"name": "Боковая тяга обратным хватом в рычажном тренажёре",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "0009",
+					"bodyPart": "chest",
+					"equipment": "leverage machine",
+					"popularity": 20,
+					"name": "Отжимания на брусьях на грудь с поддержкой (на коленях)",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0015",
+					"bodyPart": "back",
+					"equipment": "leverage machine",
+					"popularity": 20,
+					"name": "Параллельным узким хватом подтягивания с поддержкой",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "0017",
+					"bodyPart": "back",
+					"equipment": "leverage machine",
+					"popularity": 20,
+					"name": "Подтягивания с поддержкой",
+					"target": "lats"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "kettlebell-full",
+			"brief": "гири, всё тело",
+			"hints": {
+				"bodyParts": [
+					"chest",
+					"back",
+					"upper legs"
+				],
+				"equipment": [],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"0025",
+				"0043",
+				"0032",
+				"0652",
+				"3017",
+				"0085",
+				"0054",
+				"0251"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0426",
+					"similarity": 0.9238
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.9146
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.9064
+				},
+				{
+					"exerciseId": "0031",
+					"similarity": 0.8989
+				},
+				{
+					"exerciseId": "0061",
+					"similarity": 0.8904
+				},
+				{
+					"exerciseId": "1372",
+					"similarity": 0.8836
+				},
+				{
+					"exerciseId": "1022",
+					"similarity": 0.8749
+				},
+				{
+					"exerciseId": "3697",
+					"similarity": 0.8674
+				},
+				{
+					"exerciseId": "0202",
+					"similarity": 0.8599
+				},
+				{
+					"exerciseId": "0225",
+					"similarity": 0.8493
+				},
+				{
+					"exerciseId": "0233",
+					"similarity": 0.8435
+				},
+				{
+					"exerciseId": "2331",
+					"similarity": 0.8351
+				},
+				{
+					"exerciseId": "0025",
+					"similarity": 0.7449
+				},
+				{
+					"exerciseId": "0043",
+					"similarity": 0.7213
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.7065
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0025",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 100,
+					"name": "Жим штанги лёжа",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0043",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 99,
+					"name": "Приседания со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0032",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 98,
+					"name": "Становая тяга",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0652",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 97,
+					"name": "Подтягивания на перекладине",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "3017",
+					"bodyPart": "back",
+					"equipment": "barbell",
+					"popularity": 95,
+					"name": "Тяга Пендлея со штангой",
+					"target": "upper back"
+				},
+				{
+					"exerciseId": "0085",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 94,
+					"name": "Румынская тяга со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0054",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 93,
+					"name": "Выпады со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0251",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 91,
+					"name": "Отжимания на брусьях на грудь",
+					"target": "pectorals"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "band-home-upper",
+			"brief": "дома, резинки, верх тела",
+			"hints": {
+				"bodyParts": [
+					"chest",
+					"back"
+				],
+				"equipment": [
+					"band"
+				],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"3116",
+				"0970",
+				"1254",
+				"0974",
+				"3117",
+				"0983",
+				"0988",
+				"0989"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0043",
+					"similarity": 0.9221
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.9159
+				},
+				{
+					"exerciseId": "0426",
+					"similarity": 0.9056
+				},
+				{
+					"exerciseId": "0085",
+					"similarity": 0.8977
+				},
+				{
+					"exerciseId": "0054",
+					"similarity": 0.8918
+				},
+				{
+					"exerciseId": "1463",
+					"similarity": 0.8836
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.8752
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.8665
+				},
+				{
+					"exerciseId": "0031",
+					"similarity": 0.8568
+				},
+				{
+					"exerciseId": "0061",
+					"similarity": 0.8514
+				},
+				{
+					"exerciseId": "0042",
+					"similarity": 0.8405
+				},
+				{
+					"exerciseId": "1372",
+					"similarity": 0.8339
+				},
+				{
+					"exerciseId": "3116",
+					"similarity": 0.7419
+				},
+				{
+					"exerciseId": "0970",
+					"similarity": 0.7204
+				},
+				{
+					"exerciseId": "1254",
+					"similarity": 0.7007
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "3116",
+					"bodyPart": "back",
+					"equipment": "band",
+					"popularity": 35,
+					"name": "Вертикальная тяга обратным хватом с резинкой",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "0970",
+					"bodyPart": "back",
+					"equipment": "band",
+					"popularity": 20,
+					"name": "Подтягивания с резинкой",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "1254",
+					"bodyPart": "chest",
+					"equipment": "band",
+					"popularity": 20,
+					"name": "Жим лёжа с резинкой",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0974",
+					"bodyPart": "back",
+					"equipment": "band",
+					"popularity": 20,
+					"name": "Вертикальная тяга с резинкой узким хватом",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "3117",
+					"bodyPart": "back",
+					"equipment": "band",
+					"popularity": 20,
+					"name": "Вертикальная тяга узким хватом с резинкой",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "0983",
+					"bodyPart": "back",
+					"equipment": "band",
+					"popularity": 20,
+					"name": "Вертикальная тяга на коленях с резинкой одной рукой",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "0988",
+					"bodyPart": "back",
+					"equipment": "band",
+					"popularity": 20,
+					"name": "Низкая тяга одной рукой стоя с резинкой",
+					"target": "upper back"
+				},
+				{
+					"exerciseId": "0989",
+					"bodyPart": "chest",
+					"equipment": "band",
+					"popularity": 20,
+					"name": "Жим от груди с поворотом с резинкой одной рукой",
+					"target": "pectorals"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "smith-machine-lower",
+			"brief": "смит, ноги, 45 минут",
+			"hints": {
+				"bodyParts": [
+					"upper legs"
+				],
+				"equipment": [
+					"smith machine"
+				],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"0749",
+				"0750",
+				"0752",
+				"1433",
+				"3281",
+				"0755",
+				"0760",
+				"1434"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0025",
+					"similarity": 0.9205
+				},
+				{
+					"exerciseId": "0652",
+					"similarity": 0.9131
+				},
+				{
+					"exerciseId": "0426",
+					"similarity": 0.9049
+				},
+				{
+					"exerciseId": "3017",
+					"similarity": 0.8964
+				},
+				{
+					"exerciseId": "0251",
+					"similarity": 0.8892
+				},
+				{
+					"exerciseId": "1326",
+					"similarity": 0.8837
+				},
+				{
+					"exerciseId": "0047",
+					"similarity": 0.8755
+				},
+				{
+					"exerciseId": "0662",
+					"similarity": 0.8656
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.8577
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.8495
+				},
+				{
+					"exerciseId": "0031",
+					"similarity": 0.8414
+				},
+				{
+					"exerciseId": "0061",
+					"similarity": 0.8327
+				},
+				{
+					"exerciseId": "0749",
+					"similarity": 0.7489
+				},
+				{
+					"exerciseId": "0750",
+					"similarity": 0.7295
+				},
+				{
+					"exerciseId": "0752",
+					"similarity": 0.705
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0749",
+					"bodyPart": "upper legs",
+					"equipment": "smith machine",
+					"popularity": 25,
+					"name": "Гудморнинг в тренажёре Смита",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0750",
+					"bodyPart": "upper legs",
+					"equipment": "smith machine",
+					"popularity": 25,
+					"name": "Присед на стуле в тренажёре Смита",
+					"target": "quads"
+				},
+				{
+					"exerciseId": "0752",
+					"bodyPart": "upper legs",
+					"equipment": "smith machine",
+					"popularity": 25,
+					"name": "Становая тяга в тренажёре Смита",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "1433",
+					"bodyPart": "upper legs",
+					"equipment": "smith machine",
+					"popularity": 25,
+					"name": "Приседания со штангой на груди в тренажёре Смита",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "3281",
+					"bodyPart": "upper legs",
+					"equipment": "smith machine",
+					"popularity": 25,
+					"name": "Полные приседания в тренажёре Смита",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0755",
+					"bodyPart": "upper legs",
+					"equipment": "smith machine",
+					"popularity": 25,
+					"name": "Гак-приседания в тренажёре Смита",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0760",
+					"bodyPart": "upper legs",
+					"equipment": "smith machine",
+					"popularity": 25,
+					"name": "Жим ногами в тренажёре Смита",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "1434",
+					"bodyPart": "upper legs",
+					"equipment": "smith machine",
+					"popularity": 25,
+					"name": "Низкий с грифом присед в тренажёре Смита",
+					"target": "glutes"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "cable-upper",
+			"brief": "блок и кабель, верх тела",
+			"hints": {
+				"bodyParts": [
+					"chest",
+					"back"
+				],
+				"equipment": [
+					"cable"
+				],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"0150",
+				"0153",
+				"2330",
+				"0205",
+				"0213",
+				"1717",
+				"0239",
+				"2464"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0043",
+					"similarity": 0.9229
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.9144
+				},
+				{
+					"exerciseId": "0426",
+					"similarity": 0.9041
+				},
+				{
+					"exerciseId": "0085",
+					"similarity": 0.8992
+				},
+				{
+					"exerciseId": "0054",
+					"similarity": 0.8906
+				},
+				{
+					"exerciseId": "1463",
+					"similarity": 0.8837
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.8759
+				},
+				{
+					"exerciseId": "0031",
+					"similarity": 0.8648
+				},
+				{
+					"exerciseId": "0061",
+					"similarity": 0.8586
+				},
+				{
+					"exerciseId": "0042",
+					"similarity": 0.8516
+				},
+				{
+					"exerciseId": "1372",
+					"similarity": 0.8423
+				},
+				{
+					"exerciseId": "0585",
+					"similarity": 0.8355
+				},
+				{
+					"exerciseId": "0150",
+					"similarity": 0.7459
+				},
+				{
+					"exerciseId": "0153",
+					"similarity": 0.7285
+				},
+				{
+					"exerciseId": "2330",
+					"similarity": 0.7092
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0150",
+					"bodyPart": "back",
+					"equipment": "cable",
+					"popularity": 35,
+					"name": "Вертикальная тяга широким хватом",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "0153",
+					"bodyPart": "back",
+					"equipment": "cable",
+					"popularity": 35,
+					"name": "Тяга верхнего блока в кроссовере",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "2330",
+					"bodyPart": "back",
+					"equipment": "cable",
+					"popularity": 35,
+					"name": "Вертикальная тяга с полной амплитудой",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "0205",
+					"bodyPart": "back",
+					"equipment": "cable",
+					"popularity": 35,
+					"name": "Задняя тяга на блоке",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "0213",
+					"bodyPart": "back",
+					"equipment": "cable",
+					"popularity": 35,
+					"name": "Высокая тяга сидя на блоке (V-гриф)",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "1717",
+					"bodyPart": "back",
+					"equipment": "cable",
+					"popularity": 35,
+					"name": "Тяга в приседе на блоке (с канатной рукоятью)",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "0239",
+					"bodyPart": "back",
+					"equipment": "cable",
+					"popularity": 35,
+					"name": "Горизонтальная тяга сидя с прямой спиной на блоке",
+					"target": "upper back"
+				},
+				{
+					"exerciseId": "2464",
+					"bodyPart": "back",
+					"equipment": "cable",
+					"popularity": 35,
+					"name": "Тяга каяком на блоке",
+					"target": "lats"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "bodyweight-push",
+			"brief": "свой вес, жимы, грудь и плечи",
+			"hints": {
+				"bodyParts": [
+					"chest"
+				],
+				"equipment": [
+					"body weight"
+				],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"0251",
+				"0662",
+				"3294",
+				"1271",
+				"1430",
+				"2462",
+				"3216",
+				"1273"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0043",
+					"similarity": 0.9212
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.9156
+				},
+				{
+					"exerciseId": "0426",
+					"similarity": 0.9074
+				},
+				{
+					"exerciseId": "3017",
+					"similarity": 0.8979
+				},
+				{
+					"exerciseId": "0085",
+					"similarity": 0.892
+				},
+				{
+					"exerciseId": "0054",
+					"similarity": 0.8838
+				},
+				{
+					"exerciseId": "1463",
+					"similarity": 0.8722
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.8679
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.8595
+				},
+				{
+					"exerciseId": "0031",
+					"similarity": 0.8496
+				},
+				{
+					"exerciseId": "0061",
+					"similarity": 0.8433
+				},
+				{
+					"exerciseId": "0042",
+					"similarity": 0.8342
+				},
+				{
+					"exerciseId": "0251",
+					"similarity": 0.7429
+				},
+				{
+					"exerciseId": "0662",
+					"similarity": 0.7276
+				},
+				{
+					"exerciseId": "3294",
+					"similarity": 0.7035
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0251",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 91,
+					"name": "Отжимания на брусьях на грудь",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0662",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 87,
+					"name": "Отжимания от пола",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "3294",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 25,
+					"name": "Отжимания лучника",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "1271",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 25,
+					"name": "Растяжка груди и передней дельты",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "1430",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 25,
+					"name": "Отжимания на брусьях на грудь (клетка для брусьев и подтягиваний)",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "2462",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 25,
+					"name": "Отжимания на брусьях на грудь прямой с грифом",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "3216",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 25,
+					"name": "Отжимания с касанием груди",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "1273",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 25,
+					"name": "Отжимания с хлопком",
+					"target": "pectorals"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "pullup-back",
+			"brief": "свой вес, турник, спина",
+			"hints": {
+				"bodyParts": [
+					"back"
+				],
+				"equipment": [
+					"body weight"
+				],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"0652",
+				"1326",
+				"3297",
+				"3293",
+				"1405",
+				"3019",
+				"3168",
+				"3167"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0025",
+					"similarity": 0.9236
+				},
+				{
+					"exerciseId": "0043",
+					"similarity": 0.9129
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.9066
+				},
+				{
+					"exerciseId": "0426",
+					"similarity": 0.8967
+				},
+				{
+					"exerciseId": "0085",
+					"similarity": 0.8893
+				},
+				{
+					"exerciseId": "0054",
+					"similarity": 0.8838
+				},
+				{
+					"exerciseId": "0047",
+					"similarity": 0.8725
+				},
+				{
+					"exerciseId": "1463",
+					"similarity": 0.867
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.8565
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.8517
+				},
+				{
+					"exerciseId": "0031",
+					"similarity": 0.8402
+				},
+				{
+					"exerciseId": "0061",
+					"similarity": 0.833
+				},
+				{
+					"exerciseId": "0652",
+					"similarity": 0.7499
+				},
+				{
+					"exerciseId": "1326",
+					"similarity": 0.7267
+				},
+				{
+					"exerciseId": "3297",
+					"similarity": 0.7077
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0652",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 97,
+					"name": "Подтягивания на перекладине",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "1326",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 90,
+					"name": "Подтягивания обратным хватом",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "3297",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 35,
+					"name": "Задний рычаг",
+					"target": "upper back"
+				},
+				{
+					"exerciseId": "3293",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 25,
+					"name": "Подтягивания лучника",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "1405",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 25,
+					"name": "Растяжка грудных и широчайших",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "3019",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 25,
+					"name": "На скамье подтягивания",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "3168",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 25,
+					"name": "В приседе тяга",
+					"target": "upper back"
+				},
+				{
+					"exerciseId": "3167",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 25,
+					"name": "В приседе тяга (с полотенцем)",
+					"target": "upper back"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "short-20-upper",
+			"brief": "20 минут, верх тела",
+			"hints": {
+				"bodyParts": [
+					"chest"
+				],
+				"equipment": [],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"0025",
+				"0251",
+				"0047",
+				"0662",
+				"3294",
+				"0033",
+				"1255",
+				"0036"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0043",
+					"similarity": 0.9219
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.9142
+				},
+				{
+					"exerciseId": "0652",
+					"similarity": 0.9059
+				},
+				{
+					"exerciseId": "0426",
+					"similarity": 0.8994
+				},
+				{
+					"exerciseId": "3017",
+					"similarity": 0.8907
+				},
+				{
+					"exerciseId": "0085",
+					"similarity": 0.8838
+				},
+				{
+					"exerciseId": "0054",
+					"similarity": 0.8728
+				},
+				{
+					"exerciseId": "1326",
+					"similarity": 0.8662
+				},
+				{
+					"exerciseId": "1463",
+					"similarity": 0.8574
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.8498
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.8411
+				},
+				{
+					"exerciseId": "0031",
+					"similarity": 0.8358
+				},
+				{
+					"exerciseId": "0025",
+					"similarity": 0.7469
+				},
+				{
+					"exerciseId": "0251",
+					"similarity": 0.7258
+				},
+				{
+					"exerciseId": "0047",
+					"similarity": 0.702
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0025",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 100,
+					"name": "Жим штанги лёжа",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0251",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 91,
+					"name": "Отжимания на брусьях на грудь",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0047",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 89,
+					"name": "Жим штанги на наклонной скамье",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0662",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 87,
+					"name": "Отжимания от пола",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "3294",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 25,
+					"name": "Отжимания лучника",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0033",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 25,
+					"name": "Жим штанги на наклонной скамье вниз",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "1255",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 25,
+					"name": "Пуловер вниз головой со штангой",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0036",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 25,
+					"name": "Жим широким хватом на наклонной скамье вниз",
+					"target": "pectorals"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "short-30-full",
+			"brief": "30 минут, всё тело",
+			"hints": {
+				"bodyParts": [
+					"chest",
+					"upper legs"
+				],
+				"equipment": [],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"0025",
+				"0043",
+				"0032",
+				"0085",
+				"0054",
+				"0251",
+				"0047",
+				"0662"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0652",
+					"similarity": 0.9203
+				},
+				{
+					"exerciseId": "0426",
+					"similarity": 0.9154
+				},
+				{
+					"exerciseId": "3017",
+					"similarity": 0.9051
+				},
+				{
+					"exerciseId": "1326",
+					"similarity": 0.8982
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.8881
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.8839
+				},
+				{
+					"exerciseId": "0031",
+					"similarity": 0.8731
+				},
+				{
+					"exerciseId": "0061",
+					"similarity": 0.8653
+				},
+				{
+					"exerciseId": "0095",
+					"similarity": 0.8583
+				},
+				{
+					"exerciseId": "1372",
+					"similarity": 0.8519
+				},
+				{
+					"exerciseId": "0293",
+					"similarity": 0.8421
+				},
+				{
+					"exerciseId": "3297",
+					"similarity": 0.8346
+				},
+				{
+					"exerciseId": "0025",
+					"similarity": 0.7439
+				},
+				{
+					"exerciseId": "0043",
+					"similarity": 0.7248
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.7062
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0025",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 100,
+					"name": "Жим штанги лёжа",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0043",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 99,
+					"name": "Приседания со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0032",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 98,
+					"name": "Становая тяга",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0085",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 94,
+					"name": "Румынская тяга со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0054",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 93,
+					"name": "Выпады со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0251",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 91,
+					"name": "Отжимания на брусьях на грудь",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0047",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 89,
+					"name": "Жим штанги на наклонной скамье",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0662",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 87,
+					"name": "Отжимания от пола",
+					"target": "pectorals"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "medium-45-upper",
+			"brief": "45 минут, верх тела",
+			"hints": {
+				"bodyParts": [
+					"chest",
+					"back"
+				],
+				"equipment": [],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"0025",
+				"0652",
+				"3017",
+				"0251",
+				"1326",
+				"0047",
+				"0662",
+				"0095"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0043",
+					"similarity": 0.9226
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.9127
+				},
+				{
+					"exerciseId": "0426",
+					"similarity": 0.9044
+				},
+				{
+					"exerciseId": "0085",
+					"similarity": 0.8969
+				},
+				{
+					"exerciseId": "0054",
+					"similarity": 0.8895
+				},
+				{
+					"exerciseId": "1463",
+					"similarity": 0.8839
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.8734
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.8644
+				},
+				{
+					"exerciseId": "0031",
+					"similarity": 0.8592
+				},
+				{
+					"exerciseId": "0061",
+					"similarity": 0.85
+				},
+				{
+					"exerciseId": "0042",
+					"similarity": 0.843
+				},
+				{
+					"exerciseId": "1372",
+					"similarity": 0.8333
+				},
+				{
+					"exerciseId": "0025",
+					"similarity": 0.7409
+				},
+				{
+					"exerciseId": "0652",
+					"similarity": 0.7239
+				},
+				{
+					"exerciseId": "3017",
+					"similarity": 0.7005
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0025",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 100,
+					"name": "Жим штанги лёжа",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0652",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 97,
+					"name": "Подтягивания на перекладине",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "3017",
+					"bodyPart": "back",
+					"equipment": "barbell",
+					"popularity": 95,
+					"name": "Тяга Пендлея со штангой",
+					"target": "upper back"
+				},
+				{
+					"exerciseId": "0251",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 91,
+					"name": "Отжимания на брусьях на грудь",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "1326",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 90,
+					"name": "Подтягивания обратным хватом",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "0047",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 89,
+					"name": "Жим штанги на наклонной скамье",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0662",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 87,
+					"name": "Отжимания от пола",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0095",
+					"bodyPart": "back",
+					"equipment": "barbell",
+					"popularity": 80,
+					"name": "Шраги со штангой",
+					"target": "traps"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "long-75-full",
+			"brief": "75 минут, всё тело",
+			"hints": {
+				"bodyParts": [
+					"chest",
+					"back",
+					"upper legs"
+				],
+				"equipment": [],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"0025",
+				"0043",
+				"0032",
+				"0652",
+				"3017",
+				"0085",
+				"0054",
+				"0251"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0426",
+					"similarity": 0.921
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.9139
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.9076
+				},
+				{
+					"exerciseId": "0031",
+					"similarity": 0.8997
+				},
+				{
+					"exerciseId": "0061",
+					"similarity": 0.8909
+				},
+				{
+					"exerciseId": "1372",
+					"similarity": 0.884
+				},
+				{
+					"exerciseId": "1022",
+					"similarity": 0.8737
+				},
+				{
+					"exerciseId": "3697",
+					"similarity": 0.8676
+				},
+				{
+					"exerciseId": "0202",
+					"similarity": 0.8561
+				},
+				{
+					"exerciseId": "0225",
+					"similarity": 0.8481
+				},
+				{
+					"exerciseId": "0233",
+					"similarity": 0.8439
+				},
+				{
+					"exerciseId": "2331",
+					"similarity": 0.8321
+				},
+				{
+					"exerciseId": "0025",
+					"similarity": 0.7479
+				},
+				{
+					"exerciseId": "0043",
+					"similarity": 0.723
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.7047
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0025",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 100,
+					"name": "Жим штанги лёжа",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0043",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 99,
+					"name": "Приседания со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0032",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 98,
+					"name": "Становая тяга",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0652",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 97,
+					"name": "Подтягивания на перекладине",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "3017",
+					"bodyPart": "back",
+					"equipment": "barbell",
+					"popularity": 95,
+					"name": "Тяга Пендлея со штангой",
+					"target": "upper back"
+				},
+				{
+					"exerciseId": "0085",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 94,
+					"name": "Румынская тяга со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0054",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 93,
+					"name": "Выпады со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0251",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 91,
+					"name": "Отжимания на брусьях на грудь",
+					"target": "pectorals"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "long-90-lower",
+			"brief": "90 минут, ноги",
+			"hints": {
+				"bodyParts": [
+					"upper legs"
+				],
+				"equipment": [],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"0043",
+				"0032",
+				"0085",
+				"0054",
+				"1463",
+				"0042",
+				"0585",
+				"1004"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0025",
+					"similarity": 0.9233
+				},
+				{
+					"exerciseId": "0652",
+					"similarity": 0.9152
+				},
+				{
+					"exerciseId": "0426",
+					"similarity": 0.9069
+				},
+				{
+					"exerciseId": "3017",
+					"similarity": 0.8984
+				},
+				{
+					"exerciseId": "0251",
+					"similarity": 0.8882
+				},
+				{
+					"exerciseId": "1326",
+					"similarity": 0.88
+				},
+				{
+					"exerciseId": "0047",
+					"similarity": 0.874
+				},
+				{
+					"exerciseId": "0662",
+					"similarity": 0.8667
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.857
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.8502
+				},
+				{
+					"exerciseId": "0031",
+					"similarity": 0.8409
+				},
+				{
+					"exerciseId": "0061",
+					"similarity": 0.8349
+				},
+				{
+					"exerciseId": "0043",
+					"similarity": 0.7449
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.7221
+				},
+				{
+					"exerciseId": "0085",
+					"similarity": 0.709
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0043",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 99,
+					"name": "Приседания со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0032",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 98,
+					"name": "Становая тяга",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0085",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 94,
+					"name": "Румынская тяга со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0054",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 93,
+					"name": "Выпады со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "1463",
+					"bodyPart": "upper legs",
+					"equipment": "sled machine",
+					"popularity": 86,
+					"name": "Жим ногами под 45° (вид сбоку)",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0042",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 80,
+					"name": "Приседания со штангой на груди",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0585",
+					"bodyPart": "upper legs",
+					"equipment": "leverage machine",
+					"popularity": 80,
+					"name": "Разгибания ног",
+					"target": "quads"
+				},
+				{
+					"exerciseId": "1004",
+					"bodyPart": "upper legs",
+					"equipment": "band",
+					"popularity": 35,
+					"name": "Присед с резинкой",
+					"target": "glutes"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "hour-upper",
+			"brief": "час, верх тела",
+			"hints": {
+				"bodyParts": [
+					"chest",
+					"back"
+				],
+				"equipment": [],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"0025",
+				"0652",
+				"3017",
+				"0251",
+				"1326",
+				"0047",
+				"0662",
+				"0095"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0043",
+					"similarity": 0.9217
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.9125
+				},
+				{
+					"exerciseId": "0426",
+					"similarity": 0.9061
+				},
+				{
+					"exerciseId": "0085",
+					"similarity": 0.8972
+				},
+				{
+					"exerciseId": "0054",
+					"similarity": 0.8896
+				},
+				{
+					"exerciseId": "1463",
+					"similarity": 0.8801
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.8743
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.8658
+				},
+				{
+					"exerciseId": "0031",
+					"similarity": 0.8579
+				},
+				{
+					"exerciseId": "0061",
+					"similarity": 0.8483
+				},
+				{
+					"exerciseId": "0042",
+					"similarity": 0.8418
+				},
+				{
+					"exerciseId": "1372",
+					"similarity": 0.8337
+				},
+				{
+					"exerciseId": "0025",
+					"similarity": 0.7419
+				},
+				{
+					"exerciseId": "0652",
+					"similarity": 0.7212
+				},
+				{
+					"exerciseId": "3017",
+					"similarity": 0.7032
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0025",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 100,
+					"name": "Жим штанги лёжа",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0652",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 97,
+					"name": "Подтягивания на перекладине",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "3017",
+					"bodyPart": "back",
+					"equipment": "barbell",
+					"popularity": 95,
+					"name": "Тяга Пендлея со штангой",
+					"target": "upper back"
+				},
+				{
+					"exerciseId": "0251",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 91,
+					"name": "Отжимания на брусьях на грудь",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "1326",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 90,
+					"name": "Подтягивания обратным хватом",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "0047",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 89,
+					"name": "Жим штанги на наклонной скамье",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0662",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 87,
+					"name": "Отжимания от пола",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0095",
+					"bodyPart": "back",
+					"equipment": "barbell",
+					"popularity": 80,
+					"name": "Шраги со штангой",
+					"target": "traps"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "medium-40-back",
+			"brief": "40 минут, спина",
+			"hints": {
+				"bodyParts": [
+					"back"
+				],
+				"equipment": [],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"0652",
+				"3017",
+				"1326",
+				"0095",
+				"0293",
+				"3297",
+				"3116",
+				"0150"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0025",
+					"similarity": 0.92
+				},
+				{
+					"exerciseId": "0043",
+					"similarity": 0.9137
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.9054
+				},
+				{
+					"exerciseId": "0426",
+					"similarity": 0.8999
+				},
+				{
+					"exerciseId": "0085",
+					"similarity": 0.891
+				},
+				{
+					"exerciseId": "0054",
+					"similarity": 0.8801
+				},
+				{
+					"exerciseId": "0251",
+					"similarity": 0.8746
+				},
+				{
+					"exerciseId": "0047",
+					"similarity": 0.865
+				},
+				{
+					"exerciseId": "0662",
+					"similarity": 0.8588
+				},
+				{
+					"exerciseId": "1463",
+					"similarity": 0.8504
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.8427
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.8324
+				},
+				{
+					"exerciseId": "0652",
+					"similarity": 0.7489
+				},
+				{
+					"exerciseId": "3017",
+					"similarity": 0.7202
+				},
+				{
+					"exerciseId": "1326",
+					"similarity": 0.7075
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0652",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 97,
+					"name": "Подтягивания на перекладине",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "3017",
+					"bodyPart": "back",
+					"equipment": "barbell",
+					"popularity": 95,
+					"name": "Тяга Пендлея со штангой",
+					"target": "upper back"
+				},
+				{
+					"exerciseId": "1326",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 90,
+					"name": "Подтягивания обратным хватом",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "0095",
+					"bodyPart": "back",
+					"equipment": "barbell",
+					"popularity": 80,
+					"name": "Шраги со штангой",
+					"target": "traps"
+				},
+				{
+					"exerciseId": "0293",
+					"bodyPart": "back",
+					"equipment": "dumbbell",
+					"popularity": 80,
+					"name": "Тяга гантели одной рукой в наклоне",
+					"target": "upper back"
+				},
+				{
+					"exerciseId": "3297",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 35,
+					"name": "Задний рычаг",
+					"target": "upper back"
+				},
+				{
+					"exerciseId": "3116",
+					"bodyPart": "back",
+					"equipment": "band",
+					"popularity": 35,
+					"name": "Вертикальная тяга обратным хватом с резинкой",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "0150",
+					"bodyPart": "back",
+					"equipment": "cable",
+					"popularity": 35,
+					"name": "Вертикальная тяга широким хватом",
+					"target": "lats"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "shoulder-pain-chest",
+			"brief": "болит плечо, тренировка на грудь",
+			"hints": {
+				"bodyParts": [
+					"chest"
+				],
+				"equipment": [],
+				"excludeParts": [
+					"shoulders"
+				]
+			},
+			"relevantIds": [
+				"0025",
+				"0251",
+				"0047",
+				"0662",
+				"3294",
+				"0033",
+				"1255",
+				"0036"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0043",
+					"similarity": 0.9224
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.915
+				},
+				{
+					"exerciseId": "0652",
+					"similarity": 0.9046
+				},
+				{
+					"exerciseId": "3017",
+					"similarity": 0.8986
+				},
+				{
+					"exerciseId": "0085",
+					"similarity": 0.8884
+				},
+				{
+					"exerciseId": "0054",
+					"similarity": 0.8802
+				},
+				{
+					"exerciseId": "1326",
+					"similarity": 0.8749
+				},
+				{
+					"exerciseId": "1463",
+					"similarity": 0.8641
+				},
+				{
+					"exerciseId": "0031",
+					"similarity": 0.8597
+				},
+				{
+					"exerciseId": "0061",
+					"similarity": 0.8485
+				},
+				{
+					"exerciseId": "0042",
+					"similarity": 0.8437
+				},
+				{
+					"exerciseId": "0095",
+					"similarity": 0.8352
+				},
+				{
+					"exerciseId": "0025",
+					"similarity": 0.7459
+				},
+				{
+					"exerciseId": "0251",
+					"similarity": 0.7293
+				},
+				{
+					"exerciseId": "0047",
+					"similarity": 0.7017
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0025",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 100,
+					"name": "Жим штанги лёжа",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0251",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 91,
+					"name": "Отжимания на брусьях на грудь",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0047",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 89,
+					"name": "Жим штанги на наклонной скамье",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0662",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 87,
+					"name": "Отжимания от пола",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "3294",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 25,
+					"name": "Отжимания лучника",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0033",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 25,
+					"name": "Жим штанги на наклонной скамье вниз",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "1255",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 25,
+					"name": "Пуловер вниз головой со штангой",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0036",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 25,
+					"name": "Жим широким хватом на наклонной скамье вниз",
+					"target": "pectorals"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "legs-pain-upper",
+			"brief": "болят ноги, хочу верх тела",
+			"hints": {
+				"bodyParts": [
+					"chest",
+					"back"
+				],
+				"equipment": [],
+				"excludeParts": [
+					"upper legs",
+					"lower legs"
+				]
+			},
+			"relevantIds": [
+				"0025",
+				"0652",
+				"3017",
+				"0251",
+				"1326",
+				"0047",
+				"0662",
+				"0095"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0426",
+					"similarity": 0.9207
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.9122
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.9079
+				},
+				{
+					"exerciseId": "0031",
+					"similarity": 0.8974
+				},
+				{
+					"exerciseId": "0061",
+					"similarity": 0.8898
+				},
+				{
+					"exerciseId": "1022",
+					"similarity": 0.8802
+				},
+				{
+					"exerciseId": "3697",
+					"similarity": 0.8753
+				},
+				{
+					"exerciseId": "0202",
+					"similarity": 0.8672
+				},
+				{
+					"exerciseId": "0225",
+					"similarity": 0.8566
+				},
+				{
+					"exerciseId": "0233",
+					"similarity": 0.8506
+				},
+				{
+					"exerciseId": "2331",
+					"similarity": 0.8406
+				},
+				{
+					"exerciseId": "3296",
+					"similarity": 0.834
+				},
+				{
+					"exerciseId": "0025",
+					"similarity": 0.7429
+				},
+				{
+					"exerciseId": "0652",
+					"similarity": 0.7284
+				},
+				{
+					"exerciseId": "3017",
+					"similarity": 0.706
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0025",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 100,
+					"name": "Жим штанги лёжа",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0652",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 97,
+					"name": "Подтягивания на перекладине",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "3017",
+					"bodyPart": "back",
+					"equipment": "barbell",
+					"popularity": 95,
+					"name": "Тяга Пендлея со штангой",
+					"target": "upper back"
+				},
+				{
+					"exerciseId": "0251",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 91,
+					"name": "Отжимания на брусьях на грудь",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "1326",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 90,
+					"name": "Подтягивания обратным хватом",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "0047",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 89,
+					"name": "Жим штанги на наклонной скамье",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0662",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 87,
+					"name": "Отжимания от пола",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0095",
+					"bodyPart": "back",
+					"equipment": "barbell",
+					"popularity": 80,
+					"name": "Шраги со штангой",
+					"target": "traps"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "no-legs-upper",
+			"brief": "верх тела без ног",
+			"hints": {
+				"bodyParts": [
+					"chest"
+				],
+				"equipment": [],
+				"excludeParts": [
+					"lower legs"
+				]
+			},
+			"relevantIds": [
+				"0025",
+				"0251",
+				"0047",
+				"0662",
+				"3294",
+				"0033",
+				"1255",
+				"0036"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0043",
+					"similarity": 0.9231
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.9135
+				},
+				{
+					"exerciseId": "0652",
+					"similarity": 0.9071
+				},
+				{
+					"exerciseId": "0426",
+					"similarity": 0.8961
+				},
+				{
+					"exerciseId": "3017",
+					"similarity": 0.8911
+				},
+				{
+					"exerciseId": "0085",
+					"similarity": 0.8803
+				},
+				{
+					"exerciseId": "0054",
+					"similarity": 0.8756
+				},
+				{
+					"exerciseId": "1326",
+					"similarity": 0.8664
+				},
+				{
+					"exerciseId": "1463",
+					"similarity": 0.8575
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.8487
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.8415
+				},
+				{
+					"exerciseId": "0031",
+					"similarity": 0.8328
+				},
+				{
+					"exerciseId": "0025",
+					"similarity": 0.7499
+				},
+				{
+					"exerciseId": "0251",
+					"similarity": 0.7275
+				},
+				{
+					"exerciseId": "0047",
+					"similarity": 0.7002
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0025",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 100,
+					"name": "Жим штанги лёжа",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0251",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 91,
+					"name": "Отжимания на брусьях на грудь",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0047",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 89,
+					"name": "Жим штанги на наклонной скамье",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0662",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 87,
+					"name": "Отжимания от пола",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "3294",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 25,
+					"name": "Отжимания лучника",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0033",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 25,
+					"name": "Жим штанги на наклонной скамье вниз",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "1255",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 25,
+					"name": "Пуловер вниз головой со штангой",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0036",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 25,
+					"name": "Жим широким хватом на наклонной скамье вниз",
+					"target": "pectorals"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "chest-arms-no-shoulders",
+			"brief": "грудь и руки, без плеч",
+			"hints": {
+				"bodyParts": [
+					"chest",
+					"upper arms"
+				],
+				"equipment": [],
+				"excludeParts": [
+					"shoulders"
+				]
+			},
+			"relevantIds": [
+				"0025",
+				"0251",
+				"0047",
+				"0662",
+				"0031",
+				"0061",
+				"3294",
+				"0023"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0043",
+					"similarity": 0.9214
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.9147
+				},
+				{
+					"exerciseId": "0652",
+					"similarity": 0.9064
+				},
+				{
+					"exerciseId": "3017",
+					"similarity": 0.8989
+				},
+				{
+					"exerciseId": "0085",
+					"similarity": 0.8885
+				},
+				{
+					"exerciseId": "0054",
+					"similarity": 0.8803
+				},
+				{
+					"exerciseId": "1326",
+					"similarity": 0.8759
+				},
+				{
+					"exerciseId": "1463",
+					"similarity": 0.8655
+				},
+				{
+					"exerciseId": "0042",
+					"similarity": 0.8584
+				},
+				{
+					"exerciseId": "0095",
+					"similarity": 0.8508
+				},
+				{
+					"exerciseId": "1372",
+					"similarity": 0.8425
+				},
+				{
+					"exerciseId": "0293",
+					"similarity": 0.8355
+				},
+				{
+					"exerciseId": "0025",
+					"similarity": 0.7469
+				},
+				{
+					"exerciseId": "0251",
+					"similarity": 0.7266
+				},
+				{
+					"exerciseId": "0047",
+					"similarity": 0.7045
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0025",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 100,
+					"name": "Жим штанги лёжа",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0251",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 91,
+					"name": "Отжимания на брусьях на грудь",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0047",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 89,
+					"name": "Жим штанги на наклонной скамье",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0662",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 87,
+					"name": "Отжимания от пола",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0031",
+					"bodyPart": "upper arms",
+					"equipment": "barbell",
+					"popularity": 82,
+					"name": "Подъём штанги на бицепс стоя",
+					"target": "biceps"
+				},
+				{
+					"exerciseId": "0061",
+					"bodyPart": "upper arms",
+					"equipment": "barbell",
+					"popularity": 81,
+					"name": "Французский жим лёжа (другой ракурс)",
+					"target": "triceps"
+				},
+				{
+					"exerciseId": "3294",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 25,
+					"name": "Отжимания лучника",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0023",
+					"bodyPart": "upper arms",
+					"equipment": "barbell",
+					"popularity": 25,
+					"name": "Поочерёдный подъём на бицепс со штангой",
+					"target": "biceps"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "back-pain-legs",
+			"brief": "болит спина, хочу ноги",
+			"hints": {
+				"bodyParts": [
+					"upper legs"
+				],
+				"equipment": [],
+				"excludeParts": [
+					"back"
+				]
+			},
+			"relevantIds": [
+				"0043",
+				"0032",
+				"0085",
+				"0054",
+				"1463",
+				"0042",
+				"0585",
+				"1004"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0025",
+					"similarity": 0.9238
+				},
+				{
+					"exerciseId": "0426",
+					"similarity": 0.912
+				},
+				{
+					"exerciseId": "0251",
+					"similarity": 0.9056
+				},
+				{
+					"exerciseId": "0047",
+					"similarity": 0.8976
+				},
+				{
+					"exerciseId": "0662",
+					"similarity": 0.8899
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.8803
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.8722
+				},
+				{
+					"exerciseId": "0031",
+					"similarity": 0.8646
+				},
+				{
+					"exerciseId": "0061",
+					"similarity": 0.8594
+				},
+				{
+					"exerciseId": "1372",
+					"similarity": 0.8489
+				},
+				{
+					"exerciseId": "1022",
+					"similarity": 0.8434
+				},
+				{
+					"exerciseId": "3697",
+					"similarity": 0.8343
+				},
+				{
+					"exerciseId": "0043",
+					"similarity": 0.744
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.7256
+				},
+				{
+					"exerciseId": "0085",
+					"similarity": 0.7087
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0043",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 99,
+					"name": "Приседания со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0032",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 98,
+					"name": "Становая тяга",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0085",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 94,
+					"name": "Румынская тяга со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0054",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 93,
+					"name": "Выпады со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "1463",
+					"bodyPart": "upper legs",
+					"equipment": "sled machine",
+					"popularity": 86,
+					"name": "Жим ногами под 45° (вид сбоку)",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0042",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 80,
+					"name": "Приседания со штангой на груди",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0585",
+					"bodyPart": "upper legs",
+					"equipment": "leverage machine",
+					"popularity": 80,
+					"name": "Разгибания ног",
+					"target": "quads"
+				},
+				{
+					"exerciseId": "1004",
+					"bodyPart": "upper legs",
+					"equipment": "band",
+					"popularity": 35,
+					"name": "Присед с резинкой",
+					"target": "glutes"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "arms-pain-back",
+			"brief": "болят руки, спина",
+			"hints": {
+				"bodyParts": [
+					"back"
+				],
+				"equipment": [],
+				"excludeParts": [
+					"upper arms"
+				]
+			},
+			"relevantIds": [
+				"0652",
+				"3017",
+				"1326",
+				"0095",
+				"0293",
+				"3297",
+				"3116",
+				"0150"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0025",
+					"similarity": 0.9221
+				},
+				{
+					"exerciseId": "0043",
+					"similarity": 0.9133
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.9049
+				},
+				{
+					"exerciseId": "0426",
+					"similarity": 0.8964
+				},
+				{
+					"exerciseId": "0085",
+					"similarity": 0.8913
+				},
+				{
+					"exerciseId": "0054",
+					"similarity": 0.8804
+				},
+				{
+					"exerciseId": "0251",
+					"similarity": 0.8725
+				},
+				{
+					"exerciseId": "0047",
+					"similarity": 0.8678
+				},
+				{
+					"exerciseId": "0662",
+					"similarity": 0.8563
+				},
+				{
+					"exerciseId": "1463",
+					"similarity": 0.851
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.8403
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.8331
+				},
+				{
+					"exerciseId": "0652",
+					"similarity": 0.741
+				},
+				{
+					"exerciseId": "3017",
+					"similarity": 0.7247
+				},
+				{
+					"exerciseId": "1326",
+					"similarity": 0.7029
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0652",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 97,
+					"name": "Подтягивания на перекладине",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "3017",
+					"bodyPart": "back",
+					"equipment": "barbell",
+					"popularity": 95,
+					"name": "Тяга Пендлея со штангой",
+					"target": "upper back"
+				},
+				{
+					"exerciseId": "1326",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 90,
+					"name": "Подтягивания обратным хватом",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "0095",
+					"bodyPart": "back",
+					"equipment": "barbell",
+					"popularity": 80,
+					"name": "Шраги со штангой",
+					"target": "traps"
+				},
+				{
+					"exerciseId": "0293",
+					"bodyPart": "back",
+					"equipment": "dumbbell",
+					"popularity": 80,
+					"name": "Тяга гантели одной рукой в наклоне",
+					"target": "upper back"
+				},
+				{
+					"exerciseId": "3297",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 35,
+					"name": "Задний рычаг",
+					"target": "upper back"
+				},
+				{
+					"exerciseId": "3116",
+					"bodyPart": "back",
+					"equipment": "band",
+					"popularity": 35,
+					"name": "Вертикальная тяга обратным хватом с резинкой",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "0150",
+					"bodyPart": "back",
+					"equipment": "cable",
+					"popularity": 35,
+					"name": "Вертикальная тяга широким хватом",
+					"target": "lats"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "after-illness-easy",
+			"brief": "после болезни, полегче, верх тела",
+			"hints": {
+				"bodyParts": [
+					"chest"
+				],
+				"equipment": [],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"0025",
+				"0251",
+				"0047",
+				"0662",
+				"3294",
+				"0033",
+				"1255",
+				"0036"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0043",
+					"similarity": 0.9205
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.9145
+				},
+				{
+					"exerciseId": "0652",
+					"similarity": 0.9041
+				},
+				{
+					"exerciseId": "0426",
+					"similarity": 0.8991
+				},
+				{
+					"exerciseId": "3017",
+					"similarity": 0.8886
+				},
+				{
+					"exerciseId": "0085",
+					"similarity": 0.8804
+				},
+				{
+					"exerciseId": "0054",
+					"similarity": 0.8728
+				},
+				{
+					"exerciseId": "1326",
+					"similarity": 0.8669
+				},
+				{
+					"exerciseId": "1463",
+					"similarity": 0.8572
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.849
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.8413
+				},
+				{
+					"exerciseId": "0031",
+					"similarity": 0.8359
+				},
+				{
+					"exerciseId": "0025",
+					"similarity": 0.748
+				},
+				{
+					"exerciseId": "0251",
+					"similarity": 0.7238
+				},
+				{
+					"exerciseId": "0047",
+					"similarity": 0.7072
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0025",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 100,
+					"name": "Жим штанги лёжа",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0251",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 91,
+					"name": "Отжимания на брусьях на грудь",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0047",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 89,
+					"name": "Жим штанги на наклонной скамье",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0662",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 87,
+					"name": "Отжимания от пола",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "3294",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 25,
+					"name": "Отжимания лучника",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0033",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 25,
+					"name": "Жим штанги на наклонной скамье вниз",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "1255",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 25,
+					"name": "Пуловер вниз головой со штангой",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0036",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 25,
+					"name": "Жим широким хватом на наклонной скамье вниз",
+					"target": "pectorals"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "travel-no-equipment",
+			"brief": "в отпуске, без оборудования, всё тело",
+			"hints": {
+				"bodyParts": [
+					"chest",
+					"back",
+					"upper legs"
+				],
+				"equipment": [
+					"body weight"
+				],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"0652",
+				"0251",
+				"1326",
+				"0662",
+				"3297",
+				"1512",
+				"3293",
+				"3294"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0426",
+					"similarity": 0.9228
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.9158
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.9074
+				},
+				{
+					"exerciseId": "0031",
+					"similarity": 0.8979
+				},
+				{
+					"exerciseId": "0061",
+					"similarity": 0.89
+				},
+				{
+					"exerciseId": "1372",
+					"similarity": 0.8805
+				},
+				{
+					"exerciseId": "1022",
+					"similarity": 0.8731
+				},
+				{
+					"exerciseId": "3697",
+					"similarity": 0.866
+				},
+				{
+					"exerciseId": "0202",
+					"similarity": 0.8581
+				},
+				{
+					"exerciseId": "0225",
+					"similarity": 0.8511
+				},
+				{
+					"exerciseId": "0233",
+					"similarity": 0.8422
+				},
+				{
+					"exerciseId": "2331",
+					"similarity": 0.8346
+				},
+				{
+					"exerciseId": "0652",
+					"similarity": 0.745
+				},
+				{
+					"exerciseId": "0251",
+					"similarity": 0.7229
+				},
+				{
+					"exerciseId": "1326",
+					"similarity": 0.7014
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0652",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 97,
+					"name": "Подтягивания на перекладине",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "0251",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 91,
+					"name": "Отжимания на брусьях на грудь",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "1326",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 90,
+					"name": "Подтягивания обратным хватом",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "0662",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 87,
+					"name": "Отжимания от пола",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "3297",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 35,
+					"name": "Задний рычаг",
+					"target": "upper back"
+				},
+				{
+					"exerciseId": "1512",
+					"bodyPart": "upper legs",
+					"equipment": "body weight",
+					"popularity": 25,
+					"name": "Растяжка на четвереньках",
+					"target": "quads"
+				},
+				{
+					"exerciseId": "3293",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 25,
+					"name": "Подтягивания лучника",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "3294",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 25,
+					"name": "Отжимания лучника",
+					"target": "pectorals"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "strength-5x5-upper",
+			"brief": "сила, база, 5 подходов по 5, верх тела",
+			"hints": {
+				"bodyParts": [
+					"chest",
+					"back"
+				],
+				"equipment": [],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"0025",
+				"0652",
+				"3017",
+				"0251",
+				"1326",
+				"0047",
+				"0662",
+				"0095"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0043",
+					"similarity": 0.9212
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.913
+				},
+				{
+					"exerciseId": "0426",
+					"similarity": 0.9066
+				},
+				{
+					"exerciseId": "0085",
+					"similarity": 0.8966
+				},
+				{
+					"exerciseId": "0054",
+					"similarity": 0.8914
+				},
+				{
+					"exerciseId": "1463",
+					"similarity": 0.8805
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.8734
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.8652
+				},
+				{
+					"exerciseId": "0031",
+					"similarity": 0.859
+				},
+				{
+					"exerciseId": "0061",
+					"similarity": 0.8492
+				},
+				{
+					"exerciseId": "0042",
+					"similarity": 0.8431
+				},
+				{
+					"exerciseId": "1372",
+					"similarity": 0.8334
+				},
+				{
+					"exerciseId": "0025",
+					"similarity": 0.742
+				},
+				{
+					"exerciseId": "0652",
+					"similarity": 0.7219
+				},
+				{
+					"exerciseId": "3017",
+					"similarity": 0.7057
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0025",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 100,
+					"name": "Жим штанги лёжа",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0652",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 97,
+					"name": "Подтягивания на перекладине",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "3017",
+					"bodyPart": "back",
+					"equipment": "barbell",
+					"popularity": 95,
+					"name": "Тяга Пендлея со штангой",
+					"target": "upper back"
+				},
+				{
+					"exerciseId": "0251",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 91,
+					"name": "Отжимания на брусьях на грудь",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "1326",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 90,
+					"name": "Подтягивания обратным хватом",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "0047",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 89,
+					"name": "Жим штанги на наклонной скамье",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0662",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 87,
+					"name": "Отжимания от пола",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0095",
+					"bodyPart": "back",
+					"equipment": "barbell",
+					"popularity": 80,
+					"name": "Шраги со штангой",
+					"target": "traps"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "hypertrophy-upper",
+			"brief": "масса, верх тела, 8-12 повторений",
+			"hints": {
+				"bodyParts": [
+					"chest",
+					"back"
+				],
+				"equipment": [],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"0025",
+				"0652",
+				"3017",
+				"0251",
+				"1326",
+				"0047",
+				"0662",
+				"0095"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0043",
+					"similarity": 0.9235
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.9143
+				},
+				{
+					"exerciseId": "0426",
+					"similarity": 0.9059
+				},
+				{
+					"exerciseId": "0085",
+					"similarity": 0.8994
+				},
+				{
+					"exerciseId": "0054",
+					"similarity": 0.8888
+				},
+				{
+					"exerciseId": "1463",
+					"similarity": 0.8806
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.8737
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.8643
+				},
+				{
+					"exerciseId": "0031",
+					"similarity": 0.8599
+				},
+				{
+					"exerciseId": "0061",
+					"similarity": 0.8513
+				},
+				{
+					"exerciseId": "0042",
+					"similarity": 0.8401
+				},
+				{
+					"exerciseId": "1372",
+					"similarity": 0.8322
+				},
+				{
+					"exerciseId": "0025",
+					"similarity": 0.749
+				},
+				{
+					"exerciseId": "0652",
+					"similarity": 0.721
+				},
+				{
+					"exerciseId": "3017",
+					"similarity": 0.7099
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0025",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 100,
+					"name": "Жим штанги лёжа",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0652",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 97,
+					"name": "Подтягивания на перекладине",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "3017",
+					"bodyPart": "back",
+					"equipment": "barbell",
+					"popularity": 95,
+					"name": "Тяга Пендлея со штангой",
+					"target": "upper back"
+				},
+				{
+					"exerciseId": "0251",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 91,
+					"name": "Отжимания на брусьях на грудь",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "1326",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 90,
+					"name": "Подтягивания обратным хватом",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "0047",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 89,
+					"name": "Жим штанги на наклонной скамье",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0662",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 87,
+					"name": "Отжимания от пола",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0095",
+					"bodyPart": "back",
+					"equipment": "barbell",
+					"popularity": 80,
+					"name": "Шраги со штангой",
+					"target": "traps"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "endurance-circuit-full",
+			"brief": "выносливость, круговая, всё тело",
+			"hints": {
+				"bodyParts": [
+					"chest",
+					"back",
+					"upper legs"
+				],
+				"equipment": [],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"0025",
+				"0043",
+				"0032",
+				"0652",
+				"3017",
+				"0085",
+				"0054",
+				"0251"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0426",
+					"similarity": 0.9219
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.9156
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.9051
+				},
+				{
+					"exerciseId": "0031",
+					"similarity": 0.8981
+				},
+				{
+					"exerciseId": "0061",
+					"similarity": 0.8902
+				},
+				{
+					"exerciseId": "1372",
+					"similarity": 0.8806
+				},
+				{
+					"exerciseId": "1022",
+					"similarity": 0.874
+				},
+				{
+					"exerciseId": "3697",
+					"similarity": 0.8675
+				},
+				{
+					"exerciseId": "0202",
+					"similarity": 0.8568
+				},
+				{
+					"exerciseId": "0225",
+					"similarity": 0.8494
+				},
+				{
+					"exerciseId": "0233",
+					"similarity": 0.841
+				},
+				{
+					"exerciseId": "2331",
+					"similarity": 0.835
+				},
+				{
+					"exerciseId": "0025",
+					"similarity": 0.746
+				},
+				{
+					"exerciseId": "0043",
+					"similarity": 0.7201
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.7042
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0025",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 100,
+					"name": "Жим штанги лёжа",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0043",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 99,
+					"name": "Приседания со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0032",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 98,
+					"name": "Становая тяга",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0652",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 97,
+					"name": "Подтягивания на перекладине",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "3017",
+					"bodyPart": "back",
+					"equipment": "barbell",
+					"popularity": 95,
+					"name": "Тяга Пендлея со штангой",
+					"target": "upper back"
+				},
+				{
+					"exerciseId": "0085",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 94,
+					"name": "Румынская тяга со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0054",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 93,
+					"name": "Выпады со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0251",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 91,
+					"name": "Отжимания на брусьях на грудь",
+					"target": "pectorals"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "beginner-first-workout",
+			"brief": "новичок, первая тренировка, 40 минут",
+			"hints": {
+				"bodyParts": [
+					"chest",
+					"upper legs"
+				],
+				"equipment": [],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"0025",
+				"0043",
+				"0032",
+				"0085",
+				"0054",
+				"0251",
+				"0047",
+				"0662"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0652",
+					"similarity": 0.9202
+				},
+				{
+					"exerciseId": "0426",
+					"similarity": 0.9128
+				},
+				{
+					"exerciseId": "3017",
+					"similarity": 0.9044
+				},
+				{
+					"exerciseId": "1326",
+					"similarity": 0.8969
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.8915
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.8807
+				},
+				{
+					"exerciseId": "0031",
+					"similarity": 0.8744
+				},
+				{
+					"exerciseId": "0061",
+					"similarity": 0.8666
+				},
+				{
+					"exerciseId": "0095",
+					"similarity": 0.8577
+				},
+				{
+					"exerciseId": "1372",
+					"similarity": 0.8515
+				},
+				{
+					"exerciseId": "0293",
+					"similarity": 0.8419
+				},
+				{
+					"exerciseId": "3297",
+					"similarity": 0.8337
+				},
+				{
+					"exerciseId": "0025",
+					"similarity": 0.743
+				},
+				{
+					"exerciseId": "0043",
+					"similarity": 0.7292
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.7084
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0025",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 100,
+					"name": "Жим штанги лёжа",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0043",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 99,
+					"name": "Приседания со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0032",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 98,
+					"name": "Становая тяга",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0085",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 94,
+					"name": "Румынская тяга со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0054",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 93,
+					"name": "Выпады со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0251",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 91,
+					"name": "Отжимания на брусьях на грудь",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0047",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 89,
+					"name": "Жим штанги на наклонной скамье",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0662",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 87,
+					"name": "Отжимания от пола",
+					"target": "pectorals"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "glutes-legs-40",
+			"brief": "ягодицы и ноги, 40 минут",
+			"hints": {
+				"bodyParts": [
+					"upper legs"
+				],
+				"equipment": [],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"0043",
+				"0032",
+				"0085",
+				"0054",
+				"1463",
+				"0042",
+				"0585",
+				"1004"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0025",
+					"similarity": 0.9226
+				},
+				{
+					"exerciseId": "0652",
+					"similarity": 0.9141
+				},
+				{
+					"exerciseId": "0426",
+					"similarity": 0.9076
+				},
+				{
+					"exerciseId": "3017",
+					"similarity": 0.8996
+				},
+				{
+					"exerciseId": "0251",
+					"similarity": 0.8889
+				},
+				{
+					"exerciseId": "1326",
+					"similarity": 0.8807
+				},
+				{
+					"exerciseId": "0047",
+					"similarity": 0.8747
+				},
+				{
+					"exerciseId": "0662",
+					"similarity": 0.8657
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.8586
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.8496
+				},
+				{
+					"exerciseId": "0031",
+					"similarity": 0.8429
+				},
+				{
+					"exerciseId": "0061",
+					"similarity": 0.8325
+				},
+				{
+					"exerciseId": "0043",
+					"similarity": 0.75
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.7283
+				},
+				{
+					"exerciseId": "0085",
+					"similarity": 0.7027
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0043",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 99,
+					"name": "Приседания со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0032",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 98,
+					"name": "Становая тяга",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0085",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 94,
+					"name": "Румынская тяга со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0054",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 93,
+					"name": "Выпады со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "1463",
+					"bodyPart": "upper legs",
+					"equipment": "sled machine",
+					"popularity": 86,
+					"name": "Жим ногами под 45° (вид сбоку)",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0042",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 80,
+					"name": "Приседания со штангой на груди",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0585",
+					"bodyPart": "upper legs",
+					"equipment": "leverage machine",
+					"popularity": 80,
+					"name": "Разгибания ног",
+					"target": "quads"
+				},
+				{
+					"exerciseId": "1004",
+					"bodyPart": "upper legs",
+					"equipment": "band",
+					"popularity": 35,
+					"name": "Присед с резинкой",
+					"target": "glutes"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "calisthenics-bar",
+			"brief": "свой вес, турник и брусья",
+			"hints": {
+				"bodyParts": [
+					"chest",
+					"back"
+				],
+				"equipment": [
+					"body weight"
+				],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"0652",
+				"0251",
+				"1326",
+				"0662",
+				"3297",
+				"3293",
+				"3294",
+				"1405"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0043",
+					"similarity": 0.9209
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.9153
+				},
+				{
+					"exerciseId": "0426",
+					"similarity": 0.9069
+				},
+				{
+					"exerciseId": "0085",
+					"similarity": 0.8984
+				},
+				{
+					"exerciseId": "0054",
+					"similarity": 0.8903
+				},
+				{
+					"exerciseId": "1463",
+					"similarity": 0.8808
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.875
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.8649
+				},
+				{
+					"exerciseId": "0031",
+					"similarity": 0.8595
+				},
+				{
+					"exerciseId": "0061",
+					"similarity": 0.8517
+				},
+				{
+					"exerciseId": "0042",
+					"similarity": 0.8438
+				},
+				{
+					"exerciseId": "1372",
+					"similarity": 0.8353
+				},
+				{
+					"exerciseId": "0652",
+					"similarity": 0.747
+				},
+				{
+					"exerciseId": "0251",
+					"similarity": 0.7273
+				},
+				{
+					"exerciseId": "1326",
+					"similarity": 0.7069
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0652",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 97,
+					"name": "Подтягивания на перекладине",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "0251",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 91,
+					"name": "Отжимания на брусьях на грудь",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "1326",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 90,
+					"name": "Подтягивания обратным хватом",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "0662",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 87,
+					"name": "Отжимания от пола",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "3297",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 35,
+					"name": "Задний рычаг",
+					"target": "upper back"
+				},
+				{
+					"exerciseId": "3293",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 25,
+					"name": "Подтягивания лучника",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "3294",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 25,
+					"name": "Отжимания лучника",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "1405",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 25,
+					"name": "Растяжка грудных и широчайших",
+					"target": "lats"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "back-and-triceps",
+			"brief": "спина и трицепс",
+			"hints": {
+				"bodyParts": [
+					"back",
+					"upper arms"
+				],
+				"equipment": [],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"0652",
+				"3017",
+				"1326",
+				"0031",
+				"0061",
+				"0095",
+				"0293",
+				"3297"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0025",
+					"similarity": 0.9233
+				},
+				{
+					"exerciseId": "0043",
+					"similarity": 0.9126
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.9061
+				},
+				{
+					"exerciseId": "0426",
+					"similarity": 0.8971
+				},
+				{
+					"exerciseId": "0085",
+					"similarity": 0.8917
+				},
+				{
+					"exerciseId": "0054",
+					"similarity": 0.8808
+				},
+				{
+					"exerciseId": "0251",
+					"similarity": 0.8753
+				},
+				{
+					"exerciseId": "0047",
+					"similarity": 0.868
+				},
+				{
+					"exerciseId": "0662",
+					"similarity": 0.8564
+				},
+				{
+					"exerciseId": "1463",
+					"similarity": 0.8498
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.8407
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.8341
+				},
+				{
+					"exerciseId": "0652",
+					"similarity": 0.744
+				},
+				{
+					"exerciseId": "3017",
+					"similarity": 0.7264
+				},
+				{
+					"exerciseId": "1326",
+					"similarity": 0.7012
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0652",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 97,
+					"name": "Подтягивания на перекладине",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "3017",
+					"bodyPart": "back",
+					"equipment": "barbell",
+					"popularity": 95,
+					"name": "Тяга Пендлея со штангой",
+					"target": "upper back"
+				},
+				{
+					"exerciseId": "1326",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 90,
+					"name": "Подтягивания обратным хватом",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "0031",
+					"bodyPart": "upper arms",
+					"equipment": "barbell",
+					"popularity": 82,
+					"name": "Подъём штанги на бицепс стоя",
+					"target": "biceps"
+				},
+				{
+					"exerciseId": "0061",
+					"bodyPart": "upper arms",
+					"equipment": "barbell",
+					"popularity": 81,
+					"name": "Французский жим лёжа (другой ракурс)",
+					"target": "triceps"
+				},
+				{
+					"exerciseId": "0095",
+					"bodyPart": "back",
+					"equipment": "barbell",
+					"popularity": 80,
+					"name": "Шраги со штангой",
+					"target": "traps"
+				},
+				{
+					"exerciseId": "0293",
+					"bodyPart": "back",
+					"equipment": "dumbbell",
+					"popularity": 80,
+					"name": "Тяга гантели одной рукой в наклоне",
+					"target": "upper back"
+				},
+				{
+					"exerciseId": "3297",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 35,
+					"name": "Задний рычаг",
+					"target": "upper back"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "chest-back-superset",
+			"brief": "грудь и спина, суперсеты, 60 минут",
+			"hints": {
+				"bodyParts": [
+					"chest",
+					"back"
+				],
+				"equipment": [],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"0025",
+				"0652",
+				"3017",
+				"0251",
+				"1326",
+				"0047",
+				"0662",
+				"0095"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0043",
+					"similarity": 0.9216
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.9138
+				},
+				{
+					"exerciseId": "0426",
+					"similarity": 0.9054
+				},
+				{
+					"exerciseId": "0085",
+					"similarity": 0.8999
+				},
+				{
+					"exerciseId": "0054",
+					"similarity": 0.8891
+				},
+				{
+					"exerciseId": "1463",
+					"similarity": 0.8808
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.8756
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.8671
+				},
+				{
+					"exerciseId": "0031",
+					"similarity": 0.8574
+				},
+				{
+					"exerciseId": "0061",
+					"similarity": 0.8519
+				},
+				{
+					"exerciseId": "0042",
+					"similarity": 0.8417
+				},
+				{
+					"exerciseId": "1372",
+					"similarity": 0.8328
+				},
+				{
+					"exerciseId": "0025",
+					"similarity": 0.741
+				},
+				{
+					"exerciseId": "0652",
+					"similarity": 0.7255
+				},
+				{
+					"exerciseId": "3017",
+					"similarity": 0.7054
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0025",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 100,
+					"name": "Жим штанги лёжа",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0652",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 97,
+					"name": "Подтягивания на перекладине",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "3017",
+					"bodyPart": "back",
+					"equipment": "barbell",
+					"popularity": 95,
+					"name": "Тяга Пендлея со штангой",
+					"target": "upper back"
+				},
+				{
+					"exerciseId": "0251",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 91,
+					"name": "Отжимания на брусьях на грудь",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "1326",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 90,
+					"name": "Подтягивания обратным хватом",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "0047",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 89,
+					"name": "Жим штанги на наклонной скамье",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0662",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 87,
+					"name": "Отжимания от пола",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0095",
+					"bodyPart": "back",
+					"equipment": "barbell",
+					"popularity": 80,
+					"name": "Шраги со штангой",
+					"target": "traps"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "short-legs-chest",
+			"brief": "20 минут, ноги и грудь",
+			"hints": {
+				"bodyParts": [
+					"chest",
+					"upper legs"
+				],
+				"equipment": [],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"0025",
+				"0043",
+				"0032",
+				"0085",
+				"0054",
+				"0251",
+				"0047",
+				"0662"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0652",
+					"similarity": 0.92
+				},
+				{
+					"exerciseId": "0426",
+					"similarity": 0.9151
+				},
+				{
+					"exerciseId": "3017",
+					"similarity": 0.9046
+				},
+				{
+					"exerciseId": "1326",
+					"similarity": 0.8986
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.8904
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.8809
+				},
+				{
+					"exerciseId": "0031",
+					"similarity": 0.8759
+				},
+				{
+					"exerciseId": "0061",
+					"similarity": 0.8663
+				},
+				{
+					"exerciseId": "0095",
+					"similarity": 0.8583
+				},
+				{
+					"exerciseId": "1372",
+					"similarity": 0.85
+				},
+				{
+					"exerciseId": "0293",
+					"similarity": 0.8426
+				},
+				{
+					"exerciseId": "3297",
+					"similarity": 0.8356
+				},
+				{
+					"exerciseId": "0025",
+					"similarity": 0.748
+				},
+				{
+					"exerciseId": "0043",
+					"similarity": 0.7246
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.7097
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0025",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 100,
+					"name": "Жим штанги лёжа",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0043",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 99,
+					"name": "Приседания со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0032",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 98,
+					"name": "Становая тяга",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0085",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 94,
+					"name": "Румынская тяга со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0054",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 93,
+					"name": "Выпады со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0251",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 91,
+					"name": "Отжимания на брусьях на грудь",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0047",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 89,
+					"name": "Жим штанги на наклонной скамье",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0662",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 87,
+					"name": "Отжимания от пола",
+					"target": "pectorals"
+				}
+			],
+			"distractorFloor": 0.8
+		},
+		{
+			"id": "home-bands-full",
+			"brief": "дома, резинки, всё тело",
+			"hints": {
+				"bodyParts": [
+					"chest",
+					"back",
+					"upper legs"
+				],
+				"equipment": [],
+				"excludeParts": []
+			},
+			"relevantIds": [
+				"0025",
+				"0043",
+				"0032",
+				"0652",
+				"3017",
+				"0085",
+				"0054",
+				"0251"
+			],
+			"cosine": [
+				{
+					"exerciseId": "0426",
+					"similarity": 0.9224
+				},
+				{
+					"exerciseId": "0334",
+					"similarity": 0.9124
+				},
+				{
+					"exerciseId": "0203",
+					"similarity": 0.9079
+				},
+				{
+					"exerciseId": "0031",
+					"similarity": 0.8974
+				},
+				{
+					"exerciseId": "0061",
+					"similarity": 0.8918
+				},
+				{
+					"exerciseId": "1372",
+					"similarity": 0.8809
+				},
+				{
+					"exerciseId": "1022",
+					"similarity": 0.8722
+				},
+				{
+					"exerciseId": "3697",
+					"similarity": 0.8654
+				},
+				{
+					"exerciseId": "0202",
+					"similarity": 0.8592
+				},
+				{
+					"exerciseId": "0225",
+					"similarity": 0.8481
+				},
+				{
+					"exerciseId": "0233",
+					"similarity": 0.8435
+				},
+				{
+					"exerciseId": "2331",
+					"similarity": 0.8344
+				},
+				{
+					"exerciseId": "0025",
+					"similarity": 0.745
+				},
+				{
+					"exerciseId": "0043",
+					"similarity": 0.7236
+				},
+				{
+					"exerciseId": "0032",
+					"similarity": 0.7039
+				}
+			],
+			"regex": [
+				{
+					"exerciseId": "0025",
+					"bodyPart": "chest",
+					"equipment": "barbell",
+					"popularity": 100,
+					"name": "Жим штанги лёжа",
+					"target": "pectorals"
+				},
+				{
+					"exerciseId": "0043",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 99,
+					"name": "Приседания со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0032",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 98,
+					"name": "Становая тяга",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0652",
+					"bodyPart": "back",
+					"equipment": "body weight",
+					"popularity": 97,
+					"name": "Подтягивания на перекладине",
+					"target": "lats"
+				},
+				{
+					"exerciseId": "3017",
+					"bodyPart": "back",
+					"equipment": "barbell",
+					"popularity": 95,
+					"name": "Тяга Пендлея со штангой",
+					"target": "upper back"
+				},
+				{
+					"exerciseId": "0085",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 94,
+					"name": "Румынская тяга со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0054",
+					"bodyPart": "upper legs",
+					"equipment": "barbell",
+					"popularity": 93,
+					"name": "Выпады со штангой",
+					"target": "glutes"
+				},
+				{
+					"exerciseId": "0251",
+					"bodyPart": "chest",
+					"equipment": "body weight",
+					"popularity": 91,
+					"name": "Отжимания на брусьях на грудь",
+					"target": "pectorals"
+				}
+			],
+			"distractorFloor": 0.8
+		}
+	]
+}

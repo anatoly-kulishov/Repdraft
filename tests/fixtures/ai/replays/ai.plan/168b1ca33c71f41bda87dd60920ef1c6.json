@@ -1,0 +1,9 @@
+{
+  "prompt_id": "ai.plan",
+  "model": "seed-script",
+  "saved_at": "2026-12-02T17:03:04.354Z",
+  "result": {
+    "content": "{\"name\":\"План: upper legs\",\"exercises\":[{\"exerciseId\":\"0043\",\"sets\":5,\"reps\":6,\"restSec\":150},{\"exerciseId\":\"0032\",\"sets\":4,\"reps\":8,\"restSec\":120},{\"exerciseId\":\"0085\",\"sets\":3,\"reps\":10,\"restSec\":90},{\"exerciseId\":\"0054\",\"sets\":5,\"reps\":6,\"restSec\":150},{\"exerciseId\":\"1463\",\"sets\":4,\"reps\":8,\"restSec\":120},{\"exerciseId\":\"0042\",\"sets\":3,\"reps\":10,\"restSec\":90},{\"exerciseId\":\"0585\",\"sets\":5,\"reps\":6,\"restSec\":150}]}",
+    "functionArguments": "{\"name\":\"План: upper legs\",\"exercises\":[{\"exerciseId\":\"0043\",\"sets\":5,\"reps\":6,\"restSec\":150},{\"exerciseId\":\"0032\",\"sets\":4,\"reps\":8,\"restSec\":120},{\"exerciseId\":\"0085\",\"sets\":3,\"reps\":10,\"restSec\":90},{\"exerciseId\":\"0054\",\"sets\":5,\"reps\":6,\"restSec\":150},{\"exerciseId\":\"1463\",\"sets\":4,\"reps\":8,\"restSec\":120},{\"exerciseId\":\"0042\",\"sets\":3,\"reps\":10,\"restSec\":90},{\"exerciseId\":\"0585\",\"sets\":5,\"reps\":6,\"restSec\":150}]}"
+  }
+}

@@ -2,7 +2,9 @@ import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { AI_TUNE_NOTE_MAX, sanitizeAiBrief } from '$lib/domain/inputLimits';
 import { aiQuotaKey, consumeAiDailyQuota, refundAiDailyQuota } from '$lib/server/ai/aiDailyQuota';
+import { PROMPTS } from '$lib/server/ai/prompts/registry';
 import { requireAi } from '$lib/server/ai/requireAi';
+import { finishAiTrace, startAiTrace, traceMeta } from '$lib/server/ai/trace';
 import {
 	clampTuneAbsolute,
 	isTuneGoal,
@@ -90,8 +92,17 @@ export const POST: RequestHandler = async ({ request }) => {
 	}
 
 	const key = access.userId ? `u:${access.userId}` : await aiQuotaKey(request);
+	const trace = startAiTrace({
+		route: 'tune',
+		tier: access.tier,
+		brief: input.note ?? '',
+		promptId: PROMPTS.prescription.id,
+		promptVersion: PROMPTS.prescription.version
+	});
 	const quota = consumeAiDailyQuota(key, access.tier);
+	traceMeta(trace, { quota_used: quota.used, quota_limit: quota.limit });
 	if (!quota.ok) {
+		finishAiTrace(trace, 'rate_limit');
 		return json(
 			{
 				ok: false,
@@ -105,10 +116,11 @@ export const POST: RequestHandler = async ({ request }) => {
 		);
 	}
 
-	const result = await tunePrescription(input);
+	const result = await tunePrescription(input, trace);
 	if (!result.ok) {
 		/* No provider configured: the model was never asked, give the call back. */
 		if (result.code === 'unavailable') refundAiDailyQuota(key, access.tier);
+		finishAiTrace(trace, result.code);
 		const status =
 			result.code === 'unavailable'
 				? 503
@@ -119,5 +131,6 @@ export const POST: RequestHandler = async ({ request }) => {
 						: 502;
 		return json(result, { status });
 	}
+	finishAiTrace(trace, 'ok');
 	return json(result);
 };
