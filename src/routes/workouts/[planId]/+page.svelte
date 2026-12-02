@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { aiLocked } from '$lib/api/aiClient';
 	import AppButton from '$lib/components/AppButton.svelte';
 	import AppPanel from '$lib/components/AppPanel.svelte';
 	import ExerciseTechniqueSheet from '$lib/components/ExerciseTechniqueSheet.svelte';
@@ -89,6 +90,8 @@
 		image: string;
 	} | null>(null);
 	let tuneOpen = $state(false);
+	/** Model calls are Pro-only: hide the entry instead of promising a 403. */
+	let tuneAvailable = $state(false);
 	// An unfinished session owns /live: a tuned start would silently drop logged sets.
 	let hasActiveSession = $state(false);
 
@@ -130,6 +133,9 @@
 	$effect(() => syncForceNormalShell(!loading && (missing || !plan)));
 
 	onMount(() => {
+		void (async () => {
+			tuneAvailable = !(await aiLocked());
+		})();
 		void (async () => {
 			const id = params.planId;
 			if (!id) {
@@ -324,10 +330,12 @@
 					{translate(lang, 'cycle.previewChip', { week: cycleWeek })}
 				</a>
 			{/if}
-			<button type="button" class="workout-preview-tune" onclick={() => (tuneOpen = true)}>
-				<LucideIcon icon={Sparkles} size={ICON_SMALL} />
-				{translate(lang, 'planTune.cta')}
-			</button>
+			{#if tuneAvailable}
+				<button type="button" class="workout-preview-tune" onclick={() => (tuneOpen = true)}>
+					<LucideIcon icon={Sparkles} size={ICON_SMALL} />
+					{translate(lang, 'planTune.cta')}
+				</button>
+			{/if}
 		</AppPanel>
 
 		<PlanTuneSheet

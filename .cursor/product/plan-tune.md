@@ -11,14 +11,16 @@ Athlete writes what hurts / what to emphasise today («болит плечо, а
 
 Copy: `planTune.*` in `src/lib/i18n/messages.ts`; the RN twin reads the same table when it lands.
 
+Entry is hidden when the model cannot answer: `aiLocked()` in `src/lib/api/aiClient.ts` folds provider availability and the access policy (`/api/ai/plan` → `access`, plus session / `/api/billing/status` when the policy is `pro`). A guest never sees a button that would only answer 401.
+
 The shared domain already supports RN: `WorkoutSession.prescriptionLocked` and `startSessionFromPlan(plan, { lockPrescription })` are client-agnostic, and RN's live boot honours the lock.
 
 ## Flow
 
 1. Presets («Болит плечо», «Акцент на грудь», «Сегодня полегче», …) append into one free-text brief; the athlete can rewrite it.
 2. `POST /api/ai/tune-plan` `{ brief, plan: { name, exercises[] } }` → `{ plan: { name, summary, exercises[] } }`.
-   - Same daily quota as `/api/ai` (`aiDailyQuota`, 10/day per key) → 429 `code: 'rate_limit'`.
-   - No auth, like the other AI text endpoints.
+   - Access gate first (`requireAi`): 401 `code: 'auth'` without a session; 403 `code: 'pro'` only when `AI_ACCESS_POLICY=pro`.
+   - Same shared text bucket as `/api/ai` (`aiDailyQuota`), per tier: 3/day free, 10/day Pro → 429 `code: 'rate_limit'` + `proUpgrade` for free.
 3. `diffPlanTune` (`src/lib/domain/planTune.ts`) turns the answer into added / removed / changed / reordered rows; the sheet renders it.
 4. «Начать с этим» → `live.startFromPlan(tuned, { lockPrescription: true })` and `goto('/live/<planId>')`. «Сохранить в план» → `plans.savePlan` (web store: local + cloud mirror, bumps `updatedAt`).
 

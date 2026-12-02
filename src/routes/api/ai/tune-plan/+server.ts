@@ -9,6 +9,7 @@ import {
 } from '$lib/server/ai/aiDailyQuota';
 import { createAiReplyCache } from '$lib/server/ai/aiReplyCache';
 import { aiAvailability } from '$lib/server/ai/config';
+import { aiPolicy, requireAi } from '$lib/server/ai/requireAi';
 import { tuneWorkoutPlan, type TunePlanErr, type TunePlanInput, type TunePlanOk } from '$lib/server/ai/tunePlan';
 import { corsJson, corsPreflight } from '$lib/server/cors';
 import { normalizePlanTuneRows } from '$lib/domain/planTune';
@@ -19,7 +20,12 @@ export const OPTIONS: RequestHandler = async () => corsPreflight();
 export const GET: RequestHandler = async () => {
 	const status = aiAvailability();
 	return corsJson(
-		{ ...status, dailyLimit: aiDailyLimit() },
+		{
+			...status,
+			dailyLimit: aiDailyLimit('pro'),
+			freeDailyLimit: aiDailyLimit('free'),
+			access: aiPolicy()
+		},
 		{ status: status.available ? 200 : 503 }
 	);
 };
@@ -95,29 +101,39 @@ export const POST: RequestHandler = async ({ request }) => {
 		);
 	}
 
-	const key = await aiQuotaKey(request);
+	// Access gate before cache, quota and the model: no token leaves without a verified caller.
+	const access = await requireAi(request);
+	if (!access.ok) {
+		return corsJson(
+			{ ok: false, code: access.code, error: access.errorKey },
+			{ status: access.status }
+		);
+	}
+
+	const key = access.userId ? `u:${access.userId}` : await aiQuotaKey(request);
 	const cacheKey = replyKey(key, plan, brief);
 
 	/* Cache hit: answer without touching quota or the provider. */
 	const cachedCall = replies.get(cacheKey);
 	if (cachedCall) {
 		try {
-			return reply(await cachedCall, peekAiDailyQuota(key), true);
+			return reply(await cachedCall, peekAiDailyQuota(key, access.tier), true);
 		} catch {
 			replies.drop(cacheKey);
 			return corsJson({ ok: false, code: 'upstream', error: 'AI request failed' }, { status: 502 });
 		}
 	}
 
-	const quota = consumeAiDailyQuota(key);
+	const quota = consumeAiDailyQuota(key, access.tier);
 	if (!quota.ok) {
 		return corsJson(
 			{
 				ok: false,
 				code: 'rate_limit',
-				error: 'aiDraft.rateLimit',
+				error: access.tier === 'free' ? 'aiDraft.rateLimitFree' : 'aiDraft.rateLimit',
 				limit: quota.limit,
-				remaining: 0
+				remaining: 0,
+				proUpgrade: access.tier === 'free'
 			},
 			{ status: 429 }
 		);
@@ -134,7 +150,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		/* Never serve an error from the cache; the provider was not asked when
 		   it is unavailable, so give that call back to the athlete. */
 		replies.drop(cacheKey);
-		if (result.code === 'unavailable') refundAiDailyQuota(key);
+		if (result.code === 'unavailable') refundAiDailyQuota(key, access.tier);
 		return failure(result);
 	}
 	return reply(result, quota, false);

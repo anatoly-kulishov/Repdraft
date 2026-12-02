@@ -8,7 +8,7 @@ import {
 } from '$lib/server/ai/aiDailyQuota';
 import { aiVisionAvailability } from '$lib/server/ai/config';
 import { recognizeProgramFromImage } from '$lib/server/ai/visionProgram';
-import { userHasPro } from '$lib/server/billing/requirePro';
+import { aiUserAccess } from '$lib/server/ai/requireAi';
 import {
 	recognizedProgramFromCsv,
 	recognizedProgramFromXlsx
@@ -78,16 +78,22 @@ function isTableFile(file: File): boolean {
 export const GET: RequestHandler = async ({ request }) => {
 	const vision = aiVisionAvailability();
 	const gate = await requireUser(request);
-	const pro = gate.ok ? await userHasPro(gate.admin, gate.user) : false;
-	/* Photo recognition is capped per user; Excel/CSV stays unlimited. */
-	const quota = gate.ok ? peekAiRecognizeQuota(recognizeKey(gate.user.id)) : null;
+	/* `allowed` is what the sheets gate on: a session under `auth` policy, a
+	   paid entitlement only under `pro`. `pro` stays the honest billing flag. */
+	const access = gate.ok
+		? await aiUserAccess(gate.admin, gate.user)
+		: { allowed: false, tier: 'free' as const, pro: false };
+	/* Photo recognition is capped per user and tier; Excel/CSV stays unlimited. */
+	const quota = gate.ok ? peekAiRecognizeQuota(recognizeKey(gate.user.id), access.tier) : null;
 	return jsonWithCors(
 		request,
 		{
 			available: vision.available,
 			provider: vision.provider,
 			reason: vision.reason,
-			pro,
+			pro: access.pro,
+			allowed: access.allowed,
+			tier: access.tier,
 			tableParse: true,
 			...(quota ? { recognizeLimit: quota.limit, recognizeRemaining: quota.remaining } : {})
 		},
@@ -106,8 +112,8 @@ export const POST: RequestHandler = async ({ request }) => {
 		);
 	}
 
-	const pro = await userHasPro(gate.admin, gate.user);
-	if (!pro) {
+	const access = await aiUserAccess(gate.admin, gate.user);
+	if (!access.allowed) {
 		return jsonWithCors(
 			request,
 			{ ok: false, code: 'needPro', error: 'recognize.needPro' },
@@ -171,16 +177,17 @@ export const POST: RequestHandler = async ({ request }) => {
 		/* The vision model is the expensive path: a photo costs a call, a
 		   spreadsheet is parsed locally for free. */
 		const quotaKey = recognizeKey(gate.user.id);
-		const quota = consumeAiRecognizeQuota(quotaKey);
+		const quota = consumeAiRecognizeQuota(quotaKey, access.tier);
 		if (!quota.ok) {
 			return jsonWithCors(
 				request,
 				{
 					ok: false,
 					code: 'rate_limit',
-					error: 'recognize.quota',
+					error: access.tier === 'free' ? 'recognize.quotaFree' : 'recognize.quota',
 					limit: quota.limit,
-					remaining: 0
+					remaining: 0,
+					proUpgrade: access.tier === 'free'
 				},
 				{ status: 429 }
 			);
@@ -191,7 +198,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		if (!result.ok) {
 			/* Never asked the model: give the call back, like the text routes. */
 			if (result.code === 'unavailable') {
-				refundAiRecognizeQuota(quotaKey);
+				refundAiRecognizeQuota(quotaKey, access.tier);
 				recognizeQuota = null;
 			}
 			const status =

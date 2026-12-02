@@ -84,16 +84,18 @@
 		return session?.access_token ?? null;
 	}
 
-	async function probePro(): Promise<boolean> {
+	/** `null` = no session at all: the sheet should ask to sign in, not to pay. */
+	async function probePro(): Promise<boolean | null> {
 		const token = await accessToken();
-		if (!token) return false;
+		if (!token) return null;
 		try {
 			const res = await fetch('/api/ai/recognize-plan', {
 				headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' }
 			});
 			if (!res.ok) return false;
-			const body = (await res.json()) as { pro?: boolean };
-			return Boolean(body.pro);
+			const body = (await res.json()) as { pro?: boolean; allowed?: boolean };
+			/* `allowed` folds identity + policy; `pro` is the billing flag. */
+			return Boolean(body.allowed ?? body.pro);
 		} catch {
 			return false;
 		}
@@ -134,6 +136,10 @@
 		try {
 			const isPro = proKnown ?? (await probePro());
 			proKnown = isPro;
+			if (isPro === null) {
+				errorKey = 'recognize.needAuth';
+				return;
+			}
 			if (!isPro) {
 				phase = 'paywall';
 				return;
@@ -159,7 +165,13 @@
 				body: form
 			});
 			const body = (await res.json().catch(() => null)) as
-				| { ok?: boolean; code?: string; error?: string; program?: RecognizedProgram }
+				| {
+						ok?: boolean;
+						code?: string;
+						error?: string;
+						program?: RecognizedProgram;
+						proUpgrade?: boolean;
+					}
 				| null;
 
 			if (res.status === 403 || body?.code === 'needPro') {
@@ -171,7 +183,9 @@
 				const code = body?.code;
 				errorKey =
 					code === 'rate_limit'
-						? 'recognize.quota'
+						? body?.proUpgrade
+							? 'recognize.quotaFree'
+							: 'recognize.quota'
 						: code === 'too_large'
 							? 'recognize.tooLarge'
 							: code === 'no_program'

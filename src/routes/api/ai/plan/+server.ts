@@ -1,7 +1,13 @@
 import type { RequestHandler } from './$types';
-import { aiQuotaKey, aiDailyLimit, consumeAiDailyQuota } from '$lib/server/ai/aiDailyQuota';
+import {
+	aiQuotaKey,
+	aiDailyLimit,
+	consumeAiDailyQuota,
+	refundAiDailyQuota
+} from '$lib/server/ai/aiDailyQuota';
 import { aiAvailability } from '$lib/server/ai/config';
 import { generateWorkoutPlan } from '$lib/server/ai/generatePlan';
+import { aiPolicy, requireAi } from '$lib/server/ai/requireAi';
 import { corsJson, corsPreflight } from '$lib/server/cors';
 
 export const OPTIONS: RequestHandler = async () => corsPreflight();
@@ -9,7 +15,12 @@ export const OPTIONS: RequestHandler = async () => corsPreflight();
 export const GET: RequestHandler = async () => {
 	const status = aiAvailability();
 	return corsJson(
-		{ ...status, dailyLimit: aiDailyLimit() },
+		{
+			...status,
+			dailyLimit: aiDailyLimit('pro'),
+			freeDailyLimit: aiDailyLimit('free'),
+			access: aiPolicy()
+		},
 		{ status: status.available ? 200 : 503 }
 	);
 };
@@ -37,16 +48,26 @@ export const POST: RequestHandler = async ({ request }) => {
 		);
 	}
 
-	const key = await aiQuotaKey(request);
-	const quota = consumeAiDailyQuota(key);
+	// Access gate before the quota and the model: no token leaves without a verified caller.
+	const access = await requireAi(request);
+	if (!access.ok) {
+		return corsJson(
+			{ ok: false, code: access.code, error: access.errorKey },
+			{ status: access.status }
+		);
+	}
+
+	const key = access.userId ? `u:${access.userId}` : await aiQuotaKey(request);
+	const quota = consumeAiDailyQuota(key, access.tier);
 	if (!quota.ok) {
 		return corsJson(
 			{
 				ok: false,
 				code: 'rate_limit',
-				error: 'aiDraft.rateLimit',
+				error: access.tier === 'free' ? 'aiDraft.rateLimitFree' : 'aiDraft.rateLimit',
 				limit: quota.limit,
-				remaining: 0
+				remaining: 0,
+				proUpgrade: access.tier === 'free'
 			},
 			{ status: 429 }
 		);
@@ -54,6 +75,8 @@ export const POST: RequestHandler = async ({ request }) => {
 
 	const result = await generateWorkoutPlan(brief);
 	if (!result.ok) {
+		/* No provider configured: the model was never asked, give the call back. */
+		if (result.code === 'unavailable') refundAiDailyQuota(key, access.tier);
 		const status =
 			result.code === 'unavailable'
 				? 503

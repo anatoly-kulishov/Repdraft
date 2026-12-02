@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { aiFetch, aiGateFailure } from '$lib/api/aiClient';
 	import AppButton from '$lib/components/AppButton.svelte';
 	import AppLabel from '$lib/components/AppLabel.svelte';
 	import AppTextarea from '$lib/components/AppTextarea.svelte';
@@ -150,7 +151,7 @@
 					why: opts.prior.why
 				};
 			}
-			const res = await fetch('/api/ai/tune', {
+			const res = await aiFetch('/api/ai/tune', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify(body)
@@ -160,11 +161,20 @@
 				prescription?: Prescription;
 				error?: string;
 				code?: string;
+				proUpgrade?: boolean;
 			};
 			if (myGen !== gen) return;
 			if (!res.ok || !data.ok || !data.prescription) {
+				const gate = aiGateFailure(res.status, data.code);
+				if (gate) {
+					toasts.show(translate(lang, gate), 'error');
+					return;
+				}
 				if (res.status === 429 || data.code === 'rate_limit') {
-					toasts.show(translate(lang, 'aiDraft.rateLimit'), 'error');
+					toasts.show(
+						translate(lang, data.proUpgrade ? 'aiDraft.rateLimitFree' : 'aiDraft.rateLimit'),
+						'error'
+					);
 					return;
 				}
 				const authFail =

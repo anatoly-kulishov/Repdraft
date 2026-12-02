@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useMemo, useState } from 'react';
 import {
 	Keyboard,
@@ -17,7 +18,13 @@ import { appendHomeKitToBrief } from '@repdraft/domain/homeKit';
 import { AI_BRIEF_MAX, sanitizeAiBrief } from '@repdraft/domain/inputLimits';
 import { labelTarget } from '@repdraft/domain/labels.ru';
 import { addExercise, createEmptyDraft, updateExercise } from '@repdraft/domain/workout';
-import { fetchBillingStatus } from '../src/auth/accountApi';
+import {
+	aiAuthHeaders,
+	billingSubscribeUrl,
+	fetchAiAvailability,
+	fetchBillingStatus,
+	type AiAccess
+} from '../src/auth/accountApi';
 import { getSupabase } from '../src/auth/supabase';
 import { loadExerciseIndex } from '../src/catalog/loadIndex';
 import { aiPlanEndpoint } from '../src/catalog/mediaUrl';
@@ -54,8 +61,18 @@ type AiOk = {
 
 type AiErr = {
 	ok: false;
-	code: 'unavailable' | 'invalid_brief' | 'invalid_plan' | 'upstream' | 'rate_limit';
+	code:
+		| 'unavailable'
+		| 'invalid_brief'
+		| 'invalid_plan'
+		| 'upstream'
+		| 'rate_limit'
+		| 'auth'
+		| 'pro';
 	error?: string;
+	limit?: number;
+	/** Free tier hit its smaller cap: the copy points at Pro. */
+	proUpgrade?: boolean;
 };
 
 type Example = {
@@ -99,20 +116,30 @@ export default function AiDraftScreen() {
 	const [index, setIndex] = useState<Map<string, { name: string; name_ru?: string; target: string }>>(new Map());
 	const [recognizeOpen, setRecognizeOpen] = useState(false);
 	const [isPro, setIsPro] = useState(false);
+	const [signedIn, setSignedIn] = useState(false);
+	/** Server policy: `open` (no identity), `auth` (signed in) or `pro` (paid). */
+	const [access, setAccess] = useState<AiAccess>('auth');
+	/** Nothing is known before the first session + billing probe: do not flash a paywall. */
+	const [accessKnown, setAccessKnown] = useState(false);
 
 	useEffect(() => {
 		void (async () => {
 			const sb = getSupabase();
 			if (!sb) {
 				setIsPro(false);
+				setAccessKnown(true);
 				return;
 			}
 			const { data } = await sb.auth.getSession();
+			setSignedIn(Boolean(data.session));
 			const metaPro = proFromAppMetadata(
 				data.session?.user?.app_metadata as Record<string, unknown> | undefined
 			).pro;
 			const remote = await fetchBillingStatus();
 			setIsPro(remote?.pro ?? metaPro);
+			const info = await fetchAiAvailability();
+			setAccess(info.access);
+			setAccessKnown(true);
 		})();
 	}, []);
 
@@ -131,7 +158,11 @@ export default function AiDraftScreen() {
 			case 'invalid_plan':
 				return err.error || tt('aiDraft.generateFailed');
 			case 'rate_limit':
-				return tt('aiDraft.rateLimit');
+				return tt(err.proUpgrade ? 'aiDraft.rateLimitFree' : 'aiDraft.rateLimit');
+			case 'auth':
+				return tt('ai.needAuth');
+			case 'pro':
+				return tt('ai.proRequired');
 			case 'upstream':
 			default:
 				return tt('aiDraft.upstreamError');
@@ -157,7 +188,11 @@ export default function AiDraftScreen() {
 					: withProfile;
 			const res = await fetch(aiPlanEndpoint(), {
 				method: 'POST',
-				headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+				headers: {
+					'Content-Type': 'application/json',
+					Accept: 'application/json',
+					...(await aiAuthHeaders())
+				},
 				body: JSON.stringify({ brief: requestBrief })
 			});
 			const data = (await res.json()) as AiOk | AiErr;
@@ -213,6 +248,13 @@ export default function AiDraftScreen() {
 		return Math.max(1, Math.round(sec / 60));
 	}
 
+	/** The server would answer 401/403: show the wall instead of the form. */
+	const needsSignIn = access !== 'open' && !signedIn;
+	const needsPro = access === 'pro' && signedIn && !isPro;
+	const locked = accessKnown && (needsSignIn || needsPro);
+	/** Recognition needs a session (its quota is per user); Pro only under `pro`. */
+	const canRecognize = signedIn && (access !== 'pro' || isPro);
+
 	return (
 		<KeyboardAvoidingView
 			style={styles.root}
@@ -227,6 +269,24 @@ export default function AiDraftScreen() {
 			>
 				<Text style={styles.title}>{tt('ai.title')}</Text>
 
+				{locked ? (
+					<Panel accent>
+						<Text style={styles.lockTitle}>
+							{tt(needsSignIn ? 'ai.needAuth' : 'ai.proLockedTitle')}
+						</Text>
+						<Text style={styles.lockLead}>
+							{tt(needsSignIn ? 'ai.signInLead' : 'ai.proLockedLead')}
+						</Text>
+						<PrimaryButton
+							label={tt(needsSignIn ? 'ai.proLockedSignIn' : 'ai.proLockedCta')}
+							onPress={() => {
+								if (needsSignIn) router.push('/auth');
+								else void WebBrowser.openBrowserAsync(billingSubscribeUrl());
+							}}
+						/>
+					</Panel>
+				) : (
+				<>
 				<View style={styles.chips}>
 					{EXAMPLES.map((ex) => (
 						<Pressable
@@ -365,7 +425,7 @@ export default function AiDraftScreen() {
 							onPress={() => void generate()}
 							disabled={busy || !brief.trim()}
 						/>
-						{!busy && isPro ? (
+						{!busy && canRecognize ? (
 							<View style={styles.recognizeWrap}>
 								<PrimaryButton
 									label={tt('recognize.cta')}
@@ -375,6 +435,8 @@ export default function AiDraftScreen() {
 							</View>
 						) : null}
 					</>
+				)}
+				</>
 				)}
 			</ScrollView>
 			<RecognizeProgramSheet open={recognizeOpen} onDismiss={() => setRecognizeOpen(false)} />
@@ -393,6 +455,8 @@ function makeStyles(colors: ColorPalette) {
 			flexGrow: 1
 		},
 		title: { ...type.title, color: colors.text },
+		lockTitle: { ...type.section, color: colors.text },
+		lockLead: { ...type.lead, color: colors.muted },
 		chips: {
 			flexDirection: 'row',
 			flexWrap: 'wrap',
