@@ -14,6 +14,21 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.32.7',
+		highlights: {
+			ru: [
+				'В live на телефоне Техника, История и Заменить - три кнопки над подходами, остальное в меню',
+				'Кнопка «Далее» показывает следующее упражнение; в суперсете виден счётчик',
+				'Заметка к упражнению открывается листом, не занимает место в логе'
+			],
+			en: [
+				'On phone live, Technique, History and Replace sit as three chips above sets; the rest is in a menu',
+				'Next shows the following exercise; supersets show their step count',
+				'Exercise notes open in a sheet so they stay out of the set log'
+			]
+		}
+	},
+	{
 		version: '0.32.6',
 		highlights: {
 			ru: [

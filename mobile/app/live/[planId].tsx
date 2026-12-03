@@ -1,7 +1,14 @@
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ChevronLeft } from 'lucide-react-native';
+import {
+	ChevronLeft,
+	EllipsisVertical,
+	History,
+	Play,
+	Replace,
+	StickyNote
+} from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
 	FlatList,
@@ -65,6 +72,8 @@ import {
 } from '@repdraft/domain/sessionPayoff';
 import {
 	defaultMeasureFor,
+	groupBounds,
+	groupMemberRole,
 	isCardioBodyPart,
 	measureOf,
 	planWithResolvedMeasures,
@@ -85,6 +94,7 @@ import {
 	loadExerciseIndex,
 	refreshCustomsCache
 } from '../../src/catalog/loadIndex';
+import { BottomSheet } from '../../src/components/BottomSheet';
 import { CatalogThumb } from '../../src/components/CatalogThumb';
 import { ConfirmSheet, type ConfirmAction } from '../../src/components/ConfirmSheet';
 import { ElapsedClock } from '../../src/components/ElapsedClock';
@@ -168,6 +178,8 @@ export default function LiveScreen() {
 	const [forceAltPick, setForceAltPick] = useState(false);
 	const [techniqueId, setTechniqueId] = useState<string | null>(null);
 	const [historyOpen, setHistoryOpen] = useState(false);
+	const [moreOpen, setMoreOpen] = useState(false);
+	const [noteOpen, setNoteOpen] = useState(false);
 	const [setMenuIndex, setSetMenuIndex] = useState<number | null>(null);
 	const [confirm, setConfirm] = useState<{
 		title: string;
@@ -883,6 +895,21 @@ export default function LiveScreen() {
 		return Boolean(chosen && !chosen.sets.some((set) => set.completed));
 	})();
 	const hasNextExercise = nextManualExerciseFocus(session, selectedEi) !== selectedEi;
+	const nextExerciseIndex = hasNextExercise
+		? nextManualExerciseFocus(session, selectedEi)
+		: selectedEi;
+	const nextExerciseName = hasNextExercise
+		? exerciseDisplayName(session.exercises[nextExerciseIndex]?.exerciseId ?? '', locale)
+		: null;
+	const selectedRole = groupMemberRole(session.exercises, selectedEi);
+	const selectedInGroup = selectedRole !== 'solo';
+	const selectedGroup = selectedInGroup ? groupBounds(session.exercises, selectedEi) : null;
+	const selectedGroupPos = selectedGroup
+		? {
+				current: selectedEi - selectedGroup.start + 1,
+				total: selectedGroup.end - selectedGroup.start + 1
+			}
+		: null;
 	const restTotalSec = ex ? Math.max(1, restSecAfterSet(session, selectedEi)) : 1;
 	const currentSetIndex = ex?.sets.findIndex((set) => !set.completed) ?? -1;
 	const setProgressLabel =
@@ -1006,42 +1033,73 @@ export default function LiveScreen() {
 							setProgressLabel={setProgressLabel}
 							onOpenExercise={() => router.push(`/exercise/${ex.exerciseId}`)}
 						/>
+						{selectedGroupPos ? (
+							<Text style={styles.supersetBadge}>
+								{tt('live.supersetOf', selectedGroupPos)}
+							</Text>
+						) : null}
+
 						<View style={styles.exActions}>
-							<PrimaryButton
-								label={tt('live.historyTitle')}
-								variant="ghost"
-								onPress={() => setHistoryOpen(true)}
-							/>
-							<PrimaryButton
-								label={tt('exercise.technique')}
-								variant="ghost"
+							<Pressable
+								accessibilityRole="button"
+								accessibilityLabel={tt('exercise.technique')}
 								onPress={() => setTechniqueId(ex.exerciseId)}
-							/>
-							<PrimaryButton
-								label={tt('live.replaceExercise')}
-								variant="ghost"
+								style={({ pressed }) => [styles.actionChip, pressed && styles.actionChipPressed]}
+							>
+								<Play size={18} color={colors.text} />
+								<Text style={styles.actionChipText} numberOfLines={1}>
+									{tt('exercise.technique')}
+								</Text>
+							</Pressable>
+							<Pressable
+								accessibilityRole="button"
+								accessibilityLabel={tt('live.historyTitle')}
+								onPress={() => setHistoryOpen(true)}
+								style={({ pressed }) => [styles.actionChip, pressed && styles.actionChipPressed]}
+							>
+								<History size={18} color={colors.text} />
+								<Text style={styles.actionChipText} numberOfLines={1}>
+									{tt('live.historyTitle')}
+								</Text>
+							</Pressable>
+							<Pressable
+								accessibilityRole="button"
+								accessibilityLabel={tt('live.replaceExercise')}
 								onPress={() => setExercisePickMode('replace')}
-							/>
-							<PrimaryButton
-								label={tt('live.addExercise')}
-								variant="ghost"
-								onPress={() => setExercisePickMode('add')}
-							/>
-							{canRemoveSessionExercise(session, selectedEi) ? (
-								<PrimaryButton
-									label={tt('live.removeExercise')}
-									variant="ghost"
-									onPress={offerRemoveExercise}
-								/>
-							) : null}
-							{canSwapAlternative ? (
-								<PrimaryButton
-									label={tt('live.swapAlternative')}
-									variant="ghost"
-									onPress={() => setForceAltPick(true)}
-								/>
-							) : null}
+								style={({ pressed }) => [styles.actionChip, pressed && styles.actionChipPressed]}
+							>
+								<Replace size={18} color={colors.text} />
+								<Text style={styles.actionChipText} numberOfLines={1}>
+									{tt('live.replaceExercise')}
+								</Text>
+							</Pressable>
+							<Pressable
+								accessibilityRole="button"
+								accessibilityLabel={tt('live.actionsMenuAria')}
+								onPress={() => setMoreOpen(true)}
+								style={({ pressed }) => [
+									styles.actionChip,
+									styles.actionChipIconOnly,
+									pressed && styles.actionChipPressed
+								]}
+							>
+								<EllipsisVertical size={20} color={colors.text} />
+							</Pressable>
 						</View>
+
+						{ex.note?.trim() ? (
+							<Pressable
+								accessibilityRole="button"
+								accessibilityLabel={tt('live.noteOpenAria')}
+								onPress={() => setNoteOpen(true)}
+								style={({ pressed }) => [styles.notePreview, pressed && styles.actionChipPressed]}
+							>
+								<StickyNote size={16} color={colors.muted} />
+								<Text style={styles.notePreviewText} numberOfLines={1}>
+									{ex.note.trim()}
+								</Text>
+							</Pressable>
+						) : null}
 
 						{ex.sets.map((set, si) => {
 							const draft = drafts[si] ?? { weight: '', reps: '' };
@@ -1097,51 +1155,11 @@ export default function LiveScreen() {
 							);
 						})}
 
-						<TextInput
-							style={styles.note}
-							value={noteText}
-							onChangeText={setNoteText}
-							onBlur={() => {
-								if (noteText.trim() === (ex.note ?? '')) return;
-								void persist(updateExerciseNote(session, selectedEi, noteText), restUntil);
-							}}
-							placeholder={tt('live.note')}
-							placeholderTextColor={colors.muted}
-						/>
-
-						<PrimaryButton
-							label={
-								currentComplete ? tt('live.unmarkAllSets') : tt('live.markAllSets')
-							}
-							variant="ghost"
-							onPress={() => void onToggleAllComplete(selectedEi)}
-						/>
-						<PrimaryButton
-							label={tt('live.fillWeight')}
-							variant="ghost"
-							onPress={() => {
-								const open = drafts.find((_, i) => !ex.sets[i]?.completed);
-								const w = Number(open?.weight);
-								if (!Number.isFinite(w)) return;
-								void persist(applyWeightToOpenSets(session, selectedEi, w), restUntil);
-							}}
-						/>
-						<PrimaryButton
-							label={tt('live.fillReps')}
-							variant="ghost"
-							onPress={() => {
-								const open = drafts.find((_, i) => !ex.sets[i]?.completed);
-								const r = Number(open?.reps);
-								if (!Number.isFinite(r)) return;
-								void persist(applyRepsToOpenSets(session, selectedEi, r), restUntil);
-							}}
-						/>
 						<PrimaryButton
 							label={tt('live.addSet')}
 							variant="ghost"
 							onPress={() => void persist(addLoggedSet(session, selectedEi), restUntil)}
 						/>
-						<PrimaryButton label={tt('live.skipExercise')} variant="ghost" onPress={offerSkip} />
 					</Panel>
 				) : (
 					<Panel style={styles.card}>
@@ -1151,6 +1169,9 @@ export default function LiveScreen() {
 			</ScrollView>
 
 			<View style={[styles.footer, { paddingBottom: bottomPad }]}>
+				{selectedGroupPos ? (
+					<Text style={styles.footerSuperset}>{tt('live.supersetOf', selectedGroupPos)}</Text>
+				) : null}
 				<View style={styles.footerPair}>
 					<View style={styles.footerHalf}>
 						<PrimaryButton
@@ -1164,8 +1185,9 @@ export default function LiveScreen() {
 						{hasNextExercise ? (
 							<PrimaryButton
 								label={tt('live.nextShort')}
+								sublabel={nextExerciseName ?? undefined}
 								variant={currentComplete ? 'primary' : 'secondary'}
-								onPress={() => setSelectedEi(nextManualExerciseFocus(session, selectedEi))}
+								onPress={() => setSelectedEi(nextExerciseIndex)}
 								disabled={finishing}
 							/>
 						) : (
@@ -1193,6 +1215,121 @@ export default function LiveScreen() {
 				history={history}
 				onDismiss={() => setHistoryOpen(false)}
 			/>
+			<BottomSheet
+				open={moreOpen}
+				onDismiss={() => setMoreOpen(false)}
+				label={tt('live.actionsMenuTitle')}
+			>
+				<Text style={styles.moreTitle}>{tt('live.actionsMenuTitle')}</Text>
+				<PrimaryButton
+					label={tt('live.note')}
+					variant="ghost"
+					onPress={() => {
+						setMoreOpen(false);
+						setNoteOpen(true);
+					}}
+				/>
+				<PrimaryButton
+					label={tt('live.addExercise')}
+					variant="ghost"
+					onPress={() => {
+						setMoreOpen(false);
+						setExercisePickMode('add');
+					}}
+				/>
+				{canRemoveSessionExercise(session, selectedEi) ? (
+					<PrimaryButton
+						label={tt('live.removeExercise')}
+						variant="ghost"
+						onPress={() => {
+							setMoreOpen(false);
+							offerRemoveExercise();
+						}}
+					/>
+				) : null}
+				{canSwapAlternative ? (
+					<PrimaryButton
+						label={tt('live.swapAlternative')}
+						variant="ghost"
+						onPress={() => {
+							setMoreOpen(false);
+							setForceAltPick(true);
+						}}
+					/>
+				) : null}
+				<PrimaryButton
+					label={currentComplete ? tt('live.unmarkAllSets') : tt('live.markAllSets')}
+					variant="ghost"
+					onPress={() => {
+						setMoreOpen(false);
+						void onToggleAllComplete(selectedEi);
+					}}
+				/>
+				<PrimaryButton
+					label={tt('live.fillWeight')}
+					variant="ghost"
+					onPress={() => {
+						const open = drafts.find((_, i) => !ex?.sets[i]?.completed);
+						const w = Number(open?.weight);
+						if (!Number.isFinite(w)) return;
+						setMoreOpen(false);
+						void persist(applyWeightToOpenSets(session, selectedEi, w), restUntil);
+					}}
+				/>
+				<PrimaryButton
+					label={tt('live.fillReps')}
+					variant="ghost"
+					onPress={() => {
+						const open = drafts.find((_, i) => !ex?.sets[i]?.completed);
+						const r = Number(open?.reps);
+						if (!Number.isFinite(r)) return;
+						setMoreOpen(false);
+						void persist(applyRepsToOpenSets(session, selectedEi, r), restUntil);
+					}}
+				/>
+				<PrimaryButton
+					label={tt('live.skipExercise')}
+					variant="ghost"
+					onPress={() => {
+						setMoreOpen(false);
+						offerSkip();
+					}}
+				/>
+			</BottomSheet>
+			<BottomSheet
+				open={noteOpen}
+				raised
+				onDismiss={() => {
+					if (ex && noteText.trim() !== (ex.note ?? '')) {
+						void persist(updateExerciseNote(session, selectedEi, noteText), restUntil);
+					}
+					setNoteOpen(false);
+				}}
+				label={tt('live.note')}
+				actions={
+					<PrimaryButton
+						label={tt('live.noteDone')}
+						onPress={() => {
+							if (ex && noteText.trim() !== (ex.note ?? '')) {
+								void persist(updateExerciseNote(session, selectedEi, noteText), restUntil);
+							}
+							setNoteOpen(false);
+						}}
+					/>
+				}
+			>
+				<Text style={styles.moreTitle}>{tt('live.note')}</Text>
+				<TextInput
+					style={styles.note}
+					value={noteText}
+					onChangeText={setNoteText}
+					placeholder={tt('live.notePh')}
+					placeholderTextColor={colors.muted}
+					multiline
+					autoFocus
+				/>
+				<Text style={styles.noteHint}>{tt('live.noteSavedHint')}</Text>
+			</BottomSheet>
 			<LiveSetKindSheet
 				open={setMenuIndex != null}
 				setIndex={setMenuIndex ?? 0}
@@ -1479,7 +1616,84 @@ function makeStyles(colors: ColorPalette) {
 			gap: space.md
 		},
 		exName: { color: colors.text, fontSize: 22, fontWeight: '800', fontFamily: fontFamily.extrabold },
-		exActions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+		supersetBadge: {
+			color: colors.accentText,
+			fontSize: 13,
+			fontWeight: '600',
+			fontFamily: fontFamily.semibold,
+			marginBottom: space.xs
+		},
+		exActions: {
+			flexDirection: 'row',
+			flexWrap: 'nowrap',
+			gap: space.xs,
+			alignItems: 'stretch'
+		},
+		actionChip: {
+			flex: 1,
+			minHeight: touchMin,
+			minWidth: touchMin,
+			flexDirection: 'row',
+			alignItems: 'center',
+			justifyContent: 'center',
+			gap: 6,
+			paddingHorizontal: space.sm,
+			borderRadius: radius.md,
+			borderWidth: 1,
+			borderColor: colors.border,
+			backgroundColor: colors.panelRaised
+		},
+		actionChipIconOnly: {
+			flex: 0,
+			paddingHorizontal: space.sm
+		},
+		actionChipPressed: {
+			opacity: 0.85
+		},
+		actionChipText: {
+			color: colors.text,
+			fontSize: 13,
+			fontWeight: '600',
+			fontFamily: fontFamily.semibold,
+			flexShrink: 1
+		},
+		notePreview: {
+			minHeight: touchMin,
+			flexDirection: 'row',
+			alignItems: 'center',
+			gap: space.sm,
+			paddingHorizontal: space.md,
+			borderRadius: radius.md,
+			borderWidth: 1,
+			borderColor: colors.border,
+			backgroundColor: colors.bg
+		},
+		notePreviewText: {
+			flex: 1,
+			color: colors.muted,
+			fontSize: 14,
+			fontFamily: fontFamily.regular
+		},
+		moreTitle: {
+			color: colors.text,
+			fontSize: 17,
+			fontWeight: '700',
+			fontFamily: fontFamily.bold,
+			marginBottom: space.sm
+		},
+		noteHint: {
+			color: colors.muted,
+			fontSize: 12,
+			fontFamily: fontFamily.regular,
+			marginTop: space.xs
+		},
+		footerSuperset: {
+			color: colors.accentText,
+			fontSize: 12,
+			fontWeight: '600',
+			fontFamily: fontFamily.semibold,
+			textAlign: 'center'
+		},
 		setRow: {
 			gap: space.sm,
 			paddingVertical: space.md,

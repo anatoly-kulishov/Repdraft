@@ -161,6 +161,19 @@
 		const ex = session?.exercises[selectedExerciseIndex];
 		return Boolean(ex && ex.sets.length > 0 && ex.sets.every((s) => s.completed));
 	});
+	let dockNextExerciseName = $derived.by(() => {
+		if (!session || !hasNextExercise) return null;
+		const nextEi = nextManualExerciseFocus(session, selectedExerciseIndex);
+		if (nextEi === selectedExerciseIndex) return null;
+		const id = session.exercises[nextEi]?.exerciseId;
+		if (!id) return null;
+		const item = names.get(id);
+		return item ? exerciseName(item, lang) : null;
+	});
+	let dockSupersetCue = $derived.by(() => {
+		if (!selectedGroupPos) return null;
+		return translate(lang, 'live.supersetOf', selectedGroupPos);
+	});
 	let sessionComplete = $derived(session != null && isSessionFullyLogged(session));
 	let slotProgress = $derived.by(() => {
 		if (!session) return { done: 1, total: 1 };
@@ -855,6 +868,8 @@
 					{finishing}
 					{hasNextExercise}
 					{currentExerciseComplete}
+					nextExerciseName={dockNextExerciseName}
+					supersetCue={dockSupersetCue}
 					layout="desktop"
 					onNext={goNextExercise}
 					onFinish={() => void onFinish()}
@@ -891,6 +906,8 @@
 					{finishing}
 					{hasNextExercise}
 					{currentExerciseComplete}
+					nextExerciseName={dockNextExerciseName}
+					supersetCue={dockSupersetCue}
 					layout="mobile"
 					onNext={goNextExercise}
 					onFinish={() => void onFinish()}
