@@ -101,7 +101,14 @@ export const POST: RequestHandler = async ({ request }) => {
 
 	const result = await runCoachTurn({ messages, context });
 	if (!result.ok) {
-		if (result.code === 'unavailable') refundAiDailyQuota(key, access.tier);
+		/* Do not burn the free daily cap on empty/broken model turns. */
+		if (
+			result.code === 'unavailable' ||
+			result.code === 'upstream' ||
+			result.code === 'max_steps'
+		) {
+			refundAiDailyQuota(key, access.tier);
+		}
 		const outcome =
 			result.code === 'invalid_input'
 				? 'invalid_input'

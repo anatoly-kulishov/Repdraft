@@ -35,6 +35,36 @@ export function parseCoachIntent(raw: unknown): CoachIntent | null {
 	return INTENTS.has(v as CoachIntent) ? (v as CoachIntent) : null;
 }
 
+/**
+ * Cheap RU/EN heuristic when local specialists are off (prod default).
+ * Prefer explicit plan/tune cues; otherwise null (let the model talk).
+ */
+export function inferCoachIntent(text: string, hasPlan: boolean): CoachIntent | null {
+	const t = text.trim().toLowerCase();
+	if (!t) return null;
+
+	const wantsSearch =
+		/(найд|замен|вместо|swap|find.*(exercise|move)|replace)/i.test(t) &&
+		!/(собери|составь|сделай план|новый план|день на)/i.test(t);
+	if (wantsSearch) return 'search';
+
+	const wantsTune = /(болит|подстрой|сегодня|полегче|без нагруз|травм|tune|shoulder hurts)/i.test(
+		t
+	);
+	if (wantsTune && hasPlan) return 'tune';
+
+	const wantsPlan =
+		/(собери|составь|сделай|новый план|день на|тренировк|full body|upper|lower|build.*(day|plan)|make.*(workout|plan))/i.test(
+			t
+		);
+	if (wantsPlan) return 'plan';
+
+	/* Tune request without a plan still needs a plan first. */
+	if (wantsTune && !hasPlan) return 'plan';
+
+	return null;
+}
+
 export function sanitizeMessages(raw: unknown): CoachChatMessage[] | null {
 	if (!Array.isArray(raw) || raw.length === 0 || raw.length > MAX_MESSAGES) return null;
 	const out: CoachChatMessage[] = [];
@@ -227,6 +257,14 @@ export function runCoachValidateSelfCheck(): void {
 		throw new Error('propose_plan requires brief');
 	}
 	if (parseCoachIntent('TUNE') !== 'tune') throw new Error('parseCoachIntent');
+	if (
+		inferCoachIntent('Собери день на спину и бицепс, 50 минут, штанга и тяга', false) !== 'plan'
+	) {
+		throw new Error('inferCoachIntent plan');
+	}
+	if (inferCoachIntent('Болит плечо, подстрой план', true) !== 'tune') {
+		throw new Error('inferCoachIntent tune');
+	}
 
 	const allowed = new Set(['a', 'b']);
 	const filtered = filterKnownExerciseIds(

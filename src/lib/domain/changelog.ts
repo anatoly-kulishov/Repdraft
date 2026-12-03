@@ -14,6 +14,21 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.32.6',
+		highlights: {
+			ru: [
+				'Тренер снова собирает план по фразам вроде «собери день на спину»',
+				'Сбой ответа больше не тратит дневной лимит ИИ',
+				'Поле ввода в чате тренера не обрезает подсказку'
+			],
+			en: [
+				'Coach builds a plan again for asks like “build a back day”',
+				'A failed coach turn no longer spends your daily AI limit',
+				'The coach input no longer clips its placeholder'
+			]
+		}
+	},
+	{
 		version: '0.32.5',
 		highlights: {
 			ru: [

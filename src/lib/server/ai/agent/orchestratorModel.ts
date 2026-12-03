@@ -9,7 +9,8 @@ import type {
 	CoachChatMessage,
 	CoachIntent,
 	CoachModelAdapter,
-	CoachModelDecision
+	CoachModelDecision,
+	CoachToolName
 } from './types';
 import { parseToolCall } from './validate';
 
@@ -34,11 +35,39 @@ function toChatMessages(system: string, messages: CoachChatMessage[]): ChatMessa
 	return out;
 }
 
+function lastUserText(messages: CoachChatMessage[]): string {
+	for (let i = messages.length - 1; i >= 0; i -= 1) {
+		const m = messages[i];
+		if (m?.role === 'user' && m.content.trim()) return m.content.trim();
+	}
+	return '';
+}
+
+/** GigaChat often returns empty when free multi-tool calling is allowed; force plan/tune. */
+function forcedToolName(hints: OrchestratorHints): CoachToolName | null {
+	if (hints.intent === 'plan') return 'propose_plan';
+	if (hints.intent === 'tune' && hints.hasPlan) return 'propose_tune';
+	return null;
+}
+
+function fallbackToolDecision(
+	hints: OrchestratorHints,
+	brief: string
+): CoachModelDecision | null {
+	const trimmed = brief.trim().slice(0, 500);
+	if (!trimmed) return null;
+	const name = forcedToolName(hints);
+	if (!name) return null;
+	const call = parseToolCall(name, { brief: trimmed });
+	return call ? { type: 'tool', call } : null;
+}
+
 function decisionFromFunctionArgs(
 	name: string | undefined,
 	args: string | null,
 	content: string | null,
-	hints: OrchestratorHints
+	hints: OrchestratorHints,
+	briefFallback: string
 ): CoachModelDecision {
 	if (name && args) {
 		const call = parseToolCall(name, args);
@@ -66,6 +95,8 @@ function decisionFromFunctionArgs(
 		}
 		return { type: 'reply', content: text };
 	}
+	const fallback = fallbackToolDecision(hints, briefFallback);
+	if (fallback) return fallback;
 	throw new Error('Model returned neither tool call nor reply');
 }
 
@@ -79,27 +110,39 @@ export function createOrchestratorAdapter(
 	return {
 		provider: resolved.provider,
 		model: resolved.model,
-		decide: async ({ messages, system }) => {
+		decide: async ({ messages, system, stepIndex }) => {
 			const chatMessages = toChatMessages(system, messages);
+			const brief = lastUserText(messages);
+			const forced = stepIndex === 0 ? forcedToolName(hints) : null;
+
 			if (resolved.provider === 'gigachat' || resolved.provider === 'replay') {
 				const result = await chatCompletion(resolved, {
 					messages: chatMessages,
 					functions: [...COACH_TOOL_DEFINITIONS],
+					...(forced ? { functionCall: { name: forced } } : {}),
 					temperature: 0.2,
 					promptId: COACH_PROMPT.id,
 					promptVersion: COACH_PROMPT.version
 				});
 				const fnName =
 					result.functionName ??
+					forced ??
 					(result.functionArguments != null
 						? guessFunctionName(result.functionArguments, result.content, hints)
 						: undefined);
-				return decisionFromFunctionArgs(
-					fnName ?? undefined,
-					result.functionArguments,
-					result.content,
-					hints
-				);
+				try {
+					return decisionFromFunctionArgs(
+						fnName ?? undefined,
+						result.functionArguments,
+						result.content,
+						hints,
+						brief
+					);
+				} catch (err) {
+					const fallback = fallbackToolDecision(hints, brief);
+					if (fallback) return fallback;
+					throw err;
+				}
 			}
 
 			/* Ollama: ask for a JSON envelope. */
@@ -116,7 +159,13 @@ export function createOrchestratorAdapter(
 				promptId: COACH_PROMPT.id,
 				promptVersion: COACH_PROMPT.version
 			});
-			return decisionFromFunctionArgs(undefined, null, result.content, hints);
+			try {
+				return decisionFromFunctionArgs(undefined, null, result.content, hints, brief);
+			} catch (err) {
+				const fallback = fallbackToolDecision(hints, brief);
+				if (fallback) return fallback;
+				throw err;
+			}
 		}
 	};
 }
