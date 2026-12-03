@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import AppButton from '$lib/components/AppButton.svelte';
 	import IconPlate from '$lib/components/IconPlate.svelte';
@@ -17,7 +18,7 @@
 	import { resolvedLocale } from '$lib/stores/locale';
 	import { toasts } from '$lib/stores/toasts';
 	import { getSupabase } from '$lib/supabase/client';
-	import { Camera, CrownSimple, Info } from 'phosphor-svelte';
+	import { Camera, ChatCircleDots, CrownSimple, Info, Lightning, Sparkle } from 'phosphor-svelte';
 	import { onMount } from 'svelte';
 
 	let lang = $derived($resolvedLocale);
@@ -291,15 +292,41 @@
 					{/if}
 				</div>
 				<p class="billing-card__lead">
-					{effectivePro ? periodLabel : translate(lang, 'billing.lead')}
+					{effectivePro
+						? periodLabel
+						: billingReady
+							? translate(lang, 'billing.lead')
+							: translate(lang, 'billing.earlyAccessLead')}
 				</p>
 			</div>
 		</header>
 
-		<div class="billing-card__feature">
-			<IconPlate icon={Camera} tone="accent" />
-			<p class="billing-card__feature-text">{translate(lang, 'billing.benefitRecognize')}</p>
-		</div>
+		<ul class="billing-card__features">
+			<li class="billing-card__feature">
+				<span class="billing-card__feature-icon" aria-hidden="true">
+					<LucideIcon icon={Sparkle} size={ICON_SMALL} />
+				</span>
+				<p class="billing-card__feature-text">{translate(lang, 'billing.benefitAi')}</p>
+			</li>
+			<li class="billing-card__feature">
+				<span class="billing-card__feature-icon" aria-hidden="true">
+					<LucideIcon icon={ChatCircleDots} size={ICON_SMALL} />
+				</span>
+				<p class="billing-card__feature-text">{translate(lang, 'billing.benefitCoach')}</p>
+			</li>
+			<li class="billing-card__feature">
+				<span class="billing-card__feature-icon" aria-hidden="true">
+					<LucideIcon icon={Camera} size={ICON_SMALL} />
+				</span>
+				<p class="billing-card__feature-text">{translate(lang, 'billing.benefitRecognize')}</p>
+			</li>
+			<li class="billing-card__feature">
+				<span class="billing-card__feature-icon" aria-hidden="true">
+					<LucideIcon icon={Lightning} size={ICON_SMALL} />
+				</span>
+				<p class="billing-card__feature-text">{translate(lang, 'billing.benefitLimits')}</p>
+			</li>
+		</ul>
 
 		{#if effectivePro}
 			{#if manageable}
@@ -333,8 +360,16 @@
 		{:else if !billingReady}
 			<p class="billing-card__note" role="status">
 				<LucideIcon icon={Info} size={ICON_SMALL} class="billing-card__note-icon" />
-				<span>{translate(lang, 'billing.unavailable')}</span>
+				<span>{translate(lang, 'billing.earlyAccessNote')}</span>
 			</p>
+			<AppButton
+				variant="secondary"
+				block
+				class="min-h-[48px]"
+				onclick={() => void goto('/feedback')}
+			>
+				{translate(lang, 'billing.manualProCta')}
+			</AppButton>
 		{:else}
 			<div class="billing-card__actions">
 				<AppButton
@@ -451,18 +486,41 @@
 		color: var(--color-muted);
 	}
 
+	.billing-card__features {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.15rem;
+		border-top: 1px solid color-mix(in srgb, var(--color-border) 85%, transparent);
+		padding-top: 0.7rem;
+	}
+
 	.billing-card__feature {
 		display: flex;
 		align-items: center;
-		gap: 0.75rem;
-		min-height: 48px;
-		padding: 0.85rem 0 0;
-		border-top: 1px solid color-mix(in srgb, var(--color-border) 85%, transparent);
+		gap: 0.65rem;
+		min-height: 44px;
+		margin: 0;
+		padding: 0.15rem 0;
+	}
+
+	.billing-card__feature-icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 1.75rem;
+		height: 1.75rem;
+		flex-shrink: 0;
+		border-radius: 999px;
+		background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+		color: var(--color-accent-text, var(--color-accent));
 	}
 
 	.billing-card__feature-text {
 		margin: 0;
-		font-size: 0.9375rem;
+		font-size: 0.9rem;
 		font-weight: 600;
 		line-height: 1.35;
 		color: var(--color-text);

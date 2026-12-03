@@ -1,0 +1,83 @@
+[
+	{
+		"id": "tune-shoulder",
+		"state": "болит плечо, подстрой сегодняшний план",
+		"expect": "tune",
+		"recorded": {
+			"model": "fixture",
+			"answers": {
+				"intent": {
+					"type": "choice",
+					"choice": "tune",
+					"probabilities": { "tune": 0.91, "plan": 0.04, "search": 0.03, "advise": 0.02 },
+					"confidence": 0.88
+				}
+			}
+		}
+	},
+	{
+		"id": "plan-back",
+		"state": "собери тренировку на спину и бицепс, 45 минут, штанга",
+		"expect": "plan",
+		"recorded": {
+			"model": "fixture",
+			"answers": {
+				"intent": {
+					"type": "choice",
+					"choice": "plan",
+					"probabilities": { "plan": 0.86, "tune": 0.08, "search": 0.04, "advise": 0.02 },
+					"confidence": 0.79
+				}
+			}
+		}
+	},
+	{
+		"id": "search-bench",
+		"state": "чем заменить жим лёжа, если нет скамьи?",
+		"expect": "search",
+		"recorded": {
+			"model": "fixture",
+			"answers": {
+				"intent": {
+					"type": "choice",
+					"choice": "search",
+					"probabilities": { "search": 0.82, "advise": 0.1, "tune": 0.05, "plan": 0.03 },
+					"confidence": 0.74
+				}
+			}
+		}
+	},
+	{
+		"id": "advise-rest",
+		"state": "сколько отдыхать между подходами на тяжёлом приседе?",
+		"expect": "advise",
+		"recorded": {
+			"model": "fixture",
+			"answers": {
+				"intent": {
+					"type": "choice",
+					"choice": "advise",
+					"probabilities": { "advise": 0.8, "search": 0.1, "tune": 0.05, "plan": 0.05 },
+					"confidence": 0.7
+				}
+			}
+		}
+	},
+	{
+		"id": "low-confidence-null",
+		"state": "ну ладно",
+		"expect": null,
+		"minConfidence": 0.35,
+		"recorded": {
+			"model": "fixture",
+			"answers": {
+				"intent": {
+					"type": "choice",
+					"choice": "advise",
+					"probabilities": { "advise": 0.28, "plan": 0.26, "tune": 0.24, "search": 0.22 },
+					"confidence": 0.12
+				}
+			}
+		}
+	}
+]

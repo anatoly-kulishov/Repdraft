@@ -27,7 +27,7 @@ import {
 } from '../src/auth/accountApi';
 import { getSupabase } from '../src/auth/supabase';
 import { loadExerciseIndex } from '../src/catalog/loadIndex';
-import { aiPlanEndpoint } from '../src/catalog/mediaUrl';
+import { aiCoachEndpoint, aiPlanEndpoint } from '../src/catalog/mediaUrl';
 import { Panel } from '../src/components/Panel';
 import { PrimaryButton } from '../src/components/PrimaryButton';
 import { useBottomChromePad, useStackHeaderOffset } from '../src/layout/safe';
@@ -35,6 +35,7 @@ import { RecognizeProgramSheet } from '../src/program/RecognizeProgramSheet';
 import { useLocale } from '../src/state/locale';
 import { getAthleteProfile, getHomeKitSelection } from '../src/state/prefs';
 import { plansRepo } from '../src/storage/plansRepo';
+import { sessionsRepo } from '../src/storage/sessionsRepo';
 import { aiFeedbackRepo } from '../src/storage/aiFeedbackRepo';
 import { pushPlan } from '../src/sync/cloudSync';
 import { useAppColors } from '../src/state/theme';
@@ -126,6 +127,14 @@ export default function AiDraftScreen() {
 	const [access, setAccess] = useState<AiAccess>('auth');
 	/** Nothing is known before the first session + billing probe: do not flash a paywall. */
 	const [accessKnown, setAccessKnown] = useState(false);
+	const [aiMode, setAiMode] = useState<'draft' | 'coach'>('draft');
+	const [coachInput, setCoachInput] = useState('');
+	const [coachBusy, setCoachBusy] = useState(false);
+	const [coachError, setCoachError] = useState<string | null>(null);
+	const [coachMessages, setCoachMessages] = useState<Array<{ role: 'user' | 'assistant'; content: string }>>(
+		[]
+	);
+	const [coachProposal, setCoachProposal] = useState<AiPlanPayload & { summary?: string } | null>(null);
 
 	useEffect(() => {
 		void (async () => {
@@ -220,10 +229,9 @@ export default function AiDraftScreen() {
 		}
 	}
 
-	async function applyPlan() {
-		if (!plan) return;
-		let draft = createEmptyDraft(plan.name);
-		for (const ex of plan.exercises) {
+	async function applyPlanPayload(payload: AiPlanPayload, opts?: { traceId?: string | null }) {
+		let draft = createEmptyDraft(payload.name);
+		for (const ex of payload.exercises) {
 			const added = addExercise(draft, ex.exerciseId);
 			draft = updateExercise(added.plan, ex.exerciseId, {
 				sets: ex.sets,
@@ -238,15 +246,24 @@ export default function AiDraftScreen() {
 		} catch {
 			/* offline */
 		}
-		if (planTraceId) {
+		if (opts?.traceId) {
 			void aiFeedbackRepo.submit({
-				traceId: planTraceId,
+				traceId: opts.traceId,
 				promptId: 'ai.plan',
 				verdict: feedbackVerdict,
 				kept: true
 			});
 		}
 		router.replace(`/builder/${draft.id}`);
+	}
+
+	async function applyPlan() {
+		if (!plan) return;
+		await applyPlanPayload(plan, { traceId: planTraceId });
+	}
+
+	async function sendCoach() {
+		await sendCoachWithText(coachInput);
 	}
 
 	function ratePlan(verdict: 'up' | 'down') {
@@ -285,6 +302,123 @@ export default function AiDraftScreen() {
 	/** Recognition needs a session (its quota is per user); Pro only under `pro`. */
 	const canRecognize = signedIn && (access !== 'pro' || isPro);
 
+	const coachPrompts = [
+		{ key: 'tune', label: 'aiCoach.promptTuneLabel' as const, text: 'aiCoach.promptTune' as const },
+		{ key: 'plan', label: 'aiCoach.promptPlanLabel' as const, text: 'aiCoach.promptPlan' as const },
+		{
+			key: 'search',
+			label: 'aiCoach.promptSearchLabel' as const,
+			text: 'aiCoach.promptSearch' as const
+		}
+	] as const;
+
+	async function sendCoachPrompt(textKey: (typeof coachPrompts)[number]['text']) {
+		await sendCoachWithText(tt(textKey));
+	}
+
+	async function sendCoachWithText(raw: string) {
+		Keyboard.dismiss();
+		const cleaned = sanitizeAiBrief(raw);
+		if (!cleaned || coachBusy) return;
+		setCoachError(null);
+		const nextMessages = [
+			...coachMessages,
+			{ role: 'user' as const, content: cleaned }
+		].slice(-12) as Array<{ role: 'user' | 'assistant'; content: string }>;
+		setCoachMessages(nextMessages);
+		setCoachInput('');
+		setCoachBusy(true);
+		setCoachProposal(null);
+		try {
+			const planList = await plansRepo.list();
+			const first = planList[0];
+			const sessions = (await sessionsRepo.list())
+				.filter((s) => s.finishedAt)
+				.slice(0, 3)
+				.map((s) => ({
+					finishedAt: s.finishedAt as string,
+					exercises: s.exercises.map((ex) => ({
+						exerciseId: ex.exerciseId,
+						sets: ex.sets
+							.filter(
+								(set) => set.completed && set.weightKg != null && set.reps != null
+							)
+							.map((set) => ({
+								weightKg: set.weightKg as number,
+								reps: set.reps as number
+							}))
+					}))
+				}));
+			const res = await fetch(aiCoachEndpoint(), {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+					Accept: 'application/json',
+					...(await aiAuthHeaders())
+				},
+				body: JSON.stringify({
+					messages: nextMessages,
+					context: {
+						...(first
+							? {
+									plan: {
+										name: first.name,
+										exercises: first.exercises.map((ex) => ({
+											exerciseId: ex.exerciseId,
+											sets: ex.sets,
+											reps: ex.reps,
+											restSec: ex.restSec
+										}))
+									}
+								}
+							: {}),
+						recentSessions: sessions
+					}
+				})
+			});
+			const data = (await res.json()) as {
+				ok: boolean;
+				reply?: string;
+				proposal?: {
+					kind: string;
+					name: string;
+					summary?: string;
+					exercises: AiExercise[];
+				} | null;
+				code?: AiErr['code'];
+				proUpgrade?: boolean;
+				error?: string;
+			};
+			if (!res.ok || !data.ok || !data.reply) {
+				setCoachError(
+					localizeError({
+						ok: false,
+						code: data.code ?? 'upstream',
+						proUpgrade: data.proUpgrade,
+						error: data.error
+					})
+				);
+				return;
+			}
+			const withReply = [
+				...nextMessages,
+				{ role: 'assistant' as const, content: data.reply }
+			].slice(-12) as Array<{ role: 'user' | 'assistant'; content: string }>;
+			setCoachMessages(withReply);
+			if (data.proposal?.exercises?.length) {
+				setCoachProposal({
+					name: data.proposal.name,
+					exercises: data.proposal.exercises,
+					summary: data.proposal.summary
+				});
+			}
+		} catch {
+			setCoachError(tt('aiCoach.fail'));
+		} finally {
+			setCoachBusy(false);
+		}
+	}
+
 	return (
 		<KeyboardAvoidingView
 			style={styles.root}
@@ -293,7 +427,13 @@ export default function AiDraftScreen() {
 		>
 			<ScrollView
 				style={styles.flex}
-				contentContainerStyle={[styles.scroll, { paddingBottom: bottomPad }]}
+				contentContainerStyle={[
+					styles.scroll,
+					{
+						paddingBottom:
+							!locked && aiMode === 'coach' ? space.md : bottomPad
+					}
+				]}
 				keyboardShouldPersistTaps="handled"
 				keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
 			>
@@ -315,6 +455,132 @@ export default function AiDraftScreen() {
 							}}
 						/>
 					</Panel>
+				) : (
+				<>
+				<View
+					style={styles.modeSeg}
+					accessibilityRole="tablist"
+					accessibilityLabel={tt('aiCoach.modesLabel')}
+				>
+					<Pressable
+						accessibilityRole="tab"
+						accessibilityState={{ selected: aiMode === 'draft' }}
+						style={({ pressed }) => [
+							styles.modeBtn,
+							aiMode === 'draft' && styles.modeBtnActive,
+							pressed && styles.pressed
+						]}
+						onPress={() => setAiMode('draft')}
+					>
+						<Text style={[styles.modeBtnText, aiMode === 'draft' && styles.modeBtnTextActive]}>
+							{tt('aiCoach.modeDraft')}
+						</Text>
+					</Pressable>
+					<Pressable
+						accessibilityRole="tab"
+						accessibilityState={{ selected: aiMode === 'coach' }}
+						style={({ pressed }) => [
+							styles.modeBtn,
+							aiMode === 'coach' && styles.modeBtnActive,
+							pressed && styles.pressed
+						]}
+						onPress={() => setAiMode('coach')}
+					>
+						<Text style={[styles.modeBtnText, aiMode === 'coach' && styles.modeBtnTextActive]}>
+							{tt('aiCoach.modeChat')}
+						</Text>
+					</Pressable>
+				</View>
+
+				{aiMode === 'coach' ? (
+					<>
+						<Text style={styles.hint}>{tt('aiCoach.lead')}</Text>
+						{coachMessages.length === 0 && !coachBusy ? (
+							<>
+								<Text style={styles.hint}>{tt('aiCoach.empty')}</Text>
+								<View
+									style={styles.chips}
+									accessibilityLabel={tt('aiCoach.promptsLabel')}
+								>
+									{coachPrompts.map((prompt) => (
+										<Pressable
+											key={prompt.key}
+											style={({ pressed }) => [styles.chip, pressed && styles.pressed]}
+											onPress={() => void sendCoachPrompt(prompt.text)}
+											disabled={coachBusy}
+										>
+											<Text style={styles.chipText}>{tt(prompt.label)}</Text>
+										</Pressable>
+									))}
+								</View>
+							</>
+						) : (
+							<View style={styles.coachThread}>
+								{coachMessages.map((msg, i) => (
+									<View
+										key={`${msg.role}-${i}-${msg.content.slice(0, 12)}`}
+										style={[
+											styles.coachBubble,
+											msg.role === 'user' && styles.coachBubbleUser
+										]}
+									>
+										<Text style={styles.coachBubbleText}>{msg.content}</Text>
+									</View>
+								))}
+								{coachBusy ? (
+									<Text style={styles.hint}>{tt('aiCoach.sending')}</Text>
+								) : null}
+							</View>
+						)}
+						{coachProposal ? (
+							<Panel accent>
+								<Text style={styles.planTitle}>{coachProposal.name}</Text>
+								{coachProposal.summary ? (
+									<Text style={styles.planMeta}>{coachProposal.summary}</Text>
+								) : null}
+								{coachProposal.exercises.slice(0, 5).map((ex, i) => {
+									const meta = exerciseMeta(ex.exerciseId);
+									return (
+										<View key={`${ex.exerciseId}-${i}`} style={styles.exerciseRow}>
+											<Text style={styles.exerciseNum}>{i + 1}</Text>
+											<View style={styles.exerciseBody}>
+												<Text style={styles.exerciseTitle} numberOfLines={2}>
+													{meta?.title ?? ex.exerciseId}
+												</Text>
+												<View style={styles.exerciseMeta}>
+													{meta?.targetLabel ? (
+														<Text style={styles.badge}>{meta.targetLabel}</Text>
+													) : null}
+													<Text style={styles.spec}>
+														{tt('aiDraft.exerciseSpec', {
+															sets: String(ex.sets),
+															reps: String(ex.reps),
+															rest: String(ex.restSec)
+														})}
+													</Text>
+												</View>
+											</View>
+										</View>
+									);
+								})}
+								<Text style={styles.planMeta}>
+									{tt('aiDraft.exerciseCount', {
+										n: String(coachProposal.exercises.length)
+									})}
+									{coachProposal.exercises.length > 5
+										? ` · +${coachProposal.exercises.length - 5}`
+										: ''}
+								</Text>
+								<View style={styles.planAction}>
+									<PrimaryButton
+										label={tt('aiCoach.applyProposal')}
+										onPress={() => void applyPlanPayload(coachProposal)}
+									/>
+								</View>
+							</Panel>
+						) : null}
+						{coachError ? <Text style={styles.error}>{coachError}</Text> : null}
+					</>
 				) : (
 				<>
 				<View style={styles.chips}>
@@ -500,7 +766,40 @@ export default function AiDraftScreen() {
 				)}
 				</>
 				)}
+				</>
+				)}
 			</ScrollView>
+			{!locked && aiMode === 'coach' ? (
+				<View style={[styles.coachComposer, { paddingBottom: bottomPad }]}>
+					<TextInput
+						style={styles.coachInput}
+						value={coachInput}
+						onChangeText={setCoachInput}
+						placeholder={tt('aiCoach.placeholder')}
+						placeholderTextColor={colors.muted}
+						multiline
+						editable={!coachBusy}
+						maxLength={AI_BRIEF_MAX}
+					/>
+					<PrimaryButton
+						label={coachBusy ? tt('aiCoach.sending') : tt('aiCoach.send')}
+						onPress={() => void sendCoach()}
+						disabled={coachBusy || !coachInput.trim()}
+					/>
+					{coachMessages.length > 0 ? (
+						<PrimaryButton
+							label={tt('aiCoach.clearChat')}
+							variant="ghost"
+							onPress={() => {
+								setCoachMessages([]);
+								setCoachProposal(null);
+								setCoachError(null);
+							}}
+							disabled={coachBusy}
+						/>
+					) : null}
+				</View>
+			) : null}
 			<RecognizeProgramSheet open={recognizeOpen} onDismiss={() => setRecognizeOpen(false)} />
 		</KeyboardAvoidingView>
 	);
@@ -519,15 +818,47 @@ function makeStyles(colors: ColorPalette) {
 		title: { ...type.title, color: colors.text },
 		lockTitle: { ...type.section, color: colors.text },
 		lockLead: { ...type.lead, color: colors.muted },
+		modeSeg: {
+			flexDirection: 'row',
+			gap: 4,
+			padding: 4,
+			borderRadius: radius.pill,
+			borderWidth: 1,
+			borderColor: colors.border,
+			backgroundColor: colors.panel
+		},
+		modeBtn: {
+			flex: 1,
+			minHeight: touchMin,
+			borderRadius: radius.pill,
+			alignItems: 'center',
+			justifyContent: 'center',
+			paddingHorizontal: space.md
+		},
+		modeBtnActive: {
+			backgroundColor: colors.accentDim,
+			borderWidth: 1,
+			borderColor: colors.accent
+		},
+		modeBtnText: {
+			color: colors.muted,
+			fontWeight: '600',
+			fontFamily: fontFamily.semibold,
+			fontSize: 15
+		},
+		modeBtnTextActive: {
+			color: colors.accentText,
+			fontFamily: fontFamily.semibold
+		},
 		chips: {
 			flexDirection: 'row',
 			flexWrap: 'wrap',
 			gap: space.sm
 		},
 		chip: {
-			minHeight: touchMin - 8,
+			minHeight: touchMin,
 			paddingHorizontal: space.md,
-			paddingVertical: space.xs,
+			paddingVertical: space.sm,
 			borderRadius: radius.pill,
 			borderWidth: 1,
 			borderColor: colors.border,
@@ -541,6 +872,14 @@ function makeStyles(colors: ColorPalette) {
 		chipText: { color: colors.text, fontWeight: '600', fontFamily: fontFamily.semibold },
 		chipTextActive: { color: colors.accentText, fontFamily: fontFamily.semibold },
 		pressed: { opacity: 0.85 },
+		coachComposer: {
+			borderTopWidth: StyleSheet.hairlineWidth,
+			borderTopColor: colors.border,
+			backgroundColor: colors.bg,
+			paddingTop: space.sm,
+			paddingHorizontal: space.page,
+			gap: space.sm
+		},
 		field: { gap: space.xs },
 		labelEnd: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
 		clearBtn: {
@@ -634,9 +973,9 @@ function makeStyles(colors: ColorPalette) {
 		},
 		feedbackLabel: { ...type.meta, color: colors.muted },
 		feedbackBtn: {
-			minHeight: touchMin - 8,
+			minHeight: touchMin,
 			paddingHorizontal: space.md,
-			paddingVertical: space.xs,
+			paddingVertical: space.sm,
 			borderRadius: radius.pill,
 			borderWidth: 1,
 			borderColor: colors.border,
@@ -645,6 +984,37 @@ function makeStyles(colors: ColorPalette) {
 		feedbackBtnActive: { borderColor: colors.accentLink, backgroundColor: colors.panelRaised },
 		feedbackBtnText: { ...type.meta, color: colors.text, fontFamily: fontFamily.semibold },
 		feedbackThanks: { ...type.meta, color: colors.accentLink, fontFamily: fontFamily.semibold },
-		recognizeWrap: { marginTop: space.sm }
+		recognizeWrap: { marginTop: space.sm },
+		coachThread: { gap: space.sm },
+		coachBubble: {
+			padding: space.md,
+			borderRadius: radius.lg,
+			backgroundColor: colors.panel,
+			minHeight: touchMin
+		},
+		coachBubbleUser: {
+			alignSelf: 'flex-end',
+			backgroundColor: colors.panelRaised,
+			maxWidth: '92%'
+		},
+		coachBubbleText: {
+			color: colors.text,
+			fontSize: 15,
+			lineHeight: 21,
+			fontFamily: fontFamily.regular,
+			flexShrink: 1
+		},
+		coachInput: {
+			minHeight: 96,
+			borderRadius: radius.xl,
+			borderWidth: 1.5,
+			borderColor: colors.accent,
+			backgroundColor: colors.panel,
+			color: colors.text,
+			padding: space.lg,
+			fontSize: 16,
+			textAlignVertical: 'top',
+			fontFamily: fontFamily.regular
+		}
 	});
 }

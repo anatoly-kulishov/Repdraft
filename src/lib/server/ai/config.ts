@@ -17,7 +17,7 @@ function trim(v: string | undefined): string {
 	return (v ?? '').trim();
 }
 
-function ollamaConfig(model: string): AiConfig {
+export function ollamaConfig(model: string): AiConfig {
 	const baseUrl = (trim(privateEnv.OLLAMA_BASE_URL) || 'http://127.0.0.1:11434/v1').replace(
 		/\/$/,
 		''

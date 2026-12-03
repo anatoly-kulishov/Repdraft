@@ -7,6 +7,7 @@
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import LucideIcon from '$lib/components/icons/LucideIcon.svelte';
 	import { ICON_BUTTON, ICON_SMALL } from '$lib/components/icons/sizes';
+	import CoachAgentPanel from '$lib/components/ai/CoachAgentPanel.svelte';
 	import RecognizeProgramAction from '$lib/components/program/RecognizeProgramAction.svelte';
 	import ScreenHeader from '$lib/components/ScreenHeader.svelte';
 	import Spinner from '$lib/components/Spinner.svelte';
@@ -242,6 +243,8 @@
 	let dictationGen = 0;
 	let sessionReady = $state(false);
 	let busyOrb = $state<ThinkingOrbState>('composing');
+	/** draft = one-shot plan generator; coach = multi-turn agent chat. */
+	let aiMode = $state<'draft' | 'coach'>('draft');
 
 	const BUSY_ORB_CYCLE = ['composing', 'weaving', 'searching'] as const;
 
@@ -664,14 +667,46 @@
 			actionLabel={translate(lang, 'aiDraft.back')}
 		/>
 	{:else if locked}
-		<EmptyState
-			centered
-			title={translate(lang, gateSignIn ? 'ai.needAuth' : 'ai.proLockedTitle')}
-			description={translate(lang, 'ai.proLockedLead')}
-			actionHref={gateSignIn ? '/auth' : '/auth/pro'}
-			actionLabel={translate(lang, gateSignIn ? 'ai.proLockedSignIn' : 'ai.proLockedCta')}
-		/>
+		<div class="ai-draft-page__gate">
+			<EmptyState
+				centered
+				title={translate(lang, gateSignIn ? 'ai.needAuth' : 'ai.proLockedTitle')}
+				description={translate(lang, gateSignIn ? 'ai.signInLead' : 'ai.proLockedLead')}
+				actionHref={gateSignIn ? '/auth' : '/auth/pro'}
+				actionLabel={translate(lang, gateSignIn ? 'ai.proLockedSignIn' : 'ai.proLockedCta')}
+			/>
+		</div>
 	{:else}
+		<div
+			class="ai-draft-page__modes"
+			role="tablist"
+			aria-label={translate(lang, 'aiCoach.modesLabel')}
+		>
+			<button
+				type="button"
+				role="tab"
+				class="ai-draft-page__mode min-h-[48px] min-w-[48px]"
+				class:is-active={aiMode === 'draft'}
+				aria-selected={aiMode === 'draft'}
+				onclick={() => (aiMode = 'draft')}
+			>
+				{translate(lang, 'aiCoach.modeDraft')}
+			</button>
+			<button
+				type="button"
+				role="tab"
+				class="ai-draft-page__mode min-h-[48px] min-w-[48px]"
+				class:is-active={aiMode === 'coach'}
+				aria-selected={aiMode === 'coach'}
+				onclick={() => (aiMode = 'coach')}
+			>
+				{translate(lang, 'aiCoach.modeChat')}
+			</button>
+		</div>
+
+		{#if aiMode === 'coach'}
+			<CoachAgentPanel />
+		{:else}
 		<div class="ai-draft-page__ai-bar" class:ai-draft-page__ai-bar--compact={Boolean(plan)} aria-live="polite">
 			<span class="ai-draft-page__ai-badge">
 				<BotAvatar
@@ -945,6 +980,7 @@
 					</BorderBeam>
 				{/if}
 			</WaveSwap>
+		{/if}
 		{/if}
 	{/if}
 </div>

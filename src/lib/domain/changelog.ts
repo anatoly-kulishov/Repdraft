@@ -14,6 +14,21 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.32.4',
+		highlights: {
+			ru: [
+				'На экране ИИ появился режим «Тренер»: можно спросить про план и подстройку в чате',
+				'Предложенный план открывается в редакторе только после вашего подтверждения',
+				'Pro пока в режиме раннего доступа: ИИ из аккаунта с лимитами, оплата подписки ещё не подключена'
+			],
+			en: [
+				'The AI screen has a Coach mode: ask about a plan or a tune in chat',
+				'A proposed plan opens in the editor only after you confirm',
+				'Pro is early access for now: AI from an account with limits, paid checkout not connected yet'
+			]
+		}
+	},
+	{
 		version: '0.32.3',
 		highlights: {
 			ru: [

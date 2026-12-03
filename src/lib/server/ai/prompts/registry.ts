@@ -10,7 +10,9 @@ export const PROMPTS = {
 	tune: { id: 'ai.tune', version: 1 },
 	prescription: { id: 'ai.prescription', version: 1 },
 	vision: { id: 'ai.vision', version: 1 },
-	chat: { id: 'ai.chat', version: 1 }
+	chat: { id: 'ai.chat', version: 1 },
+	coach: { id: 'ai.coach', version: 1 },
+	coachIntent: { id: 'ai.coach.intent', version: 1 }
 } as const;
 
 export type PromptKey = keyof typeof PROMPTS;
