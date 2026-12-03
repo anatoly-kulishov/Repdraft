@@ -42,7 +42,8 @@ const keys = [
 	'STRIPE_PRICE_MONTHLY',
 	'STRIPE_PRICE_YEARLY',
 	'SUPABASE_SERVICE_ROLE_KEY',
-	'AI_VISION_MODEL'
+	'AI_VISION_MODEL',
+	'AI_ACCESS_POLICY'
 ];
 
 console.log('Repdraft Pro billing readiness (.env names only)\n');
@@ -62,12 +63,21 @@ const def = (env.BILLING_DEFAULT_PROVIDER || 'yookassa').trim().toLowerCase();
 const ready =
 	(def === 'stripe' && stripe) || (def !== 'stripe' && yookassa) || yookassa || stripe;
 
+const policy = (env.AI_ACCESS_POLICY || 'auth').trim().toLowerCase() || 'auth';
+
 console.log('\n  yookassa checkout:', yookassa ? 'ready' : 'not configured');
 console.log('  stripe checkout:', stripe ? 'ready' : 'not configured');
 console.log('  default provider:', def);
+console.log('  AI_ACCESS_POLICY:', policy);
 console.log('  overall:', ready ? 'OK' : 'BLOCKED - set YOOKASSA_* or STRIPE_*');
+if (ready && policy !== 'pro') {
+	console.log(
+		'  note: checkout ready but AI_ACCESS_POLICY is not `pro` (signed-in free users still get AI under `auth`)'
+	);
+}
 console.log('\nProduction also needs the same keys in the RF VPS `.env` + webhook URL:');
 console.log('  https://www.repdraft.ru/api/billing/webhook/yookassa');
 console.log('SQL (already local): ~/.repdraft-sql/billing-entitlements.sql');
+console.log('Apply keys: YOOKASSA_SHOP_ID=… YOOKASSA_SECRET_KEY=… npm run billing:apply -- --vps --pro');
 
 process.exit(ready ? 0 : 1);

@@ -18,7 +18,7 @@ import { join } from 'node:path';
 import { env as privateEnv } from '$env/dynamic/private';
 import { getSupabaseAdmin } from '$lib/server/supabase/admin';
 
-export type AiTraceRoute = 'plan' | 'tune' | 'tune-plan' | 'recognize-plan' | 'chat';
+export type AiTraceRoute = 'plan' | 'tune' | 'tune-plan' | 'recognize-plan' | 'chat' | 'coach';
 export type AiTraceTier = 'free' | 'pro';
 export type AiTraceOutcome =
 	| 'ok'

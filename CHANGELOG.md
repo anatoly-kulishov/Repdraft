@@ -3,6 +3,20 @@
 Формат - [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии - [SemVer](https://semver.org/lang/ru/).
 Записи ведутся начиная с `0.23.1`.
 
+## [0.32.4] - 2026-12-03
+
+Тренерский агент на экране ИИ: чат поверх домена, proposal только с подтверждением человека, узкие локальные головы (Ollama) для intent.
+
+### Добавлено
+
+- **Режим «Тренер»** на `/ai` (web + RN): multi-turn чат, tools (контекст, поиск, propose plan/tune), HITL «В редактор».
+- **`POST /api/ai/coach`**: квота как у текстового ИИ, structural log, trace route `coach`.
+- **Специалисты Ollama** (`AI_SPECIALISTS=ollama`): intent через System One / Jev (`tev1`/`nimble`), fallback chat JSON; без расхода дневной квоты.
+- **`npm run check:ai-agent`**: offline harness на фикстурах loop/validate.
+- **`npm run check:ai-decisions`**: offline (и `--live`) проверка typed-решений intent + triage поддержки.
+- **Pro-оффер**: в карточке Pro явные пункты ИИ-черновик, тренер-чат и фото; `npm run billing:apply` для ключей YooKassa + `AI_ACCESS_POLICY=pro`.
+- **Пока без ИП/ЮKassa:** `AI_ACCESS_POLICY=auth`, лимиты free/Pro, витрина «ранний доступ» + ручной Pro через обратную связь (чекаут скрыт, пока нет ключей).
+
 ## [0.32.3] - 2026-12-02
 
 Патч про качество ИИ: у плана появилась обратная связь, а сам план перестал вырождаться в один и тот же блок. Плюс инженерный контур - трейсы, офлайн-eval и метрики поиска, чтобы правки промптов перестали быть лотереей.

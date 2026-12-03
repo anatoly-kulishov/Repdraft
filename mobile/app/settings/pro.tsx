@@ -2,11 +2,12 @@ import { useCallback, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { Camera, Crown } from 'lucide-react-native';
+import { Camera, Crown, MessageCircle, Sparkles, Zap } from 'lucide-react-native';
 import { proFromAppMetadata } from '@repdraft/domain/entitlement';
 import { billingSubscribeUrl, fetchBillingStatus } from '../../src/auth/accountApi';
 import { PrimaryButton } from '../../src/components/PrimaryButton';
 import { getSupabase } from '../../src/auth/supabase';
+import { webOrigin } from '../../src/catalog/mediaUrl';
 import { useLocale } from '../../src/state/locale';
 import { useAppColors } from '../../src/state/theme';
 import { fontFamily, space, type ColorPalette } from '../../src/theme';
@@ -19,6 +20,7 @@ export default function SettingsProScreen() {
 	const bottomPad = useBottomChromePad(space.lg);
 	const [showPro, setShowPro] = useState(false);
 	const [proUntilLabel, setProUntilLabel] = useState<string | null>(null);
+	const [checkoutReady, setCheckoutReady] = useState<boolean | null>(null);
 
 	useFocusEffect(
 		useCallback(() => {
@@ -27,6 +29,7 @@ export default function SettingsProScreen() {
 				if (!sb) {
 					setShowPro(false);
 					setProUntilLabel(null);
+					setCheckoutReady(false);
 					return;
 				}
 				const { data } = await sb.auth.getUser();
@@ -36,9 +39,20 @@ export default function SettingsProScreen() {
 				const remote = await fetchBillingStatus();
 				setShowPro(remote?.pro ?? meta.pro);
 				setProUntilLabel(remote?.currentPeriodEnd ?? meta.proUntil);
+				try {
+					const res = await fetch(`${webOrigin()}/api/billing/checkout`, {
+						headers: { Accept: 'application/json' }
+					});
+					const body = (await res.json()) as { available?: boolean };
+					setCheckoutReady(Boolean(body.available));
+				} catch {
+					setCheckoutReady(false);
+				}
 			})();
 		}, [])
 	);
+
+	const feedbackUrl = `${webOrigin()}/feedback`;
 
 	return (
 		<ScrollView
@@ -62,22 +76,55 @@ export default function SettingsProScreen() {
 								? proUntilLabel
 									? tt('billing.activeUntil', { date: proUntilLabel.slice(0, 10) })
 									: tt('billing.active')
-								: tt('billing.lead')}
+								: checkoutReady
+									? tt('billing.lead')
+									: tt('billing.earlyAccessLead')}
 						</Text>
 					</View>
 				</View>
 				<View style={styles.feature}>
-					<Camera color={colors.accent} size={18} strokeWidth={2.25} />
+					<View style={styles.featureIcon}>
+						<Sparkles color={colors.accent} size={16} strokeWidth={2.25} />
+					</View>
+					<Text style={styles.featureText}>{tt('billing.benefitAi')}</Text>
+				</View>
+				<View style={styles.feature}>
+					<View style={styles.featureIcon}>
+						<MessageCircle color={colors.accent} size={16} strokeWidth={2.25} />
+					</View>
+					<Text style={styles.featureText}>{tt('billing.benefitCoach')}</Text>
+				</View>
+				<View style={styles.feature}>
+					<View style={styles.featureIcon}>
+						<Camera color={colors.accent} size={16} strokeWidth={2.25} />
+					</View>
 					<Text style={styles.featureText}>{tt('billing.benefitRecognize')}</Text>
 				</View>
+				<View style={styles.feature}>
+					<View style={styles.featureIcon}>
+						<Zap color={colors.accent} size={16} strokeWidth={2.25} />
+					</View>
+					<Text style={styles.featureText}>{tt('billing.benefitLimits')}</Text>
+				</View>
 				{!showPro ? (
-					<>
-						<Text style={styles.hint}>{tt('billing.openOnWebHint')}</Text>
-						<PrimaryButton
-							label={tt('billing.openOnWeb')}
-							onPress={() => void WebBrowser.openBrowserAsync(billingSubscribeUrl())}
-						/>
-					</>
+					checkoutReady ? (
+						<>
+							<Text style={styles.hint}>{tt('billing.openOnWebHint')}</Text>
+							<PrimaryButton
+								label={tt('billing.openOnWeb')}
+								onPress={() => void WebBrowser.openBrowserAsync(billingSubscribeUrl())}
+							/>
+						</>
+					) : (
+						<>
+							<Text style={styles.hint}>{tt('billing.earlyAccessNote')}</Text>
+							<PrimaryButton
+								label={tt('billing.manualProCta')}
+								variant="ghost"
+								onPress={() => void WebBrowser.openBrowserAsync(feedbackUrl)}
+							/>
+						</>
+					)
 				) : null}
 			</View>
 		</ScrollView>
@@ -125,11 +172,19 @@ function makeStyles(colors: ColorPalette) {
 			flexDirection: 'row',
 			gap: 10,
 			alignItems: 'center',
-			minHeight: 48,
-			paddingTop: 12,
+			minHeight: 44,
+			paddingTop: 8,
 			borderTopWidth: StyleSheet.hairlineWidth,
 			borderTopColor: colors.border
 		},
-		featureText: { flex: 1, fontFamily: fontFamily.medium, fontSize: 15, color: colors.text }
+		featureIcon: {
+			width: 28,
+			height: 28,
+			borderRadius: 999,
+			alignItems: 'center',
+			justifyContent: 'center',
+			backgroundColor: colors.accentDim
+		},
+		featureText: { flex: 1, fontFamily: fontFamily.medium, fontSize: 14, color: colors.text }
 	});
 }

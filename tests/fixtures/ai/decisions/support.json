@@ -1,0 +1,71 @@
+[
+	{
+		"id": "billing-double-charge",
+		"state": "Списали два раза за Pro, верните деньги",
+		"expectType": "billing",
+		"expectUrgency": "soon",
+		"recorded": {
+			"model": "fixture",
+			"answers": {
+				"type": {
+					"type": "choice",
+					"choice": "billing",
+					"probabilities": { "billing": 0.94, "bug": 0.02, "other": 0.04 },
+					"confidence": 0.9
+				},
+				"urgency": {
+					"type": "choice",
+					"choice": "soon",
+					"probabilities": { "soon": 0.7, "immediate": 0.2, "routine": 0.1 },
+					"confidence": 0.65
+				}
+			}
+		}
+	},
+	{
+		"id": "bug-crash-live",
+		"state": "При сохранении подхода в live приложение вылетает",
+		"expectType": "bug",
+		"expectUrgency": "immediate",
+		"recorded": {
+			"model": "fixture",
+			"answers": {
+				"type": {
+					"type": "choice",
+					"choice": "bug",
+					"probabilities": { "bug": 0.93, "ai": 0.04, "other": 0.03 },
+					"confidence": 0.88
+				},
+				"urgency": {
+					"type": "choice",
+					"choice": "immediate",
+					"probabilities": { "immediate": 0.8, "soon": 0.15, "routine": 0.05 },
+					"confidence": 0.75
+				}
+			}
+		}
+	},
+	{
+		"id": "idea-watch",
+		"state": "Было бы круто видеть следующий вес на часах",
+		"expectType": "idea",
+		"expectUrgency": "routine",
+		"recorded": {
+			"model": "fixture",
+			"answers": {
+				"type": {
+					"type": "choice",
+					"choice": "idea",
+					"probabilities": { "idea": 0.9, "other": 0.07, "ai": 0.03 },
+					"confidence": 0.85
+				},
+				"urgency": {
+					"type": "choice",
+					"choice": "routine",
+					"probabilities": { "routine": 0.85, "soon": 0.1, "immediate": 0.05 },
+					"confidence": 0.8
+				}
+			}
+		}
+	}
+]

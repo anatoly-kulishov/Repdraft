@@ -21,6 +21,8 @@ type FunctionDef = {
 export type ChatResult = {
 	content: string | null;
 	functionArguments: string | null;
+	/** Present when the provider returned a named function_call. */
+	functionName?: string | null;
 	usage?: { prompt_tokens?: number; completion_tokens?: number };
 	finishReason?: string | null;
 };
@@ -299,9 +301,11 @@ export async function chatCompletion(
 	const choice = data.choices?.[0];
 	const msg = choice?.message;
 	const fnArgs = msg?.function_call?.arguments ?? null;
+	const fnName = msg?.function_call?.name ?? null;
 	const result: ChatResult = {
 		content: msg?.content ?? null,
 		functionArguments: typeof fnArgs === 'string' ? fnArgs : fnArgs ? JSON.stringify(fnArgs) : null,
+		functionName: typeof fnName === 'string' ? fnName : null,
 		...(data.usage ? { usage: data.usage } : {}),
 		...(choice?.finish_reason ? { finishReason: choice.finish_reason } : {})
 	};

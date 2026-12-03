@@ -1,0 +1,62 @@
+/**
+ * High-level coach turn: specialists → orchestrator loop → structural log.
+ */
+import { resolveAiConfig } from '../config';
+import { buildCoachTurnLog, emitCoachTurnLog } from './log';
+import { runCoachLoop } from './loop';
+import { createOrchestratorAdapter } from './orchestratorModel';
+import { buildCoachSystemPrompt } from './prompts';
+import { agentMaxSteps, specialistsEnabled } from './router';
+import { classifyCoachIntent } from './specialists';
+import { runCoachTool } from './tools/registry';
+import type { CoachAthleteContext, CoachChatMessage, CoachTurnResult } from './types';
+
+export async function runCoachTurn(input: {
+	messages: CoachChatMessage[];
+	context: CoachAthleteContext;
+	maxSteps?: number;
+}): Promise<CoachTurnResult> {
+	const adapter = createOrchestratorAdapter(resolveAiConfig());
+	if (!adapter) {
+		const result: CoachTurnResult = {
+			ok: false,
+			code: 'unavailable',
+			error: 'AI provider not configured',
+			steps: []
+		};
+		emitCoachTurnLog(buildCoachTurnLog({ result, messageCount: input.messages.length }));
+		return result;
+	}
+
+	const lastUser = [...input.messages].reverse().find((m) => m.role === 'user');
+	let intent = null;
+	const prefixSteps = [];
+	if (specialistsEnabled()) {
+		const classified = await classifyCoachIntent(lastUser?.content ?? '');
+		intent = classified.intent;
+		prefixSteps.push(classified.step);
+	}
+
+	const system = buildCoachSystemPrompt({
+		hasPlan: Boolean(input.context.plan?.exercises?.length),
+		intent
+	});
+
+	const result = await runCoachLoop(
+		{
+			messages: input.messages,
+			context: input.context,
+			maxSteps: input.maxSteps ?? agentMaxSteps()
+		},
+		{
+			model: adapter,
+			runTool: runCoachTool,
+			systemPrompt: system,
+			intent
+		}
+	);
+
+	result.steps = [...prefixSteps, ...result.steps];
+	emitCoachTurnLog(buildCoachTurnLog({ result, messageCount: input.messages.length }));
+	return result;
+}

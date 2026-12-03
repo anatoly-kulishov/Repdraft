@@ -50,6 +50,10 @@ export function aiPlanEndpoint(): string {
 	return `${webOrigin()}/api/ai/plan`;
 }
 
+export function aiCoachEndpoint(): string {
+	return `${webOrigin()}/api/ai/coach`;
+}
+
 export function aiFeedbackEndpoint(): string {
 	return `${webOrigin()}/api/ai/feedback`;
 }

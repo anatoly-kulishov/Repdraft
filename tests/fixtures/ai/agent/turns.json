@@ -1,0 +1,48 @@
+[
+	{
+		"id": "search-then-reply",
+		"messages": [{ "role": "user", "content": "что на грудь?" }],
+		"decisions": [
+			{ "type": "tool", "call": { "name": "search_exercises", "arguments": { "query": "грудь" } } },
+			{ "type": "reply", "content": "Нашёл жимы на грудь. Могу собрать план." }
+		],
+		"toolOk": true,
+		"expect": {
+			"ok": true,
+			"toolSteps": 1,
+			"replyIncludes": "грудь"
+		}
+	},
+	{
+		"id": "max-steps-with-proposal",
+		"messages": [{ "role": "user", "content": "собери план на спину" }],
+		"decisions": [
+			{ "type": "tool", "call": { "name": "propose_plan", "arguments": { "brief": "спина 45 мин" } } },
+			{ "type": "tool", "call": { "name": "get_athlete_context", "arguments": {} } },
+			{ "type": "tool", "call": { "name": "get_athlete_context", "arguments": {} } },
+			{ "type": "tool", "call": { "name": "get_athlete_context", "arguments": {} } }
+		],
+		"proposal": {
+			"kind": "plan",
+			"name": "Спина",
+			"summary": "Черновик на спину",
+			"exercises": [{ "exerciseId": "row", "sets": 3, "reps": 10, "restSec": 90 }]
+		},
+		"toolOk": true,
+		"maxSteps": 4,
+		"expect": {
+			"ok": true,
+			"hasProposal": true
+		}
+	},
+	{
+		"id": "empty-reply-fails",
+		"messages": [{ "role": "user", "content": "привет" }],
+		"decisions": [{ "type": "reply", "content": "   " }],
+		"toolOk": true,
+		"expect": {
+			"ok": false,
+			"code": "upstream"
+		}
+	}
+]

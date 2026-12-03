@@ -2,7 +2,9 @@
 
 All model calls are one access class: program recognition (photo / Excel → plan draft) and the text AI (plan draft, smart tune, builder tune). Sacred loop, CSV history import, coach and manual planning never call a model, so they stay free regardless of the policy below.
 
-**Temporary access policy (`AI_ACCESS_POLICY`, default `auth`).** While the client base is small, every **signed-in** account gets the AI features; billing is not consulted and no fake Pro badge is shown. A guest is still refused (401), so anonymous traffic cannot spend tokens.
+**Access policy (`AI_ACCESS_POLICY`).** Current production stance **without ИП / YooKassa**: `auth` - any signed-in account gets AI with free daily caps; Pro entitlement only raises caps (manual grant). Guests still 401. When checkout is live: switch to `pro` (paywall for free accounts). `open` is self-host / local Ollama (Pro caps, no identity).
+
+**Manual Pro (ops):** upsert `public.entitlements` for `user_id` (`status=active`, `plan=monthly|yearly`, `provider=yookassa` or `stripe`, `current_period_end` in the future) and/or set Auth `app_metadata`: `pro=true`, `pro_until`, `pro_status=active`, `pro_plan`. User must refresh session. Profile shows Pro badge; AI tier becomes Pro limits.
 
 Free accounts are capped harder than Pro on every AI path (per account, per UTC day):
 
@@ -34,7 +36,7 @@ No native IAP in v1 (App Store / Play Billing deferred).
 | `POST /api/billing/webhook/yookassa` | Re-fetches payment via API; checks `paid` + amount; upserts entitlement |
 | `POST /api/billing/webhook/stripe` | Signed Stripe events → entitlement |
 | `GET/POST /api/billing/status`, `portal` | Status + manage/cancel |
-| `POST /api/ai/plan`, `/api/ai/tune`, `/api/ai/tune-plan` | `requireAi` (policy gate + tier) → tiered `aiDailyQuota` → model |
+| `POST /api/ai/plan`, `/api/ai/tune`, `/api/ai/tune-plan`, `/api/ai/coach` | `requireAi` (policy gate + tier) → tiered `aiDailyQuota` → model (coach = 1 text spend / turn) |
 | `POST /api/ai/recognize-plan` | Auth (always, quota is per user) + `aiUserAccess`; photo → vision + tiered `aiRecognizeQuota` (429 `rate_limit`), Excel/CSV → exceljs, no quota |
 
 Domain: [`src/lib/domain/entitlement.ts`](../../src/lib/domain/entitlement.ts), [`aiAccess.ts`](../../src/lib/domain/aiAccess.ts), [`recognizeProgram.ts`](../../src/lib/domain/recognizeProgram.ts). Gates: [`userHasPro`](../../src/lib/server/billing/requirePro.ts), [`requireAi`](../../src/lib/server/ai/requireAi.ts).
@@ -50,11 +52,16 @@ Domain: [`src/lib/domain/entitlement.ts`](../../src/lib/domain/entitlement.ts), 
    - `AI_VISION_MODEL=GigaChat-2-Max` (GigaChat-2 has no vision)
    - optional `AI_PLAN_DAILY_LIMIT=10` (text: plan / tune / tune-plan, one shared bucket)
    - optional `AI_RECOGNIZE_DAILY_LIMIT=4` (Pro photo recognition)
-3. Probe without dumping secrets: `npm run check:billing`
-4. YooKassa cabinet → HTTP notifications → `https://www.repdraft.ru/api/billing/webhook/yookassa` (events: `payment.succeeded`)
-5. Stripe → webhook → `/api/billing/webhook/stripe` (`checkout.session.completed`, subscription + invoice events)
-6. Smoke: `GET /api/billing/checkout` must return `"available":true` on prod; Profile → Pro shows month/year CTAs (not «Оплата временно недоступна»).
-7. Manual ops grant: Auth `app_metadata` (`pro`, `pro_until`, `pro_status`, `pro_plan`) and/or entitlements row; user must refresh session. Metadata-only grants are **not** cancelable in UI.
+3. Put shop keys in local + VPS `.env` (values never in git):
+   ```bash
+   YOOKASSA_SHOP_ID=… YOOKASSA_SECRET_KEY=… npm run billing:apply -- --vps --pro
+   ```
+   Then on VPS: `cd /opt/repdraft && docker compose up -d app`.
+4. Probe without dumping secrets: `npm run check:billing` (expect overall OK + `AI_ACCESS_POLICY: pro`).
+5. YooKassa cabinet → HTTP notifications → `https://www.repdraft.ru/api/billing/webhook/yookassa` (events: `payment.succeeded`)
+6. Stripe → webhook → `/api/billing/webhook/stripe` (`checkout.session.completed`, subscription + invoice events)
+7. Smoke: `GET /api/billing/checkout` must return `"available":true` on prod; Profile → Pro shows month/year CTAs (not «Оплата временно недоступна»).
+8. Manual ops grant: Auth `app_metadata` (`pro`, `pro_until`, `pro_status`, `pro_plan`) and/or entitlements row; user must refresh session. Metadata-only grants are **not** cancelable in UI.
 
 ## Лимиты GigaChat и стоимость вызова
 

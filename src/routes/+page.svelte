@@ -662,16 +662,18 @@
 					<p class="home-hero-kicker">{translate(lang, 'home.guestTrainKicker')}</p>
 					<h2 class="home-hero-title">{createHeroTitle}</h2>
 					<p class="home-hero-meta">{createHeroLead}</p>
-					<ul class="home-hero-points">
-						{#each guestHeroPoints as point (point.key)}
-							<li class="home-hero-point">
-								<span class="home-hero-point__icon" aria-hidden="true">
-									<LucideIcon icon={point.icon} size={ICON_SMALL} />
-								</span>
-								<span class="home-hero-point__text">{translate(lang, point.key)}</span>
-							</li>
-						{/each}
-					</ul>
+					{#if !showOnboardingChecklist}
+						<ul class="home-hero-points">
+							{#each guestHeroPoints as point (point.key)}
+								<li class="home-hero-point">
+									<span class="home-hero-point__icon" aria-hidden="true">
+										<LucideIcon icon={point.icon} size={ICON_SMALL} />
+									</span>
+									<span class="home-hero-point__text">{translate(lang, point.key)}</span>
+								</li>
+							{/each}
+						</ul>
+					{/if}
 					{#if isFirstTimeHome}
 						<BrandTagline class="brand-tagline--hero" />
 					{/if}
