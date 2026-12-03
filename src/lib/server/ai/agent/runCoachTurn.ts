@@ -16,7 +16,17 @@ export async function runCoachTurn(input: {
 	context: CoachAthleteContext;
 	maxSteps?: number;
 }): Promise<CoachTurnResult> {
-	const adapter = createOrchestratorAdapter(resolveAiConfig());
+	const lastUser = [...input.messages].reverse().find((m) => m.role === 'user');
+	let intent = null;
+	const prefixSteps = [];
+	if (specialistsEnabled()) {
+		const classified = await classifyCoachIntent(lastUser?.content ?? '');
+		intent = classified.intent;
+		prefixSteps.push(classified.step);
+	}
+
+	const hasPlan = Boolean(input.context.plan?.exercises?.length);
+	const adapter = createOrchestratorAdapter(resolveAiConfig(), { intent, hasPlan });
 	if (!adapter) {
 		const result: CoachTurnResult = {
 			ok: false,
@@ -28,17 +38,8 @@ export async function runCoachTurn(input: {
 		return result;
 	}
 
-	const lastUser = [...input.messages].reverse().find((m) => m.role === 'user');
-	let intent = null;
-	const prefixSteps = [];
-	if (specialistsEnabled()) {
-		const classified = await classifyCoachIntent(lastUser?.content ?? '');
-		intent = classified.intent;
-		prefixSteps.push(classified.step);
-	}
-
 	const system = buildCoachSystemPrompt({
-		hasPlan: Boolean(input.context.plan?.exercises?.length),
+		hasPlan,
 		intent
 	});
 

@@ -38,7 +38,7 @@
 
 	type CoachErr = {
 		ok: false;
-		code?: string;
+		code?: 'rate_limit' | 'unavailable' | 'upstream' | 'max_steps' | 'invalid_input' | string;
 		error?: string;
 		proUpgrade?: boolean;
 	};
@@ -226,6 +226,12 @@
 						lang,
 						errBody.proUpgrade ? 'aiDraft.rateLimitFree' : 'aiDraft.rateLimit'
 					);
+				} else if (errBody.code === 'unavailable') {
+					error = translate(lang, 'aiCoach.unavailable');
+				} else if (errBody.code === 'max_steps') {
+					error = translate(lang, 'aiCoach.failSteps');
+				} else if (errBody.code === 'upstream') {
+					error = translate(lang, 'aiCoach.failUpstream');
 				} else {
 					error = translate(lang, 'aiCoach.fail');
 				}
@@ -292,19 +298,18 @@
 	let previewMore = $derived(Math.max(0, (proposal?.exercises.length ?? 0) - PROPOSAL_PREVIEW));
 </script>
 
-<div class="ai-coach">
+<div class="ai-coach" class:ai-coach--busy={busy} class:ai-coach--threaded={messages.length > 0}>
 	<div class="ai-coach__body">
-		<div class="ai-coach__cue" aria-live="polite">
-			<span class="ai-coach__cue-badge">
-				<span class="ai-coach__bot">
-					<BotAvatar mood="idle" size={28} label={translate(lang, 'aiCoach.modeChat')} />
-				</span>
-				{translate(lang, 'aiCoach.lead')}
-			</span>
-		</div>
-
 		{#if messages.length === 0 && !busy}
-			<p class="ai-coach__empty">{translate(lang, 'aiCoach.empty')}</p>
+			<div class="ai-coach__cue" aria-live="polite">
+				<span class="ai-coach__bot">
+					<BotAvatar mood="idle" size={32} label={translate(lang, 'aiCoach.modeChat')} />
+				</span>
+				<div class="ai-coach__cue-copy">
+					<p class="ai-coach__lead">{translate(lang, 'aiCoach.lead')}</p>
+					<p class="ai-coach__empty">{translate(lang, 'aiCoach.empty')}</p>
+				</div>
+			</div>
 			<div class="ai-coach__prompts" role="group" aria-label={translate(lang, 'aiCoach.promptsLabel')}>
 				{#each PROMPTS as prompt (prompt.key)}
 					<button
@@ -325,7 +330,7 @@
 					</li>
 				{/each}
 				{#if busy}
-					<li class="ai-coach__bubble ai-coach__bubble--busy">
+					<li class="ai-coach__bubble ai-coach__bubble--busy" aria-busy="true">
 						<ThinkingOrbs mode="composing" size={20} label={translate(lang, 'aiCoach.sending')} />
 						{translate(lang, 'aiCoach.sending')}
 					</li>
@@ -386,30 +391,45 @@
 			void send();
 		}}
 	>
-		<AppTextarea
-			class="pr-note-field ai-coach__input"
-			bind:value={input}
-			rows={2}
-			maxlength={AI_BRIEF_MAX}
-			disabled={busy}
-			placeholder={translate(lang, 'aiCoach.placeholder')}
-			onkeydown={onKeydown}
-		/>
-		<div class="ai-coach__actions">
-			{#if messages.length > 0}
-				<AppButton type="button" variant="ghost" disabled={busy} onclick={clearChat}>
-					<LucideIcon icon={Trash} size={ICON_BUTTON} />
-					{translate(lang, 'aiCoach.clearChat')}
-				</AppButton>
-			{/if}
-			<AppButton type="submit" variant="primary" disabled={busy || !input.trim()}>
-				{#if busy}
-					<ThinkingOrbs mode="composing" size={20} label={translate(lang, 'aiCoach.sending')} />
-				{:else}
-					<LucideIcon icon={Send} size={ICON_BUTTON} />
+		<div class="ai-coach__composer">
+			<AppTextarea
+				class="pr-note-field ai-coach__input"
+				bind:value={input}
+				rows={3}
+				maxlength={AI_BRIEF_MAX}
+				disabled={busy}
+				placeholder={translate(lang, 'aiCoach.placeholder')}
+				onkeydown={onKeydown}
+			/>
+			<div class="ai-coach__actions">
+				{#if messages.length > 0}
+					<AppButton
+						type="button"
+						variant="ghost"
+						class="ai-coach__clear"
+						disabled={busy}
+						aria-label={translate(lang, 'aiCoach.clearChat')}
+						onclick={clearChat}
+					>
+						<LucideIcon icon={Trash} size={ICON_BUTTON} />
+						<span class="ai-coach__clear-label">{translate(lang, 'aiCoach.clearChat')}</span>
+					</AppButton>
 				{/if}
-				{busy ? translate(lang, 'aiCoach.sending') : translate(lang, 'aiCoach.send')}
-			</AppButton>
+				<AppButton
+					type="submit"
+					variant="primary"
+					class="ai-coach__send"
+					disabled={busy || !input.trim()}
+					aria-busy={busy}
+				>
+					{#if busy}
+						<ThinkingOrbs mode="composing" size={20} label={translate(lang, 'aiCoach.sending')} />
+					{:else}
+						<LucideIcon icon={Send} size={ICON_BUTTON} />
+						{translate(lang, 'aiCoach.send')}
+					{/if}
+				</AppButton>
+			</div>
 		</div>
 	</form>
 </div>
@@ -419,37 +439,45 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.75rem;
-		min-height: min(70vh, 36rem);
 	}
 	.ai-coach__body {
 		display: flex;
 		flex-direction: column;
 		gap: 0.75rem;
-		flex: 1;
-		min-height: 0;
-	}
-	.ai-coach__cue {
 		min-width: 0;
 	}
-	.ai-coach__cue-badge {
+	.ai-coach__cue {
 		display: flex;
 		align-items: flex-start;
-		gap: 0.5rem;
-		margin: 0;
-		color: var(--color-muted, #a1a1aa);
-		font-size: 0.9rem;
-		line-height: 1.4;
+		gap: 0.65rem;
+		padding: 0.85rem 0.9rem;
+		border-radius: var(--radius-panel, 1rem);
+		border: 1px solid var(--color-border);
+		background: var(--color-surface);
 	}
 	.ai-coach__bot {
 		flex-shrink: 0;
-		margin-top: 0.1rem;
+		margin-top: 0.05rem;
+	}
+	.ai-coach__cue-copy {
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+		min-width: 0;
+	}
+	.ai-coach__lead {
+		margin: 0;
+		color: var(--color-ink);
+		font-size: 0.95rem;
+		font-weight: 600;
+		line-height: 1.35;
 	}
 	.ai-coach__empty,
 	.ai-coach__proposal-summary,
 	.ai-coach__proposal-meta {
 		margin: 0;
-		color: var(--color-muted, #a1a1aa);
-		font-size: 0.9rem;
+		color: var(--color-muted);
+		font-size: 0.875rem;
 		line-height: 1.4;
 	}
 	.ai-coach__prompts {
@@ -461,8 +489,8 @@
 		appearance: none;
 		border: 1px solid var(--color-border);
 		border-radius: 999px;
-		background: var(--color-panel, var(--color-surface));
-		color: var(--color-text);
+		background: var(--color-surface);
+		color: var(--color-ink);
 		padding: 0.55rem 0.9rem;
 		font-size: 0.875rem;
 		font-weight: 600;
@@ -475,39 +503,47 @@
 	}
 	.ai-coach__prompt:hover:not(:disabled) {
 		border-color: color-mix(in srgb, var(--color-accent) 55%, var(--color-border));
+		background: var(--color-accent-muted);
 	}
 	.ai-coach__thread {
 		list-style: none;
 		margin: 0;
-		padding: 0;
+		padding: 0.15rem 0;
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
-		max-height: min(46vh, 26rem);
+		gap: 0.55rem;
+		max-height: min(52vh, 28rem);
 		overflow: auto;
 		overscroll-behavior: contain;
 	}
 	.ai-coach__bubble {
 		margin: 0;
-		padding: 0.75rem 0.9rem;
-		border-radius: 0.75rem;
-		background: var(--color-surface-2, #18181b);
+		padding: 0.7rem 0.85rem;
+		border-radius: 1rem 1rem 1rem 0.35rem;
+		border: 1px solid var(--color-border);
+		background: var(--color-surface);
+		color: var(--color-ink);
 		font-size: 0.95rem;
 		line-height: 1.45;
-		min-height: 48px;
+		max-width: min(88%, 22rem);
+		align-self: flex-start;
 		overflow-wrap: anywhere;
 		word-break: break-word;
 	}
 	.ai-coach__bubble--user {
 		align-self: flex-end;
-		background: var(--color-accent-soft, #27272a);
-		max-width: 92%;
+		border-radius: 1rem 1rem 0.35rem 1rem;
+		border-color: color-mix(in srgb, var(--color-accent) 32%, var(--color-border));
+		background: var(--color-accent-muted);
+		color: var(--color-ink);
 	}
 	.ai-coach__bubble--busy {
-		display: flex;
+		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
-		color: var(--color-muted, #a1a1aa);
+		gap: 0.45rem;
+		min-height: 48px;
+		color: var(--color-muted);
+		background: var(--color-surface-muted);
 	}
 	.ai-coach__proposal {
 		padding: 0.9rem;
@@ -517,14 +553,15 @@
 	}
 	.ai-coach__proposal-title {
 		margin: 0;
-		font-size: 0.8rem;
+		font-size: 0.75rem;
 		text-transform: uppercase;
 		letter-spacing: 0.04em;
-		color: var(--color-muted, #a1a1aa);
+		color: var(--color-muted);
 	}
 	.ai-coach__proposal-name {
 		margin: 0;
-		font-weight: 600;
+		font-weight: 700;
+		color: var(--color-ink);
 	}
 	.ai-coach__proposal-list {
 		list-style: none;
@@ -546,7 +583,7 @@
 		text-align: center;
 		font-size: 0.8rem;
 		font-weight: 700;
-		color: var(--color-muted, #a1a1aa);
+		color: var(--color-muted);
 		line-height: 1.45;
 	}
 	.ai-coach__proposal-ex {
@@ -558,6 +595,7 @@
 		font-size: 0.9rem;
 		font-weight: 650;
 		line-height: 1.35;
+		color: var(--color-ink);
 		overflow-wrap: anywhere;
 	}
 	.ai-coach__proposal-ex-meta {
@@ -567,42 +605,66 @@
 		align-items: center;
 		gap: 0.35rem 0.55rem;
 		font-size: 0.8rem;
-		color: var(--color-muted, #a1a1aa);
+		color: var(--color-muted);
 	}
 	.ai-coach__proposal-badge {
 		display: inline-flex;
 		align-items: center;
 		padding: 0.1rem 0.45rem;
 		border-radius: 999px;
-		background: color-mix(in srgb, var(--color-accent) 18%, transparent);
-		color: var(--color-accent-text, var(--color-text));
+		background: var(--color-accent-muted);
+		color: var(--color-accent-text);
 		font-size: 0.7rem;
 		font-weight: 700;
 	}
 	.ai-coach__error {
 		margin: 0;
-		color: var(--color-danger, #f87171);
-		font-size: 0.9rem;
+		padding: 0.65rem 0.8rem;
+		border-radius: 0.75rem;
+		border: 1px solid color-mix(in srgb, var(--color-danger) 35%, var(--color-border));
+		background: var(--color-danger-bg, color-mix(in srgb, var(--color-danger) 10%, transparent));
+		color: var(--color-danger);
+		font-size: 0.875rem;
+		line-height: 1.35;
 	}
 	.ai-coach__form {
 		position: sticky;
-		bottom: 0.35rem;
+		bottom: 0;
 		z-index: 3;
+		margin-top: 0.25rem;
+		padding: 0.35rem 0 0;
+		background: transparent;
+	}
+	.ai-coach__composer {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
-		margin-top: auto;
-		padding: 0.55rem 0 0.15rem;
-		background:
-			linear-gradient(
-				180deg,
-				color-mix(in srgb, var(--color-bg, #09090b) 0%, transparent) 0%,
-				var(--color-bg, #09090b) 28%
-			);
+		gap: 0.55rem;
+		padding: 0.65rem;
+		border-radius: var(--radius-panel, 1rem);
+		border: 1px solid var(--color-border);
+		background: var(--color-surface);
+		box-shadow: 0 10px 28px color-mix(in srgb, var(--color-ink) 8%, transparent);
+	}
+	.ai-coach__composer :global(textarea.pr-note-field.ai-coach__input) {
+		width: 100%;
+		/* 3 lines + pad: placeholder must wrap fully, not clip to one control-height row. */
+		min-height: 5.5rem;
+		field-sizing: fixed;
+		border-color: var(--color-border);
+		background: var(--color-bg);
+		color: var(--color-ink);
+		box-shadow: none;
+		overflow-wrap: anywhere;
+		white-space: pre-wrap;
+	}
+	.ai-coach__composer :global(textarea.pr-note-field.ai-coach__input:focus-visible) {
+		border-color: color-mix(in srgb, var(--color-accent) 55%, var(--color-border));
+		outline: none;
 	}
 	.ai-coach__actions {
 		display: flex;
 		flex-wrap: wrap;
+		align-items: center;
 		gap: 0.5rem;
 		justify-content: flex-end;
 	}
@@ -610,5 +672,18 @@
 	.ai-coach__actions :global(button) {
 		min-height: 48px;
 		min-width: 48px;
+	}
+	@media (max-width: 420px) {
+		.ai-coach__clear-label {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			padding: 0;
+			margin: -1px;
+			overflow: hidden;
+			clip: rect(0, 0, 0, 0);
+			white-space: nowrap;
+			border: 0;
+		}
 	}
 </style>

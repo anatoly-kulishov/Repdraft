@@ -5,8 +5,18 @@ import { readModelJson } from '$lib/domain/aiJson';
 import { chatCompletion, type ChatMessage } from '../chat';
 import { resolveAiConfig, type AiConfig } from '../config';
 import { COACH_PROMPT, COACH_TOOL_DEFINITIONS } from './prompts';
-import type { CoachChatMessage, CoachModelAdapter, CoachModelDecision } from './types';
+import type {
+	CoachChatMessage,
+	CoachIntent,
+	CoachModelAdapter,
+	CoachModelDecision
+} from './types';
 import { parseToolCall } from './validate';
+
+export type OrchestratorHints = {
+	intent?: CoachIntent | null;
+	hasPlan?: boolean;
+};
 
 function toChatMessages(system: string, messages: CoachChatMessage[]): ChatMessage[] {
 	const out: ChatMessage[] = [{ role: 'system', content: system }];
@@ -27,11 +37,19 @@ function toChatMessages(system: string, messages: CoachChatMessage[]): ChatMessa
 function decisionFromFunctionArgs(
 	name: string | undefined,
 	args: string | null,
-	content: string | null
+	content: string | null,
+	hints: OrchestratorHints
 ): CoachModelDecision {
 	if (name && args) {
 		const call = parseToolCall(name, args);
 		if (call) return { type: 'tool', call };
+	}
+	if (!name && args) {
+		const guessed = guessFunctionName(args, content, hints);
+		if (guessed) {
+			const call = parseToolCall(guessed, args);
+			if (call) return { type: 'tool', call };
+		}
 	}
 	const text = (content ?? '').trim();
 	if (text) {
@@ -51,7 +69,10 @@ function decisionFromFunctionArgs(
 	throw new Error('Model returned neither tool call nor reply');
 }
 
-export function createOrchestratorAdapter(cfg?: AiConfig | null): CoachModelAdapter | null {
+export function createOrchestratorAdapter(
+	cfg?: AiConfig | null,
+	hints: OrchestratorHints = {}
+): CoachModelAdapter | null {
 	const resolved = cfg === undefined ? resolveAiConfig() : cfg;
 	if (!resolved) return null;
 
@@ -71,12 +92,13 @@ export function createOrchestratorAdapter(cfg?: AiConfig | null): CoachModelAdap
 				const fnName =
 					result.functionName ??
 					(result.functionArguments != null
-						? guessFunctionName(result.functionArguments, result.content)
+						? guessFunctionName(result.functionArguments, result.content, hints)
 						: undefined);
 				return decisionFromFunctionArgs(
 					fnName ?? undefined,
 					result.functionArguments,
-					result.content
+					result.content,
+					hints
 				);
 			}
 
@@ -94,17 +116,20 @@ export function createOrchestratorAdapter(cfg?: AiConfig | null): CoachModelAdap
 				promptId: COACH_PROMPT.id,
 				promptVersion: COACH_PROMPT.version
 			});
-			return decisionFromFunctionArgs(undefined, null, result.content);
+			return decisionFromFunctionArgs(undefined, null, result.content, hints);
 		}
 	};
 }
 
 /**
- * GigaChat returns function_call.name separately in the full API, but our
- * chatCompletion only surfaces arguments. Infer name from the known tool list
- * when the model put a "name" field inside arguments, else try content.
+ * Infer tool name when the provider omitted function_call.name.
+ * `{brief}` alone is ambiguous (plan vs tune): use intent / hasPlan hints.
  */
-function guessFunctionName(args: string, content: string | null): string | undefined {
+export function guessFunctionName(
+	args: string,
+	content: string | null,
+	hints: OrchestratorHints = {}
+): string | undefined {
 	try {
 		const parsed = JSON.parse(args) as { name?: unknown; tool?: unknown };
 		if (typeof parsed.name === 'string') return parsed.name;
@@ -117,14 +142,15 @@ function guessFunctionName(args: string, content: string | null): string | undef
 			if (content.includes(def.name)) return def.name;
 		}
 	}
-	/*
-	 * Only unambiguous shapes. Never map `{brief}` → propose_plan: that steals
-	 * propose_tune. Prefer an explicit name from the provider.
-	 */
 	try {
 		const parsed = JSON.parse(args) as Record<string, unknown>;
 		if (typeof parsed.query === 'string') return 'search_exercises';
 		if (Object.keys(parsed).length === 0) return 'get_athlete_context';
+		if (typeof parsed.brief === 'string') {
+			if (hints.intent === 'tune') return 'propose_tune';
+			if (hints.intent === 'plan') return 'propose_plan';
+			return hints.hasPlan ? 'propose_tune' : 'propose_plan';
+		}
 	} catch {
 		/* ignore */
 	}

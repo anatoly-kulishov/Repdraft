@@ -385,19 +385,31 @@ export default function AiDraftScreen() {
 					summary?: string;
 					exercises: AiExercise[];
 				} | null;
-				code?: AiErr['code'];
+				code?: string;
 				proUpgrade?: boolean;
 				error?: string;
 			};
 			if (!res.ok || !data.ok || !data.reply) {
-				setCoachError(
-					localizeError({
-						ok: false,
-						code: data.code ?? 'upstream',
-						proUpgrade: data.proUpgrade,
-						error: data.error
-					})
-				);
+				if (data.code === 'rate_limit') {
+					setCoachError(tt(data.proUpgrade ? 'aiDraft.rateLimitFree' : 'aiDraft.rateLimit'));
+				} else if (data.code === 'unavailable') {
+					setCoachError(tt('aiCoach.unavailable'));
+				} else if (data.code === 'max_steps') {
+					setCoachError(tt('aiCoach.failSteps'));
+				} else if (data.code === 'upstream') {
+					setCoachError(tt('aiCoach.failUpstream'));
+				} else if (data.code === 'auth' || data.code === 'pro') {
+					setCoachError(
+						localizeError({
+							ok: false,
+							code: data.code,
+							proUpgrade: data.proUpgrade,
+							error: data.error
+						})
+					);
+				} else {
+					setCoachError(tt('aiCoach.fail'));
+				}
 				return;
 			}
 			const withReply = [
@@ -494,10 +506,12 @@ export default function AiDraftScreen() {
 
 				{aiMode === 'coach' ? (
 					<>
-						<Text style={styles.hint}>{tt('aiCoach.lead')}</Text>
 						{coachMessages.length === 0 && !coachBusy ? (
 							<>
-								<Text style={styles.hint}>{tt('aiCoach.empty')}</Text>
+								<Panel>
+									<Text style={styles.coachLead}>{tt('aiCoach.lead')}</Text>
+									<Text style={styles.hint}>{tt('aiCoach.empty')}</Text>
+								</Panel>
 								<View
 									style={styles.chips}
 									accessibilityLabel={tt('aiCoach.promptsLabel')}
@@ -528,7 +542,9 @@ export default function AiDraftScreen() {
 									</View>
 								))}
 								{coachBusy ? (
-									<Text style={styles.hint}>{tt('aiCoach.sending')}</Text>
+									<View style={[styles.coachBubble, styles.coachBubbleBusy]}>
+										<Text style={styles.hint}>{tt('aiCoach.sending')}</Text>
+									</View>
 								) : null}
 							</View>
 						)}
@@ -771,33 +787,37 @@ export default function AiDraftScreen() {
 			</ScrollView>
 			{!locked && aiMode === 'coach' ? (
 				<View style={[styles.coachComposer, { paddingBottom: bottomPad }]}>
-					<TextInput
-						style={styles.coachInput}
-						value={coachInput}
-						onChangeText={setCoachInput}
-						placeholder={tt('aiCoach.placeholder')}
-						placeholderTextColor={colors.muted}
-						multiline
-						editable={!coachBusy}
-						maxLength={AI_BRIEF_MAX}
-					/>
-					<PrimaryButton
-						label={coachBusy ? tt('aiCoach.sending') : tt('aiCoach.send')}
-						onPress={() => void sendCoach()}
-						disabled={coachBusy || !coachInput.trim()}
-					/>
-					{coachMessages.length > 0 ? (
-						<PrimaryButton
-							label={tt('aiCoach.clearChat')}
-							variant="ghost"
-							onPress={() => {
-								setCoachMessages([]);
-								setCoachProposal(null);
-								setCoachError(null);
-							}}
-							disabled={coachBusy}
+					<View style={styles.coachComposerCard}>
+						<TextInput
+							style={styles.coachInput}
+							value={coachInput}
+							onChangeText={setCoachInput}
+							placeholder={tt('aiCoach.placeholder')}
+							placeholderTextColor={colors.muted}
+							multiline
+							editable={!coachBusy}
+							maxLength={AI_BRIEF_MAX}
 						/>
-					) : null}
+						<View style={styles.coachActions}>
+							{coachMessages.length > 0 ? (
+								<PrimaryButton
+									label={tt('aiCoach.clearChat')}
+									variant="ghost"
+									onPress={() => {
+										setCoachMessages([]);
+										setCoachProposal(null);
+										setCoachError(null);
+									}}
+									disabled={coachBusy}
+								/>
+							) : null}
+							<PrimaryButton
+								label={coachBusy ? '…' : tt('aiCoach.send')}
+								onPress={() => void sendCoach()}
+								disabled={coachBusy || !coachInput.trim()}
+							/>
+						</View>
+					</View>
 				</View>
 			) : null}
 			<RecognizeProgramSheet open={recognizeOpen} onDismiss={() => setRecognizeOpen(false)} />
@@ -872,14 +892,6 @@ function makeStyles(colors: ColorPalette) {
 		chipText: { color: colors.text, fontWeight: '600', fontFamily: fontFamily.semibold },
 		chipTextActive: { color: colors.accentText, fontFamily: fontFamily.semibold },
 		pressed: { opacity: 0.85 },
-		coachComposer: {
-			borderTopWidth: StyleSheet.hairlineWidth,
-			borderTopColor: colors.border,
-			backgroundColor: colors.bg,
-			paddingTop: space.sm,
-			paddingHorizontal: space.page,
-			gap: space.sm
-		},
 		field: { gap: space.xs },
 		labelEnd: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
 		clearBtn: {
@@ -987,15 +999,22 @@ function makeStyles(colors: ColorPalette) {
 		recognizeWrap: { marginTop: space.sm },
 		coachThread: { gap: space.sm },
 		coachBubble: {
-			padding: space.md,
+			paddingVertical: space.md,
+			paddingHorizontal: space.md,
 			borderRadius: radius.lg,
+			borderBottomLeftRadius: 6,
+			borderWidth: 1,
+			borderColor: colors.border,
 			backgroundColor: colors.panel,
-			minHeight: touchMin
+			alignSelf: 'flex-start',
+			maxWidth: '88%'
 		},
 		coachBubbleUser: {
 			alignSelf: 'flex-end',
-			backgroundColor: colors.panelRaised,
-			maxWidth: '92%'
+			borderBottomLeftRadius: radius.lg,
+			borderBottomRightRadius: 6,
+			borderColor: colors.accent,
+			backgroundColor: colors.accentDim
 		},
 		coachBubbleText: {
 			color: colors.text,
@@ -1004,15 +1023,46 @@ function makeStyles(colors: ColorPalette) {
 			fontFamily: fontFamily.regular,
 			flexShrink: 1
 		},
-		coachInput: {
-			minHeight: 96,
-			borderRadius: radius.xl,
-			borderWidth: 1.5,
-			borderColor: colors.accent,
-			backgroundColor: colors.panel,
+		coachLead: {
+			...type.section,
 			color: colors.text,
-			padding: space.lg,
+			fontSize: 15,
+			marginBottom: space.xs,
+			fontFamily: fontFamily.semibold
+		},
+		coachBubbleBusy: {
+			backgroundColor: colors.panelRaised
+		},
+		coachComposer: {
+			backgroundColor: colors.bg,
+			paddingTop: space.sm,
+			paddingHorizontal: space.page,
+			gap: space.sm
+		},
+		coachComposerCard: {
+			borderWidth: 1,
+			borderColor: colors.border,
+			borderRadius: radius.xl,
+			backgroundColor: colors.panel,
+			padding: space.sm,
+			gap: space.sm
+		},
+		coachActions: {
+			flexDirection: 'row',
+			flexWrap: 'wrap',
+			justifyContent: 'flex-end',
+			gap: space.sm
+		},
+		coachInput: {
+			minHeight: 112,
+			borderRadius: radius.lg,
+			borderWidth: 1,
+			borderColor: colors.border,
+			backgroundColor: colors.bg,
+			color: colors.text,
+			padding: space.md,
 			fontSize: 16,
+			lineHeight: 22,
 			textAlignVertical: 'top',
 			fontFamily: fontFamily.regular
 		}

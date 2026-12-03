@@ -14,6 +14,21 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.32.5',
+		highlights: {
+			ru: [
+				'Чат тренера читается в светлой теме: пузыри и текст с нормальным контрастом',
+				'Поле ввода и кнопки собраны в одну карточку, без наложения',
+				'Тренер реже обрывается на пустом ответе; ошибки пишут, что делать дальше'
+			],
+			en: [
+				'Coach chat is readable in light theme: bubbles and text have proper contrast',
+				'Input and actions sit in one card without overlap',
+				'Coach fails less on empty model replies; errors say what to try next'
+			]
+		}
+	},
+	{
 		version: '0.32.4',
 		highlights: {
 			ru: [
