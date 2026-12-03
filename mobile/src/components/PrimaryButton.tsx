@@ -1,11 +1,13 @@
 import { useMemo } from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAppColors } from '../state/theme';
 import { fontFamily, radius, touchMin, type ColorPalette } from '../theme';
 
 type Props = {
 	label: string;
+	/** Second line under the label (e.g. next exercise name on live Next). */
+	sublabel?: string;
 	onPress: () => void;
 	disabled?: boolean;
 	variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'link';
@@ -19,6 +21,7 @@ type Props = {
  */
 export function PrimaryButton({
 	label,
+	sublabel,
 	onPress,
 	disabled,
 	variant = 'primary',
@@ -60,24 +63,49 @@ export function PrimaryButton({
 				!disabled && pressed && styles.pressed
 			]}
 		>
-			{({ pressed }) =>
-				isPrimary ? (
+			{({ pressed }) => {
+				const labelNode = (
+					<>
+						<Text
+							style={[
+								styles.label,
+								compact && styles.labelCompact,
+								isPrimary && styles.labelOnInk
+							]}
+							numberOfLines={1}
+						>
+							{label}
+						</Text>
+						{sublabel ? (
+							<Text
+								style={[
+									styles.sublabel,
+									isPrimary && styles.sublabelOnInk
+								]}
+								numberOfLines={1}
+							>
+								{sublabel}
+							</Text>
+						) : null}
+					</>
+				);
+				return isPrimary ? (
 					<LinearGradient
 						colors={disabled ? disabledGradient : pressed ? primaryGradientPressed : primaryGradient}
 						start={{ x: 0, y: 1 }}
 						end={{ x: 1, y: 0 }}
-						style={[styles.fill, compact && styles.fillCompact]}
+						style={[
+							styles.fill,
+							compact && styles.fillCompact,
+							sublabel ? styles.fillStack : null
+						]}
 					>
-						<Text style={[styles.label, compact && styles.labelCompact, styles.labelOnInk]}>
-							{label}
-						</Text>
+						{labelNode}
 					</LinearGradient>
 				) : (
-					<Text style={[styles.label, compact && styles.labelCompact]}>
-						{label}
-					</Text>
-				)
-			}
+					<View style={sublabel ? styles.labelStack : undefined}>{labelNode}</View>
+				);
+			}}
 		</Pressable>
 	);
 }
@@ -116,6 +144,14 @@ function makeStyles(colors: ColorPalette) {
 		fillCompact: {
 			paddingHorizontal: 12
 		},
+		fillStack: {
+			gap: 2
+		},
+		labelStack: {
+			alignItems: 'center',
+			justifyContent: 'center',
+			gap: 2
+		},
 		secondary: {
 			backgroundColor: colors.panelRaised,
 			borderColor: colors.border
@@ -150,6 +186,18 @@ function makeStyles(colors: ColorPalette) {
 		},
 		labelOnInk: {
 			color: colors.accentInk
+		},
+		sublabel: {
+			color: colors.muted,
+			fontSize: 12,
+			lineHeight: 14,
+			fontWeight: '500',
+			fontFamily: fontFamily.medium,
+			textAlign: 'center'
+		},
+		sublabelOnInk: {
+			color: colors.accentInk,
+			opacity: 0.88
 		}
 	});
 }

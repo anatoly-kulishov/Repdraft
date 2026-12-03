@@ -20,6 +20,8 @@
 		finishing,
 		hasNextExercise,
 		currentExerciseComplete = false,
+		nextExerciseName = null,
+		supersetCue = null,
 		onNext,
 		onFinish,
 		onDiscard,
@@ -35,8 +37,12 @@
 		finishing: boolean;
 		/** Another exercise exists after the current one. */
 		hasNextExercise: boolean;
-		/** All sets on the current exercise are logged — Next becomes primary. */
+		/** All sets on the current exercise are logged - Next becomes primary. */
 		currentExerciseComplete?: boolean;
+		/** Name shown under Next so the athlete sees where the tap goes. */
+		nextExerciseName?: string | null;
+		/** Optional "Superset · 1/2" above the action pair. */
+		supersetCue?: string | null;
 		onNext: () => void;
 		onFinish: () => void;
 		onDiscard: () => void;
@@ -85,15 +91,24 @@
 		variant={primary ? 'primary' : 'secondary'}
 		block={pairLayout}
 		class="{pairLayout
-			? 'live-session-pair__btn'
+			? 'live-session-pair__btn live-session-pair__btn--stack'
 			: 'inline-flex'} items-center justify-center gap-2 {primary
 			? 'live-session-next--ready'
 			: 'live-session-next--soft'}"
 		disabled={finishing}
-		aria-label={translate(lang, 'live.nextExercise')}
+		aria-label={nextExerciseName
+			? `${translate(lang, 'live.nextExercise')}: ${nextExerciseName}`
+			: translate(lang, 'live.nextExercise')}
 		onclick={onNext}
 	>
-		{translate(lang, pairLayout ? 'live.nextShort' : 'live.nextExercise')}
+		<span class="live-session-next__copy">
+			<span class="live-session-next__label">
+				{translate(lang, pairLayout ? 'live.nextShort' : 'live.nextExercise')}
+			</span>
+			{#if nextExerciseName}
+				<span class="live-session-next__name">{nextExerciseName}</span>
+			{/if}
+		</span>
 		<LucideIcon icon={ChevronRight} size={ICON_PRIMARY} />
 	</AppButton>
 {/snippet}
@@ -197,6 +212,9 @@
 		{#if showRest}
 			{@render restStrip()}
 		{/if}
+		{#if supersetCue}
+			<p class="live-session-superset-cue">{supersetCue}</p>
+		{/if}
 		{@render actionPair()}
 	</footer>
 {:else}
@@ -209,6 +227,9 @@
 	>
 		{#if showRest}
 			{@render restStrip()}
+		{/if}
+		{#if supersetCue}
+			<p class="live-session-superset-cue">{supersetCue}</p>
 		{/if}
 		<div class="sticky-actions__inner live-session-pair">
 			{@render actionPair()}

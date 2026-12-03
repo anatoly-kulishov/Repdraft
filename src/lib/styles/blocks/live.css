@@ -3822,6 +3822,46 @@ button.live-panel-thumb {
 	font-size: 0.875rem;
 }
 
+.live-session-pair__btn--stack {
+	min-height: 3.25rem;
+	padding-block: 0.35rem;
+}
+
+.live-session-next__copy {
+	display: flex;
+	min-width: 0;
+	flex: 1 1 auto;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.1rem;
+	text-align: start;
+}
+
+.live-session-next__label {
+	font-weight: 650;
+}
+
+.live-session-next__name {
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 0.75rem;
+	font-weight: 500;
+	line-height: 1.2;
+	opacity: 0.88;
+}
+
+.live-session-superset-cue {
+	margin: 0 0 0.35rem;
+	padding-inline: 0.15rem;
+	color: var(--color-accent-text);
+	font-size: 0.75rem;
+	font-weight: 600;
+	line-height: 1.3;
+	text-align: center;
+}
+
 .live-session-next--soft {
 	color: var(--color-accent-text);
 	background: color-mix(in srgb, var(--color-accent) 10%, var(--color-surface));
