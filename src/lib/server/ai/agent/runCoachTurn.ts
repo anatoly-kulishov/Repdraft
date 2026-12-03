@@ -10,6 +10,7 @@ import { agentMaxSteps, specialistsEnabled } from './router';
 import { classifyCoachIntent } from './specialists';
 import { runCoachTool } from './tools/registry';
 import type { CoachAthleteContext, CoachChatMessage, CoachTurnResult } from './types';
+import { inferCoachIntent } from './validate';
 
 export async function runCoachTurn(input: {
 	messages: CoachChatMessage[];
@@ -17,6 +18,7 @@ export async function runCoachTurn(input: {
 	maxSteps?: number;
 }): Promise<CoachTurnResult> {
 	const lastUser = [...input.messages].reverse().find((m) => m.role === 'user');
+	const hasPlan = Boolean(input.context.plan?.exercises?.length);
 	let intent = null;
 	const prefixSteps = [];
 	if (specialistsEnabled()) {
@@ -24,8 +26,9 @@ export async function runCoachTurn(input: {
 		intent = classified.intent;
 		prefixSteps.push(classified.step);
 	}
-
-	const hasPlan = Boolean(input.context.plan?.exercises?.length);
+	if (!intent) {
+		intent = inferCoachIntent(lastUser?.content ?? '', hasPlan);
+	}
 	const adapter = createOrchestratorAdapter(resolveAiConfig(), { intent, hasPlan });
 	if (!adapter) {
 		const result: CoachTurnResult = {

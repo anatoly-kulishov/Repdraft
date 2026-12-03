@@ -393,7 +393,7 @@
 	>
 		<div class="ai-coach__composer">
 			<AppTextarea
-				class="pr-note-field ai-coach__input"
+				class="pr-note-field ai-coach__input min-h-[5.5rem] field-sizing-fixed"
 				bind:value={input}
 				rows={3}
 				maxlength={AI_BRIEF_MAX}
@@ -647,15 +647,17 @@
 	}
 	.ai-coach__composer :global(textarea.pr-note-field.ai-coach__input) {
 		width: 100%;
-		/* 3 lines + pad: placeholder must wrap fully, not clip to one control-height row. */
-		min-height: 5.5rem;
-		field-sizing: fixed;
+		/* Beat shadcn min-h-12 / field-sizing-content so placeholder is never clipped. */
+		min-height: 5.5rem !important;
+		height: auto;
+		field-sizing: fixed !important;
 		border-color: var(--color-border);
 		background: var(--color-bg);
 		color: var(--color-ink);
 		box-shadow: none;
 		overflow-wrap: anywhere;
 		white-space: pre-wrap;
+		resize: none;
 	}
 	.ai-coach__composer :global(textarea.pr-note-field.ai-coach__input:focus-visible) {
 		border-color: color-mix(in srgb, var(--color-accent) 55%, var(--color-border));
