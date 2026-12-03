@@ -295,17 +295,23 @@ export async function chatCompletion(
 			message?: {
 				content?: string | null;
 				function_call?: { name?: string; arguments?: string };
+				/** OpenAI-style; some GigaChat paths return this instead of function_call. */
+				tool_calls?: Array<{
+					function?: { name?: string; arguments?: string };
+				}>;
 			};
 		}>;
 	};
 	const choice = data.choices?.[0];
 	const msg = choice?.message;
-	const fnArgs = msg?.function_call?.arguments ?? null;
-	const fnName = msg?.function_call?.name ?? null;
+	const toolFn = msg?.tool_calls?.[0]?.function;
+	const rawArgs = msg?.function_call?.arguments ?? toolFn?.arguments ?? null;
+	const rawName = msg?.function_call?.name ?? toolFn?.name ?? null;
 	const result: ChatResult = {
 		content: msg?.content ?? null,
-		functionArguments: typeof fnArgs === 'string' ? fnArgs : fnArgs ? JSON.stringify(fnArgs) : null,
-		functionName: typeof fnName === 'string' ? fnName : null,
+		functionArguments:
+			typeof rawArgs === 'string' ? rawArgs : rawArgs ? JSON.stringify(rawArgs) : null,
+		functionName: typeof rawName === 'string' ? rawName : null,
 		...(data.usage ? { usage: data.usage } : {}),
 		...(choice?.finish_reason ? { finishReason: choice.finish_reason } : {})
 	};

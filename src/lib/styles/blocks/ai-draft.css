@@ -6,7 +6,6 @@
 	flex-direction: column;
 	gap: 0.5rem;
 	padding-bottom: 0.75rem;
-	min-height: min(72vh, 40rem);
 }
 
 .ai-draft-page .screen-header {
@@ -34,7 +33,7 @@
 	padding: 0.25rem;
 	border-radius: 999px;
 	border: 1px solid var(--color-border);
-	background: color-mix(in srgb, var(--color-surface-muted, #888) 12%, var(--color-surface));
+	background: color-mix(in srgb, var(--color-surface-muted) 55%, var(--color-surface));
 }
 
 .ai-draft-page__mode {
@@ -53,8 +52,8 @@
 }
 
 .ai-draft-page__mode.is-active {
-	background: color-mix(in srgb, var(--color-accent) 22%, var(--color-panel, var(--color-surface)));
-	color: var(--color-accent-text, var(--color-text));
+	background: var(--color-accent-muted);
+	color: var(--color-accent-text);
 	box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-accent) 35%, transparent);
 }
 
