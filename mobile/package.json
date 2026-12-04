@@ -1,6 +1,6 @@
 {
   "name": "repdraft-mobile",
-  "version": "0.32.10",
+  "version": "0.32.11",
   "main": "expo-router/entry",
   "private": true,
   "scripts": {

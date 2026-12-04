@@ -14,6 +14,21 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.32.11',
+		highlights: {
+			ru: [
+				'В Live техника показывает шаги и ссылку на карточку упражнения',
+				'Русские описания без «кабель/машина/шкив»: звучат ближе к залу',
+				'Поправлены кривые названия вроде «одной жим» и кросс-тренажёра'
+			],
+			en: [
+				'Live technique now shows steps and a link to the exercise card',
+				'Russian cue sheets drop cable/machine calques for gym speech',
+				'Crooked titles like one-leg press wording and the cross-trainer name are fixed'
+			]
+		}
+	},
+	{
 		version: '0.32.10',
 		highlights: {
 			ru: [

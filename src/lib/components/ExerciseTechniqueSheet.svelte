@@ -6,6 +6,8 @@
 	import { resolvedLocale } from '$lib/stores/locale';
 	import { ImageBroken as ImageOff } from 'phosphor-svelte';
 
+	const STEPS_CAP = 5;
+
 	let {
 		open = false,
 		titleId,
@@ -13,6 +15,8 @@
 		hint = '',
 		imagePath,
 		detailHref = null as string | null,
+		steps = [] as string[],
+		stepsLoading = false,
 		onDismiss
 	}: {
 		open?: boolean;
@@ -22,6 +26,9 @@
 		/** Catalog JPG path, e.g. `images/foo.jpg` - GIF resolved under /videos. */
 		imagePath: string;
 		detailHref?: string | null;
+		/** Localized technique steps (Live may load them async). */
+		steps?: string[];
+		stepsLoading?: boolean;
 		onDismiss: () => void;
 	} = $props();
 
@@ -30,6 +37,7 @@
 	let gifSrc = $derived(
 		`/${imagePath.replace(/^images\//, 'videos/').replace(/\.jpe?g$/i, '.gif')}`
 	);
+	let visibleSteps = $derived(steps.slice(0, STEPS_CAP));
 
 	let stillFailed = $state(false);
 	let gifReady = $state(false);
@@ -101,6 +109,17 @@
 			{/if}
 		{/if}
 	</div>
+	{#if stepsLoading && visibleSteps.length === 0}
+		<p class="exercise-technique-sheet__steps-status" aria-live="polite">
+			{translate(lang, 'auth.wait')}
+		</p>
+	{:else if visibleSteps.length > 0}
+		<ol class="exercise-technique-sheet__steps">
+			{#each visibleSteps as step, i (i)}
+				<li>{step}</li>
+			{/each}
+		</ol>
+	{/if}
 {/snippet}
 
 {#snippet actions()}
