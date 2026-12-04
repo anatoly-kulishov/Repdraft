@@ -3,6 +3,17 @@
 Формат - [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии - [SemVer](https://semver.org/lang/ru/).
 Записи ведутся начиная с `0.23.1`.
 
+## [0.32.11] - 2026-12-04
+
+Каталог и техника на web: шаги в Live, scrub calques, правки имён.
+
+### Изменено
+
+- **Live Technique.** Sheet показывает до 5 RU/EN шагов и «Подробнее» на карточку (`/exercise/:id`).
+- **Инструкции.** Расширен scrub в `apply-exercise-instructions-ru.py` (кабель/машина/шкив/D-рукоят/кросс-треннер и др.); прогон `apply:instructions`.
+- **Имена.** Overrides для кривых `name_ru` (в т.ч. «одной жим», кросс-тренажёр, жим гири на полу).
+- **Паритет шагов.** У популярных (pop ≥ 80) лишние RU-шаги подрезаны под EN; короткие RU у staples зафиксированы в overrides.
+
 ## [0.32.10] - 2026-12-04
 
 Live chrome follow-through: measured sticky height, 360 Discard, one tablet CTA.

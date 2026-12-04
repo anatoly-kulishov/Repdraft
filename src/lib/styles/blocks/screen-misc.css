@@ -4631,6 +4631,26 @@ button.clip-composer__pick:hover:not(:disabled),
 	color: var(--color-muted);
 }
 
+.exercise-technique-sheet__steps {
+	margin: 0.85rem 0 0;
+	padding-left: 1.25rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.45rem;
+	font-size: 0.8125rem;
+	line-height: 1.45;
+	color: var(--color-ink);
+	text-align: left;
+}
+
+.exercise-technique-sheet__steps-status {
+	margin: 0.85rem 0 0;
+	font-size: 0.8125rem;
+	line-height: 1.4;
+	color: var(--color-muted);
+	text-align: left;
+}
+
 @media (min-width: 1024px) {
 	[data-slot='sheet-content'][data-side='bottom'].bottom-sheet,
 	.live-finish-offer {

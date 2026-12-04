@@ -8,11 +8,13 @@
 	import LucideIcon from '$lib/components/icons/LucideIcon.svelte';
 	import SwipeToDelete from '$lib/components/SwipeToDelete.svelte';
 	import { ICON_BUTTON, ICON_SMALL } from '$lib/components/icons/sizes';
+	import { browser } from '$app/environment';
 	import { blurActiveElement } from '$lib/dom/blurActiveElement';
 	import { scrollFieldIntoView } from '$lib/dom/scrollFieldIntoView';
 	import { exerciseName } from '$lib/domain/exerciseName';
 	import { isCustomExerciseId } from '$lib/domain/customExercises';
 	import { exerciseMetaHint } from '$lib/domain/labels.ru';
+	import { linkWithFrom } from '$lib/domain/navigation';
 	import type { ExerciseIndexItem, SessionExercise, SetKind, WorkoutSession } from '$lib/domain/types';
 	import { NOTE_MAX, LIVE_REPS, REPS_INPUT_MAX_LEN, WEIGHT_INPUT_MAX_LEN, clampNote } from '$lib/domain/inputLimits';
 	import { isCardioBodyPart, measureOf, usesExtraKgField } from '$lib/domain/workout';
@@ -148,6 +150,48 @@
 	let actionsOpen = $derived(overlay.kind === 'actions');
 	let noteOpen = $derived(overlay.kind === 'note');
 	let setMenuIndex = $derived(overlay.kind === 'setMenu' ? overlay.index : null);
+	let techniqueSteps = $state<string[]>([]);
+	let techniqueStepsLoading = $state(false);
+	let techniqueDetailHref = $derived.by(() => {
+		if (isCustomExerciseId(exercise.exerciseId)) return null;
+		const from = session.planId ? `/live/${session.planId}` : '/live';
+		return linkWithFrom(`/exercise/${encodeURIComponent(exercise.exerciseId)}`, from);
+	});
+
+	/* Index has no steps - load a thin technique payload when the sheet opens. */
+	$effect(() => {
+		if (!techniqueOpen || !browser) return;
+		const id = exercise.exerciseId;
+		if (isCustomExerciseId(id)) {
+			techniqueSteps = [];
+			techniqueStepsLoading = false;
+			return;
+		}
+		let cancelled = false;
+		techniqueSteps = [];
+		techniqueStepsLoading = true;
+		void fetch(`/api/catalog/exercise/${encodeURIComponent(id)}`)
+			.then(async (res) => {
+				if (!res.ok) throw new Error(String(res.status));
+				return (await res.json()) as {
+					instruction_steps?: Record<string, string[]>;
+				};
+			})
+			.then((data) => {
+				if (cancelled) return;
+				const map = data.instruction_steps ?? {};
+				techniqueSteps = map[lang] ?? map.ru ?? map.en ?? [];
+			})
+			.catch(() => {
+				if (!cancelled) techniqueSteps = [];
+			})
+			.finally(() => {
+				if (!cancelled) techniqueStepsLoading = false;
+			});
+		return () => {
+			cancelled = true;
+		};
+	});
 
 	function onNoteInput(event: Event) {
 		const el = event.currentTarget as HTMLInputElement;
@@ -756,6 +800,9 @@
 		{title}
 		hint={exerciseMetaHint(exerciseMeta, lang)}
 		imagePath={exerciseMeta.image}
+		detailHref={techniqueDetailHref}
+		steps={techniqueSteps}
+		stepsLoading={techniqueStepsLoading}
 		onDismiss={closeOverlay}
 	/>
 {/if}
