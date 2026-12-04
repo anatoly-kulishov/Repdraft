@@ -3,6 +3,7 @@
 	import LucideIcon from '$lib/components/icons/LucideIcon.svelte';
 	import Spinner from '$lib/components/Spinner.svelte';
 	import { ICON_BUTTON, ICON_PRIMARY } from '$lib/components/icons/sizes';
+	import { attachLiveStickyHeight } from '$lib/dom/liveStickyHeight';
 	import {
 		CheckCircle as CircleCheck,
 		CaretDown as ChevronDown,
@@ -11,9 +12,11 @@
 		Minus,
 		Plus,
 		SkipForward,
+		Trash as Trash2
 	} from 'phosphor-svelte';
 	import type { AppLocale } from '$lib/i18n/locale';
 	import { translate } from '$lib/i18n/messages';
+	import type { Snippet } from 'svelte';
 
 	let {
 		lang,
@@ -31,7 +34,9 @@
 		restLabel = '',
 		onRestMinus = undefined,
 		onRestPlus = undefined,
-		onRestSkip = undefined
+		onRestSkip = undefined,
+		/** Optional strip above the action pair (e.g. finish coachmark inside the fixed bar). */
+		leading = undefined as Snippet | undefined
 	}: {
 		lang: AppLocale;
 		finishing: boolean;
@@ -54,6 +59,7 @@
 		onRestMinus?: () => void;
 		onRestPlus?: () => void;
 		onRestSkip?: () => void;
+		leading?: Snippet;
 	} = $props();
 
 	let showRest = $derived(restLeft > 0 && Boolean(onRestMinus && onRestPlus && onRestSkip));
@@ -64,6 +70,13 @@
 	let showFinish = $derived(!hasNextExercise);
 	let pairLayout = $derived(layout === 'mobile');
 	let restCompact = $derived(pairLayout && !restExpanded);
+	let stickyEl = $state<HTMLElement | null>(null);
+
+	$effect(() => {
+		const node = stickyEl;
+		if (!node || layout !== 'mobile') return;
+		return attachLiveStickyHeight(node);
+	});
 </script>
 
 {#snippet finishPrimary()}
@@ -120,9 +133,12 @@
 			block
 			class="live-session-pair__btn live-session-discard-btn"
 			disabled={finishing}
+			aria-label={translate(lang, 'live.discard')}
+			title={translate(lang, 'live.discard')}
 			onclick={onDiscard}
 		>
-			{translate(lang, 'live.discard')}
+			<LucideIcon icon={Trash2} size={ICON_PRIMARY} />
+			<span class="live-session-discard-btn__label">{translate(lang, 'live.discard')}</span>
 		</AppButton>
 	{:else}
 		<AppButton variant="link" class="live-session-discard" disabled={finishing} onclick={onDiscard}>
@@ -212,6 +228,9 @@
 		{#if showRest}
 			{@render restStrip()}
 		{/if}
+		{#if leading}
+			{@render leading()}
+		{/if}
 		{#if supersetCue}
 			<p class="live-session-superset-cue">{supersetCue}</p>
 		{/if}
@@ -219,12 +238,18 @@
 	</footer>
 {:else}
 	<div
+		bind:this={stickyEl}
 		class="live-sticky-actions sticky-actions"
 		class:live-sticky-actions--end={showFinish}
 		class:live-sticky-actions--rest={showRest}
 		class:live-sticky-actions--rest-compact={showRest && restCompact}
 		class:live-sticky-actions--rest-expanded={showRest && restExpanded}
 	>
+		{#if leading}
+			<div class="live-sticky-actions__leading">
+				{@render leading()}
+			</div>
+		{/if}
 		{#if showRest}
 			{@render restStrip()}
 		{/if}

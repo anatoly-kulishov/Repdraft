@@ -107,10 +107,6 @@
 		padding-bottom: 0;
 	}
 
-	.live-mobile-actions .live-finish-coachmark {
-		margin-bottom: 0;
-	}
-
 	.live-sticky-actions.sticky-actions {
 		position: fixed;
 		inset-inline: 0;
@@ -125,6 +121,22 @@
 		transform: translateZ(0);
 		-webkit-backface-visibility: hidden;
 		box-shadow: var(--shadow-float-top);
+	}
+
+	/* Finish coachmark lives inside the fixed sticky so ResizeObserver includes it. */
+	.live-sticky-actions__leading {
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+		padding-inline: 0.15rem;
+	}
+
+	.live-sticky-actions__leading:empty {
+		display: none;
+	}
+
+	.live-sticky-actions .live-finish-coachmark {
+		margin: 0;
 	}
 }
 
@@ -312,8 +324,9 @@
 }
 
 /*
- * Live sticky height map (single source of truth; removed from catalog.css).
- * Coachmark adds ~3.75rem on top of the matching rest/end base (not last-wins).
+ * Live sticky height fallback before ResizeObserver writes an inline value
+ * (see liveStickyHeight.ts). Coachmark is inside the sticky bar now, so
+ * measure includes it; these tokens cover rest/end only.
  */
 body:has(.live-sticky-actions) {
 	--sticky-actions-h: 5.75rem;
@@ -337,32 +350,6 @@ body:has(.live-sticky-actions--rest.live-sticky-actions--end) {
 
 body:has(.live-sticky-actions--rest-expanded.live-sticky-actions--end) {
 	--sticky-actions-h: 13rem;
-}
-
-body:has(.live-sticky-actions):has(.live-finish-coachmark--mobile) {
-	--sticky-actions-h: 9.5rem;
-}
-
-body:has(.live-sticky-actions--end):has(.live-finish-coachmark--mobile) {
-	--sticky-actions-h: 9.5rem;
-}
-
-body:has(.live-sticky-actions--rest):has(.live-finish-coachmark--mobile) {
-	--sticky-actions-h: 13.5rem;
-}
-
-body:has(.live-sticky-actions--rest-expanded):has(.live-finish-coachmark--mobile) {
-	--sticky-actions-h: 16.75rem;
-}
-
-body:has(.live-sticky-actions--rest.live-sticky-actions--end):has(.live-finish-coachmark--mobile) {
-	--sticky-actions-h: 13.5rem;
-}
-
-body:has(
-	.live-sticky-actions--rest-expanded.live-sticky-actions--end
-):has(.live-finish-coachmark--mobile) {
-	--sticky-actions-h: 16.75rem;
 }
 
 @media (max-width: 767px) {
@@ -3834,6 +3821,33 @@ button.live-panel-thumb {
 	width: 100%;
 }
 
+/*
+ * Narrow phones (360): Discard becomes icon-only so Next/Finish own the primary column.
+ * Hit target stays ≥48 via min-height/min-width on the button.
+ */
+@media (max-width: 360px) {
+	.live-sticky-actions .live-session-pair {
+		grid-template-columns: 3rem minmax(0, 1fr);
+		gap: 0.5rem;
+	}
+
+	.live-sticky-actions .live-session-discard-btn {
+		padding-inline: 0;
+	}
+
+	.live-sticky-actions .live-session-discard-btn__label {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+		border: 0;
+	}
+}
+
 .live-session-pair__btn {
 	box-sizing: border-box;
 	display: inline-flex;
@@ -3989,7 +4003,7 @@ button.live-panel-thumb {
 }
 
 .live-desktop-actions {
-	/* Tablet+ - under the active exercise panel (not under nav). */
+	/* Desktop only - tablet 768-1023 keeps the mobile sticky (no dual CTA). */
 	display: none;
 	flex-wrap: wrap;
 	align-items: center;
@@ -3998,7 +4012,7 @@ button.live-panel-thumb {
 	padding-top: 0.15rem;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
 	.live-desktop-actions {
 		display: flex;
 	}

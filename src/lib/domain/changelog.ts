@@ -14,6 +14,21 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.32.10',
+		highlights: {
+			ru: [
+				'Высота нижней панели в Live считается по факту: подходы не прячутся под кнопками',
+				'На узком экране «Сбросить» сжато в иконку, место отдано «Далее» и «Завершить»',
+				'На планшете одна панель действий, без дубля Finish'
+			],
+			en: [
+				'Live bottom bar height is measured so sets stay clear of the actions',
+				'On narrow phones Discard shrinks to an icon so Next and Finish keep the primary column',
+				'Tablets show one action bar, without a duplicate Finish'
+			]
+		}
+	},
+	{
 		version: '0.32.9',
 		highlights: {
 			ru: [
