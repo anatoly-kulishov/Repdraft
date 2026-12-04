@@ -1,6 +1,10 @@
 import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { NotebookPen, Smartphone, UserRound } from 'lucide-react-native';
+import {
+	NotePencil,
+	DeviceMobile,
+	User as UserRound
+} from 'phosphor-react-native';
 import { Panel } from '../components/Panel';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { useLocale } from '../state/locale';
@@ -18,8 +22,8 @@ export function HomeGuestPanel({ onCreate, onSignIn }: Props) {
 	const colors = useAppColors();
 	const styles = useMemo(() => makeStyles(colors), [colors]);
 	const points = [
-		{ icon: NotebookPen, text: tt('home.guestPointLog') },
-		{ icon: Smartphone, text: tt('home.guestPointLocal') },
+		{ icon: NotePencil, text: tt('home.guestPointLog') },
+		{ icon: DeviceMobile, text: tt('home.guestPointLocal') },
 		{ icon: UserRound, text: tt('home.guestPointSync') }
 	];
 
@@ -30,7 +34,7 @@ export function HomeGuestPanel({ onCreate, onSignIn }: Props) {
 			<Text style={styles.meta}>{tt('home.guestTrainLead')}</Text>
 			{points.map(({ icon: Icon, text }) => (
 				<View key={text} style={styles.point}>
-					<Icon color={colors.muted} size={18} strokeWidth={2.25} />
+					<Icon color={colors.muted} size={18} weight="bold" />
 					<Text style={styles.pointText}>{text}</Text>
 				</View>
 			))}

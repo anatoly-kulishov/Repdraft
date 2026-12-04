@@ -117,7 +117,8 @@ function makeStyles(colors: ColorPalette) {
 			paddingTop: space.lg,
 			paddingHorizontal: space.page
 		},
-		wrap: { gap: space.xl + space.xs, paddingBottom: space.sm },
+		/* Web `.home-dashboard` gap ≈ 1.35rem on phone. */
+		wrap: { gap: 22, paddingBottom: space.sm },
 		syncBanner: {
 			backgroundColor: colors.accentDim,
 			borderColor: colors.accent

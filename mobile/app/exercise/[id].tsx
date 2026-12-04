@@ -1,5 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Heart } from 'lucide-react-native';
+import {
+	Heart
+} from 'phosphor-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { lastPerformance, recentExerciseLogs } from '@repdraft/domain/session';
@@ -105,8 +107,7 @@ export default function ExerciseDetailScreen() {
 				<Heart
 					color={bookmarked ? colors.accent : colors.text}
 					size={20}
-					strokeWidth={2}
-					fill={bookmarked ? colors.accent : 'transparent'}
+					weight={bookmarked ? 'fill' : 'bold'}
 				/>
 					<Text
 						style={[

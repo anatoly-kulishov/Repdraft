@@ -31,7 +31,11 @@ import {
 	HOME_KIT_OPTIONAL_GROUPS,
 	type HomeKitOptionalId
 } from '@repdraft/domain/homeKit';
-import { ArrowLeft, Check, X } from 'lucide-react-native';
+import {
+	ArrowLeft,
+	Check,
+	X
+} from 'phosphor-react-native';
 import { BottomSheet } from './BottomSheet';
 import { PrimaryButton } from './PrimaryButton';
 import { useLocale } from '../state/locale';
@@ -173,7 +177,7 @@ export function IntakeStepper({ open, mode = 'first', onFinished }: Props) {
 				accessibilityState={{ selected: active }}
 			>
 				<Text style={[styles.optionText, active && styles.optionTextActive]}>{label}</Text>
-				{active ? <Check size={18} color={colors.accentText} strokeWidth={2.5} /> : null}
+				{active ? <Check size={18} color={colors.accentText} weight="bold" /> : null}
 			</Pressable>
 		);
 	}
@@ -195,7 +199,7 @@ export function IntakeStepper({ open, mode = 'first', onFinished }: Props) {
 						accessibilityRole="button"
 						accessibilityLabel={tt('intake.back')}
 					>
-						<ArrowLeft size={20} color={colors.text} strokeWidth={2.25} />
+						<ArrowLeft size={20} color={colors.text} weight="bold" />
 					</Pressable>
 				) : (
 					<View style={styles.toolSlot} />
@@ -209,7 +213,7 @@ export function IntakeStepper({ open, mode = 'first', onFinished }: Props) {
 					accessibilityRole="button"
 					accessibilityLabel={tt('intake.skip')}
 				>
-					<X size={20} color={colors.muted} strokeWidth={2.25} />
+					<X size={20} color={colors.muted} weight="bold" />
 				</Pressable>
 			</View>
 			<View style={styles.progressTrack}>

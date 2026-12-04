@@ -1,7 +1,11 @@
 import { useCallback, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 import { useFocusEffect } from 'expo-router';
-import { ClipboardList, Dumbbell, Home } from 'lucide-react-native';
+import {
+	ClipboardText,
+	Barbell as Dumbbell,
+	House
+} from 'phosphor-react-native';
 import type { AthleteProfile } from '@repdraft/domain/athleteProfile';
 import { formatHomeKitSummary, type HomeKitOptionalId } from '@repdraft/domain/homeKit';
 import { HomeKitSheet } from '../../src/components/HomeKitSheet';
@@ -54,7 +58,7 @@ export default function SettingsTrainingScreen() {
 			>
 				<SettingsGroup hint={tt('place.hint')}>
 					<SettingsRow
-						icon={Home}
+						icon={House}
 						label={tt('place.row')}
 						value={tt(athlete?.trainingPlace === 'home' ? 'place.home' : 'place.gym')}
 						onPress={() => {
@@ -76,7 +80,7 @@ export default function SettingsTrainingScreen() {
 						/>
 					) : null}
 					<SettingsRow
-						icon={ClipboardList}
+						icon={ClipboardText}
 						label={tt('intake.profileRow')}
 						value={
 							athlete?.intakeCompletedAt ? tt('intake.profileDone') : tt('intake.profileEmpty')

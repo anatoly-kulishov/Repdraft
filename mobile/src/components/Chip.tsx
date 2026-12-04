@@ -38,7 +38,7 @@ function makeStyles(colors: ColorPalette) {
 			paddingHorizontal: space.md,
 			borderRadius: radius.pill,
 			borderWidth: 1,
-			borderColor: colors.border,
+			borderColor: colors.borderGlass,
 			backgroundColor: colors.panel
 		},
 		chipOn: {
@@ -49,7 +49,8 @@ function makeStyles(colors: ColorPalette) {
 			color: colors.muted,
 			fontSize: 15,
 			fontWeight: '600',
-			fontFamily: fontFamily.semibold
+			fontFamily: fontFamily.semibold,
+			letterSpacing: -0.2
 		},
 		textOn: {
 			color: colors.accentText,

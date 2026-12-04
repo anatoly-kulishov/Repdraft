@@ -1,19 +1,19 @@
 import { useRouter } from 'expo-router';
 import {
 	BookOpen,
-	ClipboardList,
-	Dumbbell,
+	ClipboardText,
+	Barbell as Dumbbell,
 	Flame,
-	History,
-	Library,
+	ClockCounterClockwise,
+	Books,
 	Play,
-	Search,
-	Sparkles,
+	MagnifyingGlass,
+	Sparkle,
 	Timer,
-	TrendingUp,
-	Upload,
+	TrendUp,
+	UploadSimple,
 	Users
-} from 'lucide-react-native';
+} from 'phosphor-react-native';
 import { useMemo, useState } from 'react';
 import {
 	FlatList,
@@ -39,14 +39,14 @@ const ICON_MAP: Record<ArticleCoverIcon, React.ElementType> = {
 	timer: Timer,
 	dumbbell: Dumbbell,
 	play: Play,
-	'clipboard-list': ClipboardList,
-	library: Library,
+	'clipboard-list': ClipboardText,
+	library: Books,
 	flame: Flame,
-	history: History,
-	sparkles: Sparkles,
+	history: ClockCounterClockwise,
+	sparkles: Sparkle,
 	users: Users,
-	chart: TrendingUp,
-	upload: Upload
+	chart: TrendUp,
+	upload: UploadSimple
 };
 
 const TONE_COLORS: Record<string, { bg: string; text: string }> = {
@@ -91,7 +91,7 @@ export default function ArticlesScreen() {
 			<Text style={styles.pageTitle}>{tt('articles.title')}</Text>
 			<Text style={styles.lead}>{tt('articles.lead')}</Text>
 			<View style={styles.searchWrap}>
-				<Search size={18} color={colors.muted} />
+				<MagnifyingGlass size={18} color={colors.muted} />
 				<TextInput
 					style={styles.input}
 					placeholder={tt('articles.search')}
@@ -131,7 +131,7 @@ function ArticleRow({ article, onPress }: { article: Article; onPress: () => voi
 			accessibilityRole="button"
 		>
 			<View style={[styles.iconWrap, { backgroundColor: tone.bg }]}>
-				<Icon size={22} color={tone.text} strokeWidth={2} />
+				<Icon size={22} color={tone.text} weight="bold" />
 			</View>
 			<View style={styles.rowBody}>
 				<Text style={styles.rowTitle} numberOfLines={1}>

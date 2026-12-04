@@ -1,7 +1,11 @@
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ArrowLeft, HelpCircle, Settings } from 'lucide-react-native';
+import {
+	ArrowLeft,
+	Question,
+	GearSix
+} from 'phosphor-react-native';
 import { useLocale } from '../state/locale';
 import { useAppColors } from '../state/theme';
 import { fontFamily, space, touchMin, type ColorPalette } from '../theme';
@@ -28,7 +32,7 @@ export function ClientsHeader({ onBack, onHelp, onSettings }: Props) {
 				style={({ pressed }) => [styles.icon, pressed && styles.pressed]}
 				onPress={onBack}
 			>
-				<ArrowLeft color={colors.text} size={24} strokeWidth={2} />
+				<ArrowLeft color={colors.text} size={24} weight="bold" />
 			</Pressable>
 			<Text style={styles.title} numberOfLines={1}>
 				{tt('coach.pageTitle')}
@@ -41,7 +45,7 @@ export function ClientsHeader({ onBack, onHelp, onSettings }: Props) {
 					style={({ pressed }) => [styles.icon, pressed && styles.pressed]}
 					onPress={onHelp}
 				>
-					<HelpCircle color={colors.muted} size={24} strokeWidth={1.75} />
+					<Question color={colors.muted} size={24} weight="regular" />
 				</Pressable>
 				<Pressable
 					accessibilityRole="button"
@@ -50,7 +54,7 @@ export function ClientsHeader({ onBack, onHelp, onSettings }: Props) {
 					style={({ pressed }) => [styles.icon, pressed && styles.pressed]}
 					onPress={onSettings}
 				>
-					<Settings color={colors.muted} size={24} strokeWidth={1.75} />
+					<GearSix color={colors.muted} size={24} weight="regular" />
 				</Pressable>
 			</View>
 		</View>

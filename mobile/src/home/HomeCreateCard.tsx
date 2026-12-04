@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Plus } from 'lucide-react-native';
+import {
+	Plus
+} from 'phosphor-react-native';
 import { useLocale } from '../state/locale';
 import { useAppColors } from '../state/theme';
 import { fontFamily, radius, space, touchMin, type ColorPalette } from '../theme';
@@ -12,7 +14,7 @@ type Props = {
 };
 
 /**
- * Home without plans used to be a dead end: only the "recent" placeholder text.
+ * House without plans used to be a dead end: only the "recent" placeholder text.
  * Web shows a create hero here, so the phone does the same (same copy keys).
  */
 export function HomeCreateCard({ firstTime, onCreate }: Props) {
@@ -33,7 +35,7 @@ export function HomeCreateCard({ firstTime, onCreate }: Props) {
 				onPress={onCreate}
 				style={({ pressed }) => [styles.cta, pressed && styles.pressed]}
 			>
-				<Plus color={colors.accentInk} size={18} strokeWidth={2.5} />
+				<Plus color={colors.accentInk} size={18} weight="bold" />
 				<Text style={styles.ctaText}>{tt('workouts.create')}</Text>
 			</Pressable>
 		</View>

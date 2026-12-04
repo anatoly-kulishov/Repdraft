@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Star } from 'lucide-react-native';
+import {
+	Star
+} from 'phosphor-react-native';
 import { SESSION_RATING_VALUES, type SessionRating } from '@repdraft/domain/sessionRating';
 import { useLocale } from '../state/locale';
 import { useAppColors } from '../state/theme';
@@ -63,7 +65,7 @@ export function SessionRatingPanel({
 							<Star
 								size={26}
 								color={active ? colors.accentText : colors.mutedSoft}
-								fill={active ? colors.accentText : 'none'}
+								weight={active ? 'fill' : 'regular'}
 							/>
 						</Pressable>
 					);

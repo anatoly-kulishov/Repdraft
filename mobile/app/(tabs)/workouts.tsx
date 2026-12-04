@@ -1,8 +1,8 @@
-import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { useFocusEffect, useNavigation, useRouter } from 'expo-router';
+import { useCallback, useLayoutEffect, useMemo, useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
-import { ChevronRight, Clock, Plus, SlidersHorizontal, Sparkles } from 'lucide-react-native';
+import { CaretRight, Clock, Plus, FadersHorizontal } from 'phosphor-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { proFromAppMetadata } from '@repdraft/domain/entitlement';
 import { buildDemoPlan } from '@repdraft/domain/onboarding';
@@ -10,6 +10,7 @@ import {
 	collectPlanTargetFacets,
 	createEmptyDraft,
 	duplicatePlan,
+	planExerciseSlotCount,
 	planHasTarget,
 	planTargetSummary,
 	resolveHomeNextPlan,
@@ -36,10 +37,11 @@ import { readPlanOrder, writePlanOrder } from '../../src/live/planOrder';
 import { plansRepo } from '../../src/storage/plansRepo';
 import { sessionsRepo } from '../../src/storage/sessionsRepo';
 import { deletePlanRemote, pushPlan } from '../../src/sync/cloudSync';
-import { fontFamily, radius, space, touchMin, type, type ColorPalette } from '../../src/theme';
+import { fontFamily, radius, space, touchMin, type ColorPalette } from '../../src/theme';
 
 export default function WorkoutsTab() {
 	const router = useRouter();
+	const navigation = useNavigation();
 	const { locale, tt } = useLocale();
 	const colors = useAppColors();
 	const styles = useMemo(() => makeStyles(colors), [colors]);
@@ -54,9 +56,26 @@ export default function WorkoutsTab() {
 	const [muscleFilter, setMuscleFilter] = useState('');
 	const [muscleSheetOpen, setMuscleSheetOpen] = useState(false);
 	const [isPro, setIsPro] = useState(false);
+	const [signedIn, setSignedIn] = useState(false);
 	const [recognizeOpen, setRecognizeOpen] = useState(false);
 	const [cycle, setCycle] = useState<Mesocycle | null>(null);
 	const [cycleSessions, setCycleSessions] = useState<WorkoutSession[]>([]);
+
+	useLayoutEffect(() => {
+		navigation.setOptions({
+			headerRight: () => (
+				<Pressable
+					accessibilityRole="button"
+					accessibilityLabel={tt('workouts.openHistory')}
+					hitSlop={8}
+					onPress={() => router.push('/history')}
+					style={({ pressed }) => [styles.headerIconBtn, pressed && styles.pressed]}
+				>
+					<Clock color={colors.text} size={20} weight="bold" />
+				</Pressable>
+			)
+		});
+	}, [navigation, router, tt, colors.text, styles.headerIconBtn, styles.pressed]);
 
 	const reload = useCallback(async () => {
 		const [list, sessions, order, pinned, storedCycle] = await Promise.all([
@@ -81,12 +100,15 @@ export default function WorkoutsTab() {
 		const sb = getSupabase();
 		if (sb) {
 			const { data } = await sb.auth.getSession();
+			const user = data.session?.user ?? null;
+			setSignedIn(Boolean(user));
 			const metaPro = proFromAppMetadata(
-				data.session?.user?.app_metadata as Record<string, unknown> | undefined
+				user?.app_metadata as Record<string, unknown> | undefined
 			).pro;
 			const remote = await fetchBillingStatus();
 			setIsPro(remote?.pro ?? metaPro);
 		} else {
+			setSignedIn(false);
 			setIsPro(false);
 		}
 		setLoading(false);
@@ -190,7 +212,6 @@ export default function WorkoutsTab() {
 		[filteredPlans, plansVisibleLimit]
 	);
 	const filtersActive = searchQuery.trim().length > 0 || muscleFilter !== '';
-	const searchActive = searchQuery.trim().length > 0;
 	const hasPlans = plans.length > 0;
 
 	const cycleWeeks = useMemo(
@@ -227,7 +248,9 @@ export default function WorkoutsTab() {
 				keyExtractor={(item) => item.id}
 				ListHeaderComponent={
 					<View style={styles.headerWrap}>
-						<Text style={styles.leadHint}>{tt('workouts.lead')}</Text>
+						<Text style={styles.leadHint}>
+							{signedIn ? tt('workouts.cloud') : tt('workouts.local')}
+						</Text>
 						{cycle && cycleNow ? (
 							<Pressable
 								accessibilityRole="button"
@@ -235,6 +258,7 @@ export default function WorkoutsTab() {
 								onPress={() => router.push('/cycle')}
 								style={({ pressed }) => [
 									styles.cycleCard,
+									styles.cycleCardAccent,
 									pressed && styles.pressed
 								]}
 							>
@@ -258,191 +282,169 @@ export default function WorkoutsTab() {
 										{tt('cycle.cardMeta', { done: cycleDone, planned: cyclePlanned })}
 									</Text>
 								</View>
-								<ChevronRight color={colors.mutedSoft} size={18} strokeWidth={2.2} />
+								<CaretRight color={colors.mutedSoft} size={16} weight="bold" />
 							</Pressable>
 						) : (
 							<Pressable
 								accessibilityRole="button"
-								accessibilityLabel={tt('cycle.cardEmptyTitle')}
+								accessibilityLabel={tt('cycle.open')}
 								onPress={() => router.push('/cycle')}
-								style={({ pressed }) => [
-									styles.cycleCard,
-									pressed && styles.pressed
-								]}
+								style={({ pressed }) => [styles.cycleCard, pressed && styles.pressed]}
 							>
 								<View style={styles.cycleCardMain}>
 									<Text style={styles.cycleCardKicker}>{tt('cycle.cardTitle')}</Text>
 									<Text style={styles.cycleCardName}>{tt('cycle.cardEmptyTitle')}</Text>
 									<Text style={styles.cycleCardMeta}>{tt('cycle.cardEmptyHint')}</Text>
 								</View>
-								<ChevronRight color={colors.mutedSoft} size={18} strokeWidth={2.2} />
+								<CaretRight color={colors.mutedSoft} size={16} weight="bold" />
 							</Pressable>
 						)}
-						<Pressable
-							accessibilityRole="button"
-							accessibilityLabel={tt('programs.title')}
-							onPress={() => router.push('/programs')}
-							style={({ pressed }) => [
-								styles.programsCard,
-								pressed && styles.pressed
-							]}
-						>
-							<View style={styles.cycleCardHead}>
-								<Text style={styles.cycleCardKicker}>
-									{tt('programs.hubEntryKicker')}
-								</Text>
-								<ChevronRight color={colors.muted} size={18} strokeWidth={2} />
-							</View>
-							<Text style={styles.cycleCardName}>{tt('programs.title')}</Text>
-							<Text style={styles.cycleCardMeta}>{tt('programs.hubEntryHint')}</Text>
-						</Pressable>
-						<Pressable
-							accessibilityRole="button"
-							accessibilityLabel={tt('workouts.openHistory')}
-							onPress={() => router.push('/history')}
-							style={({ pressed }) => [styles.historyLink, pressed && styles.pressed]}
-						>
-							<Clock color={colors.muted} size={18} strokeWidth={2.2} />
-							<Text style={styles.historyLinkText}>{tt('workouts.openHistory')}</Text>
-							<ChevronRight color={colors.mutedSoft} size={18} strokeWidth={2.2} />
-						</Pressable>
 						{hasPlans ? (
-							<View style={styles.filterRow}>
-								<TextInput
-									value={searchQuery}
-									onChangeText={(v) => {
-										setSearchQuery(v);
-										setPlansVisibleLimit(PLANS_PAGE_SIZE);
-									}}
-									placeholder={tt('workouts.searchPh')}
-									placeholderTextColor={colors.muted}
-									style={styles.search}
-									autoCapitalize="none"
-									autoCorrect={false}
-									clearButtonMode="while-editing"
-								/>
-								<Pressable
-									accessibilityRole="button"
-									accessibilityLabel={tt('workouts.muscleFilter')}
-									style={({ pressed }) => [
-										styles.filterBtn,
-										(muscleFilter || searchQuery.trim()) && styles.filterBtnActive,
-										pressed && styles.pressed
-									]}
-									onPress={() => setMuscleSheetOpen(true)}
-								>
-									<SlidersHorizontal color={colors.text} size={20} strokeWidth={2} />
-								</Pressable>
+							<View style={styles.searchBlock}>
+								<View style={styles.filterRow}>
+									<TextInput
+										value={searchQuery}
+										onChangeText={(v) => {
+											setSearchQuery(v);
+											setPlansVisibleLimit(PLANS_PAGE_SIZE);
+										}}
+										placeholder={tt('workouts.searchPh')}
+										placeholderTextColor={colors.muted}
+										style={styles.search}
+										autoCapitalize="none"
+										autoCorrect={false}
+										clearButtonMode="while-editing"
+									/>
+									{muscleFacets.length > 0 ? (
+										<Pressable
+											accessibilityRole="button"
+											accessibilityLabel={tt('workouts.muscleFilter')}
+											style={({ pressed }) => [
+												styles.filterBtn,
+												Boolean(muscleFilter) && styles.filterBtnActive,
+												pressed && styles.pressed
+											]}
+											onPress={() => setMuscleSheetOpen(true)}
+										>
+											<FadersHorizontal color={colors.text} size={20} weight="bold" />
+											{muscleFilter ? <View style={styles.filterDot} /> : null}
+										</Pressable>
+									) : null}
+								</View>
+								{filtersActive && filteredPlans.length > 0 ? (
+									<Text style={styles.matchCount}>
+										{tt('workouts.plansMatches', { n: filteredPlans.length })}
+									</Text>
+								) : null}
 							</View>
-						) : null}
-						{filtersActive ? (
-							<Pressable accessibilityRole="button" style={styles.clearFiltersRow} onPress={clearFilters}>
-								<Text style={styles.clearFiltersText}>{tt('workouts.historyClearFiltersAria')}</Text>
-							</Pressable>
-						) : null}
-						{hasPlans ? (
-							<PrimaryButton
-								label={tt('workouts.quick')}
-								variant="secondary"
-								onPress={() => void quickStart()}
-							/>
 						) : null}
 					</View>
 				}
 				ListEmptyComponent={
 					<View>
-						<EmptyState
-							title={searchActive ? tt('builder.noMatches') : tt('workouts.emptyTitle')}
-							description={searchActive ? undefined : tt('workouts.emptyDesc')}
-							actionLabel={searchActive ? undefined : tt('workouts.create')}
-							onAction={searchActive ? undefined : () => void createBlank()}
-						/>
-						{!searchActive && isPro ? (
-							<View style={styles.emptyRecognize}>
-								<PrimaryButton
-									label={tt('recognize.cta')}
-									variant="ghost"
-									onPress={() => setRecognizeOpen(true)}
+						{hasPlans && filtersActive ? (
+							<EmptyState
+								title={tt('workouts.plansFilterEmptyTitle')}
+								description={tt('workouts.plansFilterEmptyDesc')}
+								actionLabel={tt('catalog.reset')}
+								onAction={clearFilters}
+							/>
+						) : (
+							<>
+								<EmptyState
+									title={tt('workouts.emptyTitle')}
+									description={tt('workouts.emptyDesc')}
+									actionLabel={tt('workouts.create')}
+									onAction={() => void createBlank()}
 								/>
-							</View>
-						) : null}
+								{isPro ? (
+									<View style={styles.emptyRecognize}>
+										<PrimaryButton
+											label={tt('recognize.cta')}
+											variant="ghost"
+											onPress={() => setRecognizeOpen(true)}
+										/>
+									</View>
+								) : (
+									<View style={styles.emptyRecognize}>
+										<PrimaryButton
+											label={tt('workouts.quick')}
+											variant="secondary"
+											onPress={() => void quickStart()}
+										/>
+									</View>
+								)}
+							</>
+						)}
 					</View>
 				}
 				onEndReached={loadMorePlans}
 				onEndReachedThreshold={0.5}
 				contentContainerStyle={[styles.list, { paddingBottom: tabPad }]}
-				renderItem={({ item }) => (
-					<SwipeableRow
-						style={[styles.rowShell, next?.id === item.id && styles.rowShellNext]}
-						deleteLabel={tt('workouts.delete')}
-						onDelete={() => confirmDelete(item)}
-					>
-						<Pressable
-							accessibilityRole="button"
-							style={({ pressed }) => [
-								styles.row,
-								next?.id === item.id && styles.rowNext,
-								pressed && styles.pressed
-							]}
-							onPress={() => router.push(`/plan/${item.id}`)}
-							onLongPress={() => {
-								Alert.alert(item.name || tt('workouts.duplicate'), undefined, [
-									{ text: tt('common.cancel'), style: 'cancel' },
-									{
-										text: tt('workouts.pinNext'),
-										onPress: () => {
-											void writeHomeNextPlanId(item.id).then(() => {
-												Alert.alert(
-													tt('common.ok'),
-													tt('home.setNextPlanDone', {
-														name: item.name || tt('workouts.duplicate')
-													})
-												);
-												return reload();
-											});
-										}
-									},
-									{ text: tt('workouts.duplicate'), onPress: () => void duplicate(item) },
-									{ text: tt('builder.moveUp'), onPress: () => void movePlan(item, -1) },
-									{ text: tt('builder.moveDown'), onPress: () => void movePlan(item, 1) }
-								]);
-							}}
+				ItemSeparatorComponent={() => <View style={styles.rowGap} />}
+				renderItem={({ item }) => {
+					const muscles = planTargetSummary(item, indexById, locale);
+					const isNext = next?.id === item.id;
+					const slots = planExerciseSlotCount(item);
+					return (
+						<SwipeableRow
+							style={[styles.rowShell, isNext && styles.rowShellNext]}
+							deleteLabel={tt('workouts.delete')}
+							onDelete={() => confirmDelete(item)}
 						>
-							<View style={styles.rowBody}>
-								{next?.id === item.id ? (
-									<Text style={styles.nextBadge}>{tt('workouts.nextBadge')}</Text>
-								) : null}
-								<Text style={styles.rowTitle} numberOfLines={2}>
-									{item.name || '-'}
-								</Text>
-								<Text style={styles.rowMeta} numberOfLines={1}>
-									{item.exercises.length} {tt('common.exercises')}
-									{(() => {
-										const summary = planTargetSummary(item, indexById, locale);
-										return summary ? ` · ${summary}` : '';
-									})()}
-								</Text>
-							</View>
-							<ChevronRight color={colors.muted} size={18} strokeWidth={2.25} />
-						</Pressable>
-					</SwipeableRow>
-				)}
-				ListFooterComponent={
-					<Pressable
-						accessibilityRole="button"
-						style={({ pressed }) => [styles.aiRow, pressed && styles.pressed]}
-						onPress={() => router.push('/ai')}
-					>
-						<Sparkles color={colors.muted} size={18} strokeWidth={2.25} />
-						<Text style={styles.aiRowText}>{tt('ai.open')}</Text>
-						<ChevronRight color={colors.muted} size={16} strokeWidth={2.25} />
-					</Pressable>
-				}
+							<Pressable
+								accessibilityRole="button"
+								style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+								onPress={() => router.push(`/plan/${item.id}`)}
+								onLongPress={() => {
+									Alert.alert(item.name || tt('workouts.duplicate'), undefined, [
+										{ text: tt('common.cancel'), style: 'cancel' },
+										{
+											text: tt('workouts.pinNext'),
+											onPress: () => {
+												void writeHomeNextPlanId(item.id).then(() => {
+													Alert.alert(
+														tt('common.ok'),
+														tt('home.setNextPlanDone', {
+															name: item.name || tt('workouts.duplicate')
+														})
+													);
+													return reload();
+												});
+											}
+										},
+										{ text: tt('workouts.duplicate'), onPress: () => void duplicate(item) },
+										{ text: tt('builder.moveUp'), onPress: () => void movePlan(item, -1) },
+										{ text: tt('builder.moveDown'), onPress: () => void movePlan(item, 1) }
+									]);
+								}}
+							>
+								<View style={styles.rowBody}>
+									<Text style={styles.rowTitle} numberOfLines={1}>
+										{item.name || '-'}
+									</Text>
+									<Text style={styles.rowMeta} numberOfLines={2}>
+										{muscles || ' '}
+									</Text>
+									<View style={styles.rowMetaRow}>
+										<Text style={styles.rowMeta}>
+											{tt('workouts.exCount', { n: slots })}
+										</Text>
+										{isNext ? (
+											<Text style={styles.nextBadge}>{tt('home.nextPlanBadge')}</Text>
+										) : null}
+									</View>
+								</View>
+								<CaretRight color={colors.muted} size={16} weight="bold" />
+							</Pressable>
+						</SwipeableRow>
+					);
+				}}
 			/>
 			{hasPlans ? (
 				<Pressable
 					accessibilityRole="button"
-					accessibilityLabel={tt('workouts.create')}
+					accessibilityLabel={tt('workouts.newWorkout')}
 					onPress={() => void createBlank()}
 					style={({ pressed }) => [
 						styles.fabWrap,
@@ -456,7 +458,7 @@ export default function WorkoutsTab() {
 						end={{ x: 1, y: 0 }}
 						style={styles.fab}
 					>
-						<Plus color={colors.accentInk} size={26} strokeWidth={2.5} />
+						<Plus color={colors.accentInk} size={26} weight="bold" />
 					</LinearGradient>
 				</Pressable>
 			) : null}
@@ -485,27 +487,46 @@ function makeStyles(colors: ColorPalette) {
 		flexList: { flex: 1 },
 		list: {
 			flexGrow: 1,
-			paddingTop: space.md,
-			paddingHorizontal: space.page,
-			gap: space.sm
+			paddingTop: space.sm,
+			paddingHorizontal: space.page
 		},
-		headerWrap: { gap: space.md, paddingBottom: space.sm },
-		leadHint: { ...type.meta, color: colors.muted },
+		headerWrap: { paddingBottom: 0 },
+		headerIconBtn: {
+			minWidth: touchMin,
+			minHeight: touchMin,
+			alignItems: 'center',
+			justifyContent: 'center',
+			marginRight: space.xs
+		},
+		leadHint: {
+			minHeight: 20,
+			marginBottom: space.sm,
+			fontSize: 14,
+			lineHeight: 20,
+			fontWeight: '400',
+			fontFamily: fontFamily.regular,
+			color: colors.muted
+		},
+		/* Web `.cycle-card` + margin under card before search. */
 		cycleCard: {
 			flexDirection: 'row',
 			alignItems: 'center',
-			gap: space.md,
+			gap: 10,
 			paddingVertical: 11,
 			paddingHorizontal: 14,
+			marginBottom: 14,
 			borderRadius: radius.md,
 			borderWidth: 1,
-			borderColor: colors.accent,
+			borderColor: colors.border,
 			backgroundColor: colors.panel
+		},
+		cycleCardAccent: {
+			borderColor: colors.accent
 		},
 		cycleCardMain: {
 			flex: 1,
 			minWidth: 0,
-			gap: 2
+			gap: 3
 		},
 		cycleCardHead: {
 			flexDirection: 'row',
@@ -514,9 +535,13 @@ function makeStyles(colors: ColorPalette) {
 			gap: space.md
 		},
 		cycleCardKicker: {
-			...type.kicker,
-			color: colors.muted,
-			textTransform: 'uppercase'
+			fontSize: 12,
+			lineHeight: 16,
+			fontWeight: '600',
+			fontFamily: fontFamily.semibold,
+			letterSpacing: 0.3,
+			textTransform: 'uppercase',
+			color: colors.muted
 		},
 		cycleCardWeek: {
 			color: colors.accentText,
@@ -526,91 +551,124 @@ function makeStyles(colors: ColorPalette) {
 		},
 		cycleCardName: {
 			color: colors.text,
-			fontSize: 17,
-			fontWeight: '600',
-			fontFamily: fontFamily.semibold
-		},
-		cycleCardMeta: { ...type.meta, color: colors.muted },
-		programsCard: {
-			gap: space.xs,
-			padding: space.lg,
-			borderRadius: radius.md,
-			borderWidth: 1,
-			borderColor: colors.border,
-			backgroundColor: colors.panel
-		},
-		historyLink: {
-			flexDirection: 'row',
-			alignItems: 'center',
-			gap: space.sm,
-			minHeight: touchMin,
-			paddingHorizontal: space.lg,
-			borderRadius: radius.md,
-			borderWidth: 1,
-			borderColor: colors.border,
-			backgroundColor: colors.panel
-		},
-		historyLinkText: {
-			flex: 1,
-			color: colors.text,
 			fontSize: 15,
+			lineHeight: 20,
 			fontWeight: '600',
 			fontFamily: fontFamily.semibold
 		},
-		pressed: { opacity: 0.85 },
+		cycleCardMeta: {
+			fontSize: 13,
+			lineHeight: 18,
+			fontFamily: fontFamily.regular,
+			color: colors.muted
+		},
+		searchBlock: {
+			marginBottom: 14,
+			gap: space.xs
+		},
+		filterRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
 		search: {
 			flex: 1,
 			minHeight: touchMin,
 			borderRadius: radius.md,
 			borderWidth: 1,
-			borderColor: colors.border,
+			borderColor: colors.borderGlass,
 			backgroundColor: colors.panel,
 			color: colors.text,
 			paddingHorizontal: space.md,
 			fontSize: 16,
 			fontFamily: fontFamily.regular
 		},
+		filterBtn: {
+			minHeight: touchMin,
+			minWidth: touchMin,
+			alignItems: 'center',
+			justifyContent: 'center',
+			borderRadius: radius.control,
+			borderWidth: 1,
+			borderColor: colors.borderGlass,
+			backgroundColor: colors.panel
+		},
+		filterBtnActive: { borderColor: colors.accent, backgroundColor: colors.accentDim },
+		filterDot: {
+			position: 'absolute',
+			top: 10,
+			right: 10,
+			width: 7,
+			height: 7,
+			borderRadius: 4,
+			backgroundColor: colors.accent
+		},
+		matchCount: {
+			fontSize: 13,
+			lineHeight: 18,
+			color: colors.muted,
+			fontFamily: fontFamily.regular
+		},
+		rowGap: { height: 8 },
 		rowShell: {
 			borderRadius: radius.md,
 			borderWidth: 1,
-			borderColor: colors.border,
-			backgroundColor: colors.panel
+			borderColor: colors.borderGlass,
+			backgroundColor: colors.panel,
+			overflow: 'hidden'
 		},
-		rowShellNext: { borderColor: colors.accent, backgroundColor: colors.accentDim },
+		rowShellNext: {
+			borderColor: colors.accent
+		},
 		row: {
-			minHeight: touchMin + 8,
+			minHeight: 90,
 			backgroundColor: colors.panel,
 			paddingHorizontal: space.lg,
 			paddingVertical: space.md,
 			flexDirection: 'row',
-			alignItems: 'center',
-			gap: space.sm
+			alignItems: 'flex-start',
+			gap: space.md
 		},
-		rowBody: { flex: 1, minWidth: 0, gap: 2 },
+		rowBody: { flex: 1, minWidth: 0, gap: 2, paddingTop: 2 },
+		rowTitle: {
+			color: colors.text,
+			fontSize: 17,
+			lineHeight: 22,
+			fontWeight: '600',
+			fontFamily: fontFamily.semibold,
+			letterSpacing: -0.2
+		},
+		rowMeta: {
+			color: colors.muted,
+			fontSize: 13,
+			lineHeight: 18,
+			fontFamily: fontFamily.regular
+		},
+		rowMetaRow: {
+			flexDirection: 'row',
+			flexWrap: 'wrap',
+			alignItems: 'center',
+			gap: 6,
+			minHeight: 18,
+			marginTop: 2
+		},
 		nextBadge: {
-			alignSelf: 'flex-start',
 			color: colors.accentText,
 			backgroundColor: colors.accentDim,
 			overflow: 'hidden',
-			paddingHorizontal: 8,
+			paddingHorizontal: 7,
 			paddingVertical: 2,
-			borderRadius: radius.sm,
-			fontSize: 11,
+			borderRadius: radius.pill,
+			fontSize: 10,
 			fontWeight: '700',
 			fontFamily: fontFamily.bold,
-			marginBottom: 2
+			letterSpacing: 0.2
 		},
-		rowTitle: { color: colors.text, fontSize: 17, fontWeight: '700', fontFamily: fontFamily.bold },
-		rowMeta: { color: colors.muted, marginTop: 2, fontSize: 13, fontFamily: fontFamily.medium },
-		rowNext: { backgroundColor: colors.accentDim },
+		pressed: { opacity: 0.85 },
 		fabWrap: {
 			position: 'absolute',
-			right: space.lg,
+			right: space.page,
 			zIndex: 5
 		},
 		fab: {
-			width: touchMin + 8,
-			height: touchMin + 8,
+			width: 56,
+			height: 56,
 			borderRadius: radius.xl,
 			alignItems: 'center',
 			justifyContent: 'center',
@@ -620,41 +678,9 @@ function makeStyles(colors: ColorPalette) {
 			shadowOffset: { width: 0, height: 6 },
 			elevation: 8
 		},
-		aiRow: {
-			minHeight: touchMin,
-			backgroundColor: colors.panel,
-			borderRadius: radius.md,
-			borderWidth: 1,
-			borderColor: colors.border,
-			paddingHorizontal: space.lg,
-			flexDirection: 'row',
-			alignItems: 'center',
-			gap: space.sm,
-			marginTop: space.xs
-		},
-		aiRowText: { ...type.body, color: colors.text, flex: 1 },
 		emptyRecognize: {
 			marginHorizontal: space.md,
 			marginTop: space.sm
-		},
-		filterRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-		filterBtn: {
-			minHeight: touchMin,
-			minWidth: touchMin,
-			alignItems: 'center',
-			justifyContent: 'center',
-			borderRadius: radius.md,
-			borderWidth: 1,
-			borderColor: colors.border,
-			backgroundColor: colors.panel
-		},
-		filterBtnActive: { borderColor: colors.accent, backgroundColor: colors.accentDim },
-		clearFiltersRow: { minHeight: touchMin, justifyContent: 'center' },
-		clearFiltersText: {
-			color: colors.accentLink,
-			fontWeight: '700',
-			fontSize: 13,
-			fontFamily: fontFamily.bold
 		}
 	});
 }

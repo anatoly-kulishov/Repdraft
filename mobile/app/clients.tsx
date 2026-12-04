@@ -9,7 +9,9 @@ import {
 	TextInput,
 	View
 } from 'react-native';
-import { Users } from 'lucide-react-native';
+import {
+	Users
+} from 'phosphor-react-native';
 import { createEmptyDraft } from '@repdraft/domain/workout';
 import type { CoachAssignablePlan } from '@repdraft/domain/coach';
 import { ClientSessionSheet } from '../src/coach/ClientSessionSheet';
@@ -150,7 +152,7 @@ export default function ClientsScreen() {
 				) : coach.signedOut ? (
 					<View style={styles.emptyCard}>
 						<View style={styles.emptyIcon}>
-							<Users color={colors.accentText} size={28} strokeWidth={1.75} />
+							<Users color={colors.accentText} size={28} weight="regular" />
 						</View>
 						<Text style={styles.emptyTitle}>{tt('coach.signInTitle')}</Text>
 						<Text style={styles.emptyBody}>{tt('coach.signInLead')}</Text>
@@ -162,7 +164,7 @@ export default function ClientsScreen() {
 				) : coach.rows.length === 0 ? (
 					<View style={styles.emptyCard}>
 						<View style={styles.emptyIcon}>
-							<Users color={colors.accentText} size={28} strokeWidth={1.75} />
+							<Users color={colors.accentText} size={28} weight="regular" />
 						</View>
 						<Text style={styles.emptyTitle}>{tt('coach.emptyTitle')}</Text>
 						<Text style={styles.emptyBody}>{tt('coach.emptyBody')}</Text>

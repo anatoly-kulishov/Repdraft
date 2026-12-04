@@ -1,7 +1,12 @@
 import { useCallback, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Switch } from 'react-native';
 import { useFocusEffect } from 'expo-router';
-import { Globe, Moon, Sparkles, Sun } from 'lucide-react-native';
+import {
+	Globe,
+	Moon,
+	Sparkle,
+	Sun
+} from 'phosphor-react-native';
 import { SettingsGroup } from '../../src/profile/SettingsGroup';
 import { SettingsRow } from '../../src/profile/SettingsRow';
 import { useLocale } from '../../src/state/locale';
@@ -53,7 +58,7 @@ export default function SettingsInterfaceScreen() {
 					onPress={cycleMode}
 				/>
 				<SettingsRow
-					icon={Sparkles}
+					icon={Sparkle}
 					label={tt('settings.reduceMotion')}
 					chevron={false}
 					trailing={

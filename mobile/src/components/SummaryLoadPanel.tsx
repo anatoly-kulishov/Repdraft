@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Plus } from 'lucide-react-native';
+import {
+	Plus
+} from 'phosphor-react-native';
 import { labelCatalogZone } from '@repdraft/domain/catalogLinks';
 import {
 	WEEKLY_SETS_AIM,
@@ -39,7 +41,7 @@ function ShareRow({ label, widthPct, value, styles, action }: RowProps) {
 				<View style={[styles.barFill, { width: `${widthPct}%` }]} />
 			</View>
 			<Text style={styles.shareValue}>{value}</Text>
-			{action ? <Plus size={16} color={action.color} strokeWidth={2.25} /> : null}
+			{action ? <Plus size={16} color={action.color} weight="bold" /> : null}
 		</>
 	);
 

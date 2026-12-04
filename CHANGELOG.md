@@ -3,6 +3,18 @@
 Формат - [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии - [SemVer](https://semver.org/lang/ru/).
 Записи ведутся начиная с `0.23.1`.
 
+## [0.32.8] - 2026-12-04
+
+RN ближе к вебу: те же иконки, glass-панели и шкала главной.
+
+### Изменено
+
+- **Tab bar.** Свой floating pill как на web: inset 3px, float gap над safe-area, active на всю ячейку, иконка 22.
+- **Phosphor.** Lucide снят; табы House / Barbell / BookOpen / User.
+- **Panel / Chip / sheets.** Полупрозрачные пластины, glass-бордер, blur на iOS.
+- **Главная.** Continue-card с accent rail и compact play, прогресс и recent в веб-типографике.
+- **Тренировки.** Экран как на web: lead cloud/local, cycle-card, поиск, карточки планов; история в шапке.
+
 ## [0.32.7] - 2026-12-03
 
 Live: быстрее до веса×повторов на телефоне и понятнее «Далее».

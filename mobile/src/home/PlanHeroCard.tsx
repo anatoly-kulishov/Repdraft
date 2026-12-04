@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Play } from 'lucide-react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Play } from 'phosphor-react-native';
 import { translatePlural } from '@repdraft/i18n/messages';
 import type { WorkoutPlan, WorkoutSession } from '@repdraft/domain/types';
 import { useLocale } from '../state/locale';
@@ -24,7 +25,10 @@ type Props = {
 	onOpenPlan: (planId: string) => void;
 };
 
-/** Primary home CTA: active session first, otherwise today's plan. */
+/**
+ * Primary home CTA. Continue matches web `.home-continue-card`
+ * (accent rail + compact play orb). Next plan keeps the same rhythm.
+ */
 export function PlanHeroCard({
 	active,
 	continueMeta,
@@ -45,19 +49,20 @@ export function PlanHeroCard({
 				accessibilityRole="button"
 				accessibilityLabel={tt('home.continueWorkout')}
 				onPress={() => onContinue(planId)}
-				style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+				style={({ pressed }) => [styles.card, styles.continue, pressed && styles.pressed]}
 			>
+				<View style={styles.accentRail} />
 				<View style={styles.row}>
 					<View style={styles.body}>
-						<Text style={styles.kicker}>{tt('home.workoutInProgress')}</Text>
-						<Text style={styles.title} numberOfLines={2}>
+						<Text style={styles.eyebrow}>{tt('home.workoutInProgress')}</Text>
+						<Text style={styles.title} numberOfLines={1}>
 							{active.planName || '-'}
 						</Text>
-						<View style={styles.pills}>
-							<Pill label={continueMeta} />
-						</View>
+						<Text style={styles.meta} numberOfLines={2}>
+							{continueMeta}
+						</Text>
 					</View>
-					<HeroFab
+					<CompactPlay
 						onPress={() => onContinue(planId)}
 						colors={colors}
 						label={tt('home.continue')}
@@ -79,21 +84,23 @@ export function PlanHeroCard({
 			<View style={styles.row}>
 				<View style={styles.body}>
 					<Text style={styles.kicker}>{tt('home.planToday')}</Text>
-					<Text style={styles.title} numberOfLines={2}>
+					<Text style={styles.titleNext} numberOfLines={2}>
 						{next.name || '-'}
 					</Text>
 					{cycleBadge ? <Text style={styles.cycle}>{cycleBadge}</Text> : null}
 					<View style={styles.pills}>
-						<Pill
-							label={translatePlural(locale, 'home.pillExercises', heroMeta.exercises)}
-						/>
+						<Pill label={translatePlural(locale, 'home.pillExercises', heroMeta.exercises)} />
 						{heroMeta.minutes > 0 ? (
 							<Pill label={tt('home.pillMinutes', { n: heroMeta.minutes })} />
 						) : null}
 						{heroMeta.summary ? <Pill label={heroMeta.summary} accent /> : null}
 					</View>
 				</View>
-				<HeroFab onPress={() => onOpenPlan(next.id)} colors={colors} label={tt('home.begin')} />
+				<CompactPlay
+					onPress={() => onOpenPlan(next.id)}
+					colors={colors}
+					label={tt('home.begin')}
+				/>
 			</View>
 		</Pressable>
 	);
@@ -111,7 +118,7 @@ function Pill({ label, accent }: { label: string; accent?: boolean }) {
 	);
 }
 
-function HeroFab({
+function CompactPlay({
 	onPress,
 	colors,
 	label
@@ -120,7 +127,7 @@ function HeroFab({
 	colors: ColorPalette;
 	label: string;
 }) {
-	const styles = useMemo(() => fabStyles(colors), [colors]);
+	const styles = useMemo(() => playStyles(colors), [colors]);
 	return (
 		<Pressable
 			accessibilityRole="button"
@@ -129,12 +136,14 @@ function HeroFab({
 			hitSlop={4}
 			style={({ pressed }) => [styles.wrap, pressed && styles.pressed]}
 		>
-			<View style={styles.orb}>
-				<Play color={colors.accentInk} size={22} fill={colors.accentInk} strokeWidth={0} />
-			</View>
-			<Text style={styles.label} numberOfLines={1}>
-				{label}
-			</Text>
+			<LinearGradient
+				colors={[colors.accentGradientStart, colors.accentFill]}
+				start={{ x: 0, y: 1 }}
+				end={{ x: 1, y: 0 }}
+				style={styles.orb}
+			>
+				<Play color={colors.accentInk} size={20} weight="fill" />
+			</LinearGradient>
 		</Pressable>
 	);
 }
@@ -146,24 +155,62 @@ function makeStyles(colors: ColorPalette) {
 			borderRadius: radius.md,
 			borderWidth: 1,
 			borderColor: colors.border,
-			padding: space.lg,
-			gap: space.sm
+			paddingVertical: space.lg,
+			paddingHorizontal: space.lg,
+			overflow: 'hidden'
 		},
-		row: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
-		body: { flex: 1, gap: space.sm },
-		kicker: {
+		continue: {
+			paddingLeft: space.lg + 4
+		},
+		accentRail: {
+			position: 'absolute',
+			left: 0,
+			top: 10,
+			bottom: 10,
+			width: 3,
+			borderRadius: 999,
+			backgroundColor: colors.accent
+		},
+		row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+		body: { flex: 1, minWidth: 0, gap: 4 },
+		eyebrow: {
 			fontSize: 12,
 			lineHeight: 16,
-			fontWeight: '400',
-			fontFamily: fontFamily.regular,
-			color: colors.mutedSoft
+			fontWeight: '600',
+			fontFamily: fontFamily.semibold,
+			letterSpacing: 0.1,
+			color: colors.accentText
+		},
+		kicker: {
+			fontSize: 13,
+			lineHeight: 17,
+			fontWeight: '500',
+			fontFamily: fontFamily.medium,
+			letterSpacing: -0.1,
+			color: colors.muted
 		},
 		title: {
 			color: colors.text,
-			fontSize: 22,
-			lineHeight: 28,
-			fontWeight: '700',
-			fontFamily: fontFamily.bold
+			fontSize: 17,
+			lineHeight: 22,
+			fontWeight: '600',
+			fontFamily: fontFamily.semibold,
+			letterSpacing: -0.2
+		},
+		titleNext: {
+			color: colors.text,
+			fontSize: 17,
+			lineHeight: 22,
+			fontWeight: '600',
+			fontFamily: fontFamily.semibold,
+			letterSpacing: -0.3
+		},
+		meta: {
+			marginTop: 2,
+			color: colors.muted,
+			fontSize: 13,
+			lineHeight: 18,
+			fontFamily: fontFamily.regular
 		},
 		cycle: {
 			color: colors.accentText,
@@ -172,7 +219,7 @@ function makeStyles(colors: ColorPalette) {
 			fontWeight: '600',
 			fontFamily: fontFamily.semibold
 		},
-		pills: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+		pills: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: 4 },
 		pressed: { opacity: 0.85 }
 	});
 }
@@ -197,35 +244,26 @@ function pillStyles(colors: ColorPalette) {
 	});
 }
 
-function fabStyles(colors: ColorPalette) {
+function playStyles(colors: ColorPalette) {
 	return StyleSheet.create({
 		wrap: {
 			alignItems: 'center',
 			justifyContent: 'center',
-			gap: 6,
-			minWidth: 64,
+			minWidth: touchMin,
 			minHeight: touchMin
 		},
 		orb: {
-			width: 52,
-			height: 52,
-			borderRadius: 26,
-			backgroundColor: colors.accentFill,
+			width: touchMin,
+			height: touchMin,
+			borderRadius: 999,
 			alignItems: 'center',
 			justifyContent: 'center',
-			paddingLeft: 3,
+			paddingLeft: 2,
 			shadowColor: colors.accent,
-			shadowOpacity: 0.32,
-			shadowRadius: 12,
-			shadowOffset: { width: 0, height: 4 },
-			elevation: 5
-		},
-		label: {
-			color: colors.accentText,
-			fontSize: 12,
-			lineHeight: 16,
-			fontWeight: '700',
-			fontFamily: fontFamily.bold
+			shadowOpacity: 0.28,
+			shadowRadius: 10,
+			shadowOffset: { width: 0, height: 3 },
+			elevation: 4
 		},
 		pressed: { opacity: 0.85 }
 	});

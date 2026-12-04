@@ -1,7 +1,9 @@
 import { useMemo } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Plus } from 'lucide-react-native';
+import {
+	Plus
+} from 'phosphor-react-native';
 import type { ExerciseIndexItem } from '@repdraft/domain/types';
 import { exerciseDisplayName } from '../catalog/loadIndex';
 import { useLocale } from '../state/locale';
@@ -51,7 +53,7 @@ export function FrequentExercisesRail({ title, items, onPress, pickMode }: Props
 								{exerciseDisplayName(item.id, locale)}
 							</Text>
 							{pickMode ? (
-								<Plus color={colors.accentText} size={16} strokeWidth={2.25} />
+								<Plus color={colors.accentText} size={16} weight="bold" />
 							) : null}
 						</Pressable>
 					)}

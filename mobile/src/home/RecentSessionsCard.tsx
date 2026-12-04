@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ChevronRight } from 'lucide-react-native';
+import {
+	CaretRight
+} from 'phosphor-react-native';
 import { completedSetCount, sessionDurationMinutes } from '@repdraft/domain/session';
 import type { WorkoutSession } from '@repdraft/domain/types';
 import { formatRelativeDayShort } from '@repdraft/i18n/format';
@@ -52,7 +54,7 @@ export function RecentSessionsCard({
 					onPress={onOpenHistory}
 				>
 					<Text style={styles.sectionLinkText}>{tt('home.recentAll')}</Text>
-					<ChevronRight color={colors.mutedSoft} size={16} strokeWidth={2.25} />
+					<CaretRight color={colors.mutedSoft} size={16} weight="bold" />
 				</Pressable>
 			</View>
 			<View style={styles.list}>
@@ -103,10 +105,11 @@ function makeStyles(colors: ColorPalette) {
 			minHeight: touchMin
 		},
 		sectionTitle: {
-			fontSize: 16,
+			fontSize: 17,
 			lineHeight: 22,
-			fontWeight: '700',
-			fontFamily: fontFamily.bold,
+			fontWeight: '600',
+			fontFamily: fontFamily.semibold,
+			letterSpacing: -0.2,
 			color: colors.text
 		},
 		sectionLink: {
@@ -127,26 +130,32 @@ function makeStyles(colors: ColorPalette) {
 			overflow: 'hidden',
 			borderRadius: radius.md,
 			borderWidth: 1,
-			borderColor: colors.border,
+			borderColor: colors.borderGlass,
 			backgroundColor: colors.panel
 		},
 		row: {
 			minHeight: touchMin,
 			paddingHorizontal: space.lg,
-			paddingVertical: space.lg,
+			paddingVertical: space.md,
 			flexDirection: 'row',
 			alignItems: 'center',
 			gap: space.sm
 		},
 		rowDivider: { borderTopWidth: 1, borderTopColor: colors.divider },
 		rowBody: { flex: 1, gap: 4 },
-		rowTitle: { color: colors.text, fontSize: 16, fontWeight: '700', fontFamily: fontFamily.bold },
+		rowTitle: {
+			color: colors.text,
+			fontSize: 16,
+			fontWeight: '600',
+			fontFamily: fontFamily.semibold,
+			letterSpacing: -0.2
+		},
 		rowMeta: {
-			fontSize: 12,
-			lineHeight: 16,
+			fontSize: 13,
+			lineHeight: 18,
 			fontWeight: '400',
 			fontFamily: fontFamily.regular,
-			color: colors.mutedSoft
+			color: colors.muted
 		},
 		hint: { color: colors.muted, fontFamily: fontFamily.regular, lineHeight: 20 },
 		pressed: { opacity: 0.85 }

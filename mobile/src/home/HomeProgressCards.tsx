@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ChevronRight } from 'lucide-react-native';
+import {
+	CaretRight
+} from 'phosphor-react-native';
 import { formatKgInt } from '@repdraft/domain/format';
 import type { ProgressOverview, ProgressPeriod } from '@repdraft/domain/progressOverview';
 import { useLocale } from '../state/locale';
@@ -62,7 +64,7 @@ export function HomeProgressCards({ overview, period, onOpen }: Props) {
 					onPress={onOpen}
 				>
 					<Text style={styles.sectionLinkText}>{tt('home.progressOpen')}</Text>
-					<ChevronRight color={colors.mutedSoft} size={16} strokeWidth={2.25} />
+					<CaretRight color={colors.mutedSoft} size={16} weight="bold" />
 				</Pressable>
 			</View>
 			<View style={styles.row}>
@@ -114,10 +116,11 @@ function makeStyles(colors: ColorPalette) {
 			minHeight: touchMin
 		},
 		sectionTitle: {
-			fontSize: 16,
+			fontSize: 17,
 			lineHeight: 22,
-			fontWeight: '700',
-			fontFamily: fontFamily.bold,
+			fontWeight: '600',
+			fontFamily: fontFamily.semibold,
+			letterSpacing: -0.2,
 			color: colors.text
 		},
 		sectionLink: {
@@ -137,35 +140,36 @@ function makeStyles(colors: ColorPalette) {
 		row: { flexDirection: 'row', gap: space.md },
 		card: {
 			flex: 1,
-			gap: 2,
-			minHeight: 96,
+			gap: space.xs,
+			minHeight: 88,
 			backgroundColor: colors.panel,
 			borderRadius: radius.md,
 			borderWidth: 1,
-			borderColor: colors.border,
+			borderColor: colors.borderGlass,
 			paddingHorizontal: space.lg,
-			paddingVertical: space.lg,
+			paddingVertical: space.md,
 			justifyContent: 'center'
 		},
 		label: {
 			fontSize: 12,
 			lineHeight: 16,
-			fontWeight: '400',
-			fontFamily: fontFamily.regular,
-			color: colors.mutedSoft
+			fontWeight: '500',
+			fontFamily: fontFamily.medium,
+			letterSpacing: -0.1,
+			color: colors.muted
 		},
 		value: {
-			fontSize: 28,
-			lineHeight: 34,
-			fontWeight: '800',
-			fontFamily: fontFamily.extrabold,
+			fontSize: 18,
+			lineHeight: 22,
+			fontWeight: '600',
+			fontFamily: fontFamily.semibold,
 			color: colors.text
 		},
 		valueSm: {
-			fontSize: 24,
-			lineHeight: 30,
-			fontWeight: '800',
-			fontFamily: fontFamily.extrabold,
+			fontSize: 18,
+			lineHeight: 22,
+			fontWeight: '600',
+			fontFamily: fontFamily.semibold,
 			color: colors.text
 		},
 		delta: {

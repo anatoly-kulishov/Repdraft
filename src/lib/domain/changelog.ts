@@ -14,6 +14,21 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.32.8',
+		highlights: {
+			ru: [
+				'Нижнее меню как на сайте: отступы, float и активная ячейка',
+				'Тренировки ближе к вебу: цикл, поиск, карточки планов, история в шапке',
+				'Иконки Phosphor; главная и панели в той же шкале'
+			],
+			en: [
+				'Bottom nav matches the site: padding, float and full active cell',
+				'Workouts closer to the web: cycle, search, plan cards, history in the header',
+				'Phosphor icons; Home and panels share the same scale'
+			]
+		}
+	},
+	{
 		version: '0.32.7',
 		highlights: {
 			ru: [

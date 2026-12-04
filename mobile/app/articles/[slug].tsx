@@ -1,5 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ChevronLeft } from 'lucide-react-native';
+import {
+	CaretLeft
+} from 'phosphor-react-native';
 import { useMemo } from 'react';
 import {
 	Pressable,
@@ -44,7 +46,7 @@ export default function ArticleDetailScreen() {
 				onPress={() => router.back()}
 				accessibilityRole="button"
 			>
-				<ChevronLeft size={20} color={colors.text} strokeWidth={2} />
+				<CaretLeft size={20} color={colors.text} weight="bold" />
 				<Text style={styles.backLabel}>{tt('articles.backHub')}</Text>
 			</Pressable>
 			<Text style={styles.title}>{article.title}</Text>

@@ -2,13 +2,13 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import * as Haptics from 'expo-haptics';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
-	ChevronLeft,
-	EllipsisVertical,
-	History,
+	CaretLeft,
+	DotsThreeVertical,
+	ClockCounterClockwise,
 	Play,
-	Replace,
-	StickyNote
-} from 'lucide-react-native';
+	ArrowsLeftRight,
+	Note
+} from 'phosphor-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
 	FlatList,
@@ -935,7 +935,7 @@ export default function LiveScreen() {
 					onPress={() => router.back()}
 					style={styles.backBtn}
 				>
-					<ChevronLeft size={22} color={colors.text} strokeWidth={2.25} />
+					<CaretLeft size={22} color={colors.text} weight="bold" />
 				</Pressable>
 				<View style={styles.planBtn}>
 					<Text style={styles.plan} numberOfLines={1}>
@@ -1057,7 +1057,7 @@ export default function LiveScreen() {
 								onPress={() => setHistoryOpen(true)}
 								style={({ pressed }) => [styles.actionChip, pressed && styles.actionChipPressed]}
 							>
-								<History size={18} color={colors.text} />
+								<ClockCounterClockwise size={18} color={colors.text} />
 								<Text style={styles.actionChipText} numberOfLines={1}>
 									{tt('live.historyTitle')}
 								</Text>
@@ -1068,7 +1068,7 @@ export default function LiveScreen() {
 								onPress={() => setExercisePickMode('replace')}
 								style={({ pressed }) => [styles.actionChip, pressed && styles.actionChipPressed]}
 							>
-								<Replace size={18} color={colors.text} />
+								<ArrowsLeftRight size={18} color={colors.text} />
 								<Text style={styles.actionChipText} numberOfLines={1}>
 									{tt('live.replaceExercise')}
 								</Text>
@@ -1083,7 +1083,7 @@ export default function LiveScreen() {
 									pressed && styles.actionChipPressed
 								]}
 							>
-								<EllipsisVertical size={20} color={colors.text} />
+								<DotsThreeVertical size={20} color={colors.text} />
 							</Pressable>
 						</View>
 
@@ -1094,7 +1094,7 @@ export default function LiveScreen() {
 								onPress={() => setNoteOpen(true)}
 								style={({ pressed }) => [styles.notePreview, pressed && styles.actionChipPressed]}
 							>
-								<StickyNote size={16} color={colors.muted} />
+								<Note size={16} color={colors.muted} />
 								<Text style={styles.notePreviewText} numberOfLines={1}>
 									{ex.note.trim()}
 								</Text>

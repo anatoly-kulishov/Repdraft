@@ -19,7 +19,12 @@ import {
 	TextInput,
 	View
 } from 'react-native';
-import { Check, ChevronDown, Crown, UserRound } from 'lucide-react-native';
+import {
+	Check,
+	CaretDown,
+	CrownSimple,
+	User as UserRound
+} from 'phosphor-react-native';
 import type { Session } from '@supabase/supabase-js';
 import { userCustomAvatarPath, userDisplayName } from '@repdraft/domain/authFlow';
 import { proFromAppMetadata } from '@repdraft/domain/entitlement';
@@ -790,7 +795,7 @@ export default function ProfileScreen() {
 							<Image source={{ uri: avatarUrl }} style={styles.avatarImg} />
 						) : (
 							<View style={[styles.avatarImg, styles.avatarFallback]}>
-								<UserRound size={28} color={colors.text} strokeWidth={2} />
+								<UserRound size={28} color={colors.text} weight="bold" />
 							</View>
 						)}
 						{showPro && session?.user ? (
@@ -799,12 +804,7 @@ export default function ProfileScreen() {
 								accessibilityElementsHidden
 								importantForAccessibility="no-hide-descendants"
 							>
-								<Crown
-									size={11}
-									color={colors.accentInk}
-									strokeWidth={2.4}
-									fill={colors.accentInk}
-								/>
+								<CrownSimple size={11} color={colors.accentInk} weight="fill" />
 							</View>
 						) : null}
 					</View>
@@ -950,7 +950,7 @@ export default function ProfileScreen() {
 
 			<Panel>
 				<View style={styles.greetingHead}>
-					<UserRound size={16} color={colors.muted} strokeWidth={2} />
+					<UserRound size={16} color={colors.muted} weight="bold" />
 					<Text style={styles.greetingLabel}>{tt('auth.greetingNameLabel')}</Text>
 				</View>
 				<View style={styles.greetingRow}>
@@ -971,7 +971,7 @@ export default function ProfileScreen() {
 							style={styles.greetingSave}
 							onPress={() => void saveGreetingNameField()}
 						>
-							<Check size={20} color={colors.accent} strokeWidth={2.5} />
+							<Check size={20} color={colors.accent} weight="bold" />
 						</Pressable>
 					) : null}
 				</View>

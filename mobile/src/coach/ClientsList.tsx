@@ -1,6 +1,9 @@
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { BarChart3, MessageSquare } from 'lucide-react-native';
+import {
+	ChartBar,
+	ChatText
+} from 'phosphor-react-native';
 import { clientInitials, type CoachSessionSummary } from '@repdraft/domain/coach';
 import { formatKgInt } from '@repdraft/domain/format';
 import { formatRelativeDayShort } from '@repdraft/i18n/format';
@@ -116,16 +119,16 @@ export function ClientsList({
 									style={({ pressed }) => [styles.quickChip, pressed && styles.pressed]}
 								>
 									{activeWeek ? (
-										<BarChart3
+										<ChartBar
 											color={colors.accentText}
 											size={18}
-											strokeWidth={2}
+											weight="bold"
 										/>
 									) : (
-										<MessageSquare
+										<ChatText
 											color={colors.accentText}
 											size={18}
-											strokeWidth={2}
+											weight="bold"
 										/>
 									)}
 									<Text style={styles.quickChipText}>

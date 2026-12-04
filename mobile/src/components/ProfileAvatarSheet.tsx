@@ -1,4 +1,7 @@
-import { Image as ImageIcon, Trash } from 'lucide-react-native';
+import {
+	Image as ImageIcon,
+	Trash
+} from 'phosphor-react-native';
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocale } from '../state/locale';
@@ -53,7 +56,7 @@ export function ProfileAvatarSheet({
 					onPress={() => run(onChangePhoto)}
 				>
 					<View style={[styles.plate, { backgroundColor: colors.accentDim }]}>
-						<ImageIcon size={20} color={colors.accent} strokeWidth={2} />
+						<ImageIcon size={20} color={colors.accent} weight="bold" />
 					</View>
 					<Text style={styles.label}>{tt('auth.avatar.change')}</Text>
 				</Pressable>
@@ -65,7 +68,7 @@ export function ProfileAvatarSheet({
 						onPress={() => run(onRemovePhoto)}
 					>
 						<View style={[styles.plate, { backgroundColor: colors.dangerBg }]}>
-							<Trash size={20} color={colors.danger} strokeWidth={2} />
+							<Trash size={20} color={colors.danger} weight="bold" />
 						</View>
 						<Text style={[styles.label, styles.labelDanger]}>
 							{tt('auth.avatar.remove')}

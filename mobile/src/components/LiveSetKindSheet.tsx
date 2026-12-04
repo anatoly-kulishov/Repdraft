@@ -1,4 +1,6 @@
-import { Trash2 } from 'lucide-react-native';
+import {
+	Trash
+} from 'phosphor-react-native';
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SET_KINDS, loggedSetKind, setKindMessageKey } from '@repdraft/domain/session';
@@ -76,7 +78,7 @@ export function LiveSetKindSheet({
 						style={styles.danger}
 					>
 						<Text style={styles.dangerText}>{tt('live.removeSet')}</Text>
-						<Trash2 size={18} color={colors.danger} strokeWidth={2.25} />
+						<Trash size={18} color={colors.danger} weight="bold" />
 					</Pressable>
 				</>
 			) : null}
