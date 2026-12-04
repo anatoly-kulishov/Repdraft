@@ -2517,7 +2517,8 @@ html[data-nav-back] .zone-card__media-skel {
 /*
  * Keyboard open: drop sticky Add/Save (and Live Discard/Next). The bar otherwise
  * rides above the keyboard via --vv-fixed-bottom and steals a full CTA row.
- * --sticky-actions-h is forced to 0 in app.html while data-keyboard-open is set.
+ * --sticky-actions-h is forced to 0 in app.html while data-keyboard-open is set,
+ * except Live Finish (--end): clearance stays so weight/reps sit above Finish.
  */
 html[data-keyboard-open] .sticky-actions {
 	visibility: hidden;
@@ -2528,6 +2529,19 @@ html[data-keyboard-open] .sticky-actions {
 html[data-keyboard-open] .live-sticky-actions.live-sticky-actions--end {
 	visibility: visible;
 	pointer-events: auto;
+}
+
+/* Backup if JS skipped the inline zero: keep end-bar token while keyboard is open. */
+html[data-keyboard-open] body:has(.live-sticky-actions--end) {
+	--sticky-actions-h: 5.75rem;
+}
+
+html[data-keyboard-open] body:has(.live-sticky-actions--rest.live-sticky-actions--end) {
+	--sticky-actions-h: 9.75rem;
+}
+
+html[data-keyboard-open] body:has(.live-sticky-actions--rest-expanded.live-sticky-actions--end) {
+	--sticky-actions-h: 13rem;
 }
 
 /**
@@ -2574,39 +2588,7 @@ body:has(.summary-page__done-sticky) {
 	font-size: 0.875rem;
 }
 
-/*
- * Live sticky = one-row 50/50 pair (Next|Discard) + chrome pads.
- * Keep --sticky-actions-h ≥ measured bar so content clears the CTA.
- * Rest tokens live HERE (after base) so catalog load order cannot win over live.css.
- */
-body:has(.live-sticky-actions) {
-	--sticky-actions-h: 5.75rem;
-}
-
-body:has(.live-sticky-actions--end) {
-	--sticky-actions-h: 5.75rem;
-}
-
-body:has(.live-sticky-actions--rest) {
-	/* Rest strip + CTA pair + sticky pads (compact). */
-	--sticky-actions-h: 9.75rem;
-}
-
-body:has(.live-sticky-actions--rest-expanded) {
-	--sticky-actions-h: 13rem;
-}
-
-body:has(.live-sticky-actions--rest.live-sticky-actions--end) {
-	--sticky-actions-h: 9.75rem;
-}
-
-body:has(.live-sticky-actions--rest-expanded.live-sticky-actions--end) {
-	--sticky-actions-h: 13rem;
-}
-
-body:has(.live-finish-coachmark--mobile) {
-	--sticky-actions-h: 9.5rem;
-}
+/* Live sticky height map lives in live.css (single source of truth). */
 
 .sticky-actions--stack {
 	padding-top: 0.75rem;

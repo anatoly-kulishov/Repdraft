@@ -10,6 +10,8 @@
 	import RecordsNoteChip from '$lib/components/RecordsNoteChip.svelte';
 	import Coachmark from '$lib/components/onboarding/Coachmark.svelte';
 	import CatalogListStickyChrome from '$lib/components/CatalogListStickyChrome.svelte';
+	import HelpButton from '$lib/components/HelpButton.svelte';
+	import HelpPanel from '$lib/components/HelpPanel.svelte';
 	import ScreenHeader from '$lib/components/ScreenHeader.svelte';
 	import ScrollToTopFab from '$lib/components/ScrollToTopFab.svelte';
 	import Spinner from '$lib/components/Spinner.svelte';
@@ -55,6 +57,7 @@
 	let visibleLimit = $state(CATALOG_PAGE_SIZE);
 	let loadMoreSentinel = $state<HTMLElement | null>(null);
 	let lang = $derived($resolvedLocale);
+	let helpOpen = $state(false);
 	let showRecordsEmptyCoachmark = $derived(shouldShowCoachmark($onboarding, 'records.empty'));
 	let title = $derived(translate(lang, 'records.title'));
 	let displayRecords = $derived($records.filter(hasLiftData));
@@ -299,7 +302,11 @@
 					backHref="/exercises"
 					backLabelVisible
 					backLabel={translate(lang, 'catalog.hubTitle')}
-				/>
+				>
+					{#snippet actions()}
+						<HelpButton label={translate(lang, 'records.help')} bind:open={helpOpen} />
+					{/snippet}
+				</ScreenHeader>
 			{/snippet}
 			{#snippet tools()}
 				{#if !recordsTrulyEmpty}
@@ -326,6 +333,13 @@
 				{/if}
 			{/snippet}
 		</CatalogListStickyChrome>
+
+		<HelpPanel
+			variant="sheet"
+			bind:open={helpOpen}
+			title={translate(lang, 'records.helpTitle')}
+			body={translate(lang, 'records.helpBody')}
+		/>
 
 		<CloudSyncBanner
 			sync={$recordsSync}

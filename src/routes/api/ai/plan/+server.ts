@@ -67,7 +67,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		promptId: PROMPTS.plan.id,
 		promptVersion: PROMPTS.plan.version
 	});
-	const quota = consumeAiDailyQuota(key, access.tier);
+	const quota = await consumeAiDailyQuota(key, access.tier);
 	traceMeta(trace, { quota_used: quota.used, quota_limit: quota.limit });
 	if (!quota.ok) {
 		finishAiTrace(trace, 'rate_limit');
@@ -87,7 +87,7 @@ export const POST: RequestHandler = async ({ request }) => {
 	const result = await generateWorkoutPlan(brief, trace);
 	if (!result.ok) {
 		/* No provider configured: the model was never asked, give the call back. */
-		if (result.code === 'unavailable') refundAiDailyQuota(key, access.tier);
+		if (result.code === 'unavailable') await refundAiDailyQuota(key, access.tier);
 		finishAiTrace(trace, result.code);
 		const status =
 			result.code === 'unavailable'

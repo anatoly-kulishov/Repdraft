@@ -49,6 +49,8 @@
 	import AvatarCropSheet from '$lib/components/AvatarCropSheet.svelte';
 	import ProfileAvatarSheet from '$lib/components/ProfileAvatarSheet.svelte';
 	import ProfileSettingsRow from '$lib/components/ProfileSettingsRow.svelte';
+	import HelpButton from '$lib/components/HelpButton.svelte';
+	import HelpPanel from '$lib/components/HelpPanel.svelte';
 	import ScreenHeader from '$lib/components/ScreenHeader.svelte';
 	import Spinner from '$lib/components/Spinner.svelte';
 	import TurnstileWidget from '$lib/components/TurnstileWidget.svelte';
@@ -317,6 +319,7 @@
 	}
 
 	let lang = $derived($resolvedLocale);
+	let helpOpen = $state(false);
 	let onboardingProgress = $derived(checklistProgress($onboarding));
 	let onboardingComplete = $derived(
 		onboardingProgress.total > 0 && onboardingProgress.done >= onboardingProgress.total
@@ -755,6 +758,16 @@
 				backHref={nextPath}
 				backLabel={backLabel}
 				backLabelVisible
+			>
+				{#snippet actions()}
+					<HelpButton label={translate(lang, 'auth.help')} bind:open={helpOpen} />
+				{/snippet}
+			</ScreenHeader>
+			<HelpPanel
+				variant="sheet"
+				bind:open={helpOpen}
+				title={translate(lang, 'auth.helpTitle')}
+				body={translate(lang, 'auth.helpBody')}
 			/>
 		{:else if !recoveryMode}
 			<ScreenHeader title={translate(lang, 'nav.signIn')} backHref={nextPath} />

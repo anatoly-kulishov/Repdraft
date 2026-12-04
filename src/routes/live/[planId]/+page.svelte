@@ -10,6 +10,8 @@
 	import LiveSetPanel from '$lib/components/live/LiveSetPanel.svelte';
 	import LivePageSkeleton from '$lib/components/live/LivePageSkeleton.svelte';
 	import LiveLocalSaveCue from '$lib/components/live/LiveLocalSaveCue.svelte';
+	import HelpButton from '$lib/components/HelpButton.svelte';
+	import HelpPanel from '$lib/components/HelpPanel.svelte';
 	import ScreenHeader from '$lib/components/ScreenHeader.svelte';
 	import LucideIcon from '$lib/components/icons/LucideIcon.svelte';
 	import { ICON_BUTTON } from '$lib/components/icons/sizes';
@@ -89,6 +91,7 @@
 	let replaceExerciseConfirmOpen = $state(false);
 	let pendingReplaceExerciseId = $state<string | null>(null);
 	let exercisePickMode = $state<'replace' | 'add' | null>(null);
+	let helpOpen = $state(false);
 	let switchOfferOpen = $state(false);
 	let pendingSwitchPlan = $state<WorkoutPlan | null>(null);
 	let resumeActivePlanId = $state<string | null>(null);
@@ -652,6 +655,7 @@
 </script>
 
 {#snippet liveHeaderActions()}
+	<HelpButton label={translate(lang, 'live.help')} bind:open={helpOpen} />
 	<LiveLocalSaveCue />
 	<span class="screen-header-timer" aria-live="polite">{elapsedLabel}</span>
 {/snippet}
@@ -733,6 +737,13 @@
 				actions={liveHeaderActions}
 			/>
 		</div>
+
+		<HelpPanel
+			variant="sheet"
+			bind:open={helpOpen}
+			title={translate(lang, 'live.helpTitle')}
+			body={translate(lang, 'live.helpBody')}
+		/>
 
 		<div class="live-mobile-meta lg:hidden">
 			<p class="live-progress-pill">

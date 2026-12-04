@@ -57,8 +57,8 @@
 	} = $props();
 
 	let showRest = $derived(restLeft > 0 && Boolean(onRestMinus && onRestPlus && onRestSkip));
-	/** Mobile instance is remounted per rest (page `{#key}`), so this starts expanded. */
-	let restExpanded = $state(true);
+	/** Compact rest by default; expand still available via the chevron. */
+	let restExpanded = $state(false);
 	/** Primary CTA = Next only after this exercise is done; else Finish on last exercise. */
 	let nextIsPrimary = $derived(hasNextExercise && currentExerciseComplete);
 	let showFinish = $derived(!hasNextExercise);

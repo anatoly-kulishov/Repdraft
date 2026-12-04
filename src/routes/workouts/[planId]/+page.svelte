@@ -34,6 +34,8 @@
 		Sparkle as Sparkles
 	} from 'phosphor-svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
+	import HelpButton from '$lib/components/HelpButton.svelte';
+	import HelpPanel from '$lib/components/HelpPanel.svelte';
 	import PlanTuneSheet from '$lib/components/plan/PlanTuneSheet.svelte';
 	import Coachmark from '$lib/components/onboarding/Coachmark.svelte';
 	import { onboarding } from '$lib/stores/onboarding';
@@ -90,6 +92,7 @@
 		image: string;
 	} | null>(null);
 	let tuneOpen = $state(false);
+	let helpOpen = $state(false);
 	/** Model calls are Pro-only: hide the entry instead of promising a 403. */
 	let tuneAvailable = $state(false);
 	// An unfinished session owns /live: a tuned start would silently drop logged sets.
@@ -187,6 +190,7 @@
 </script>
 
 {#snippet headerActions()}
+	<HelpButton label={translate(lang, 'plan.help')} bind:open={helpOpen} />
 	<AppButton
 		variant="ghost"
 		class="workout-preview-edit-link"
@@ -318,6 +322,13 @@
 			title={plan.name}
 			backHref="/workouts"
 			actions={headerActions}
+		/>
+
+		<HelpPanel
+			variant="sheet"
+			bind:open={helpOpen}
+			title={translate(lang, 'plan.helpTitle')}
+			body={translate(lang, 'plan.helpBody')}
 		/>
 
 		<AppPanel class="workout-preview-summary">

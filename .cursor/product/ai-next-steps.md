@@ -19,7 +19,7 @@ replay без сети), `npm run check:retrieval` (recall@10/nDCG@10/MRR + base
 ## Следующая сессия: первые три задачи
 
 1. Перезаписать replay-фикстуры на живом ключе (`AI_PROVIDER=gigachat npm run check:ai:record`) и зафиксировать реальный pass rate - сейчас в git синтетический bootstrap.
-2. Durable quota (п. 0.2) - счётчик в Supabase/Redis вместо `Map` процесса.
+2. ~~Durable quota (п. 0.2)~~ - сделано в v0.32.9: Supabase RPC `ai_quota_*` + Map fallback.
 3. Прогнать `check:ai` на одном заведомо плохом промпте: убедиться, что падает по порогу, а не по формату.
 
 ## 0. Хвосты релиза 0.32.2
@@ -27,7 +27,7 @@ replay без сети), `npm run check:retrieval` (recall@10/nDCG@10/MRR + base
 | Задача | Зачем | Готово, когда |
 |---|---|---|
 | 0.1 Витрина Pro при `access=auth` | Без ИП/ЮKassa нельзя продавать чекаут | Сделано: `auth` + лимиты + ручной Pro; витрина «ранний доступ» / feedback; чекаут только если `available` |
-| 0.2 Durable quota | Квоты живут в `Map` процесса: при >1 инстансе лимит умножается на число реплик | Счётчик в Supabase/Redis; self-check тот же, но с двумя «инстансами» |
+| 0.2 Durable quota | ~~Квоты в `Map` процесса~~ | Сделано (v0.32.9): `ai_daily_quota` + RPC в `~/.repdraft-sql/ai-daily-quota.sql`; memory fallback без service role; self-check с shared store |
 | 0.3 Workers Builds (Cloudflare) | Чек красный на каждом PR, маскирует реальные падения | Чек либо зелёный, либо удалён из required |
 | 0.4 Free-лимиты на проде | Убедиться, что 429 приходит на 4-м текстовом запросе и на 2-м фото | Ручной прогон на проде под free-аккаунтом; цифры совпали с `billing-pro.md` |
 

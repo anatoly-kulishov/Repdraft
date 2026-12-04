@@ -83,7 +83,7 @@ Domain: [`src/lib/domain/entitlement.ts`](../../src/lib/domain/entitlement.ts), 
 - распознавание фото — картинка + промпт + JSON ~3k токенов на Max → ~2 ₽;
 - Excel/CSV — 0 ₽ (локальный парсинг, exceljs).
 
-Отсюда капы: 10 текстовых вызовов/сутки и 4 фото/сутки на пользователя. Оба счётчика живут в процессе (`Map`), сбрасываются при рестарте и не делятся между инстансами; на одном VPS это фактически глобальный лимит.
+Отсюда капы: 10 текстовых вызовов/сутки и 4 фото/сутки на пользователя. С v0.32.9 счётчики в Supabase (`ai_daily_quota` + RPC `ai_quota_*`, SQL `~/.repdraft-sql/ai-daily-quota.sql`) при наличии service role; иначе fallback на process `Map`. Без SQL на multi-replica лимит снова умножается.
 
 **Чек-лист перехода на юрлицо (перед продажами Pro):**
 
@@ -110,7 +110,7 @@ Domain: [`src/lib/domain/entitlement.ts`](../../src/lib/domain/entitlement.ts), 
 
 ## Follow-ups (later minors)
 
-- Durable AI quota (Supabase/Redis) instead of process Map
+- ~~Durable AI quota~~ - done v0.32.9 (`ai-daily-quota.sql` + Map fallback)
 - Queue or shed 429s from the provider (PERS has a single thread)
 - YooKassa 54-FZ receipt if shop requires it
 - Recognize UX polish (match quality, HEIC, errors)

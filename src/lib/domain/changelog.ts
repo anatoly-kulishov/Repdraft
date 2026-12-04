@@ -14,6 +14,21 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.32.9',
+		highlights: {
+			ru: [
+				'В живой тренировке отдых стартует компактно; Finish не перекрывает вес и повторы при клавиатуре',
+				'Помощь на Рекордах, плане, Live и в профиле открывается снизу листом',
+				'Дневной лимит ИИ общий для серверов: один счётчик в облаке'
+			],
+			en: [
+				'Live rest starts compact; Finish no longer covers weight and reps when the keyboard is open',
+				'Help on Records, plan preview, Live and Profile opens as a bottom sheet',
+				'Daily AI limits are shared across servers via one cloud counter'
+			]
+		}
+	},
+	{
 		version: '0.32.8',
 		highlights: {
 			ru: [

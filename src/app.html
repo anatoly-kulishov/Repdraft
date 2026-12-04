@@ -489,8 +489,18 @@
 					var body = document.body;
 					if (open) {
 						root.setAttribute('data-keyboard-open', '');
-						/* Override body:has(--sticky-actions-h) so list reclaim the CTA strip. */
-						if (body) body.style.setProperty('--sticky-actions-h', '0px');
+						/*
+						 * Zero sticky clearance so lists reclaim the CTA strip.
+						 * Exception: Live Finish bar stays visible (CSS) - keep end
+						 * height so weight/reps inputs are not covered by Finish.
+						 */
+						if (body) {
+							if (body.querySelector('.live-sticky-actions--end')) {
+								body.style.removeProperty('--sticky-actions-h');
+							} else {
+								body.style.setProperty('--sticky-actions-h', '0px');
+							}
+						}
 					} else {
 						root.removeAttribute('data-keyboard-open');
 						if (body) body.style.removeProperty('--sticky-actions-h');
