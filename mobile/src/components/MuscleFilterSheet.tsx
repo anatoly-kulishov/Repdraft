@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Check } from 'lucide-react-native';
+import {
+	Check
+} from 'phosphor-react-native';
 import { labelTarget } from '@repdraft/domain/labels.ru';
 import { BottomSheet } from './BottomSheet';
 import { PrimaryButton } from './PrimaryButton';
@@ -61,7 +63,7 @@ export function MuscleFilterSheet({ open, selected, targets, onSelect, onClear, 
 							onPress={() => (option.key ? pick(option.key) : clearAndClose())}
 						>
 							<Text style={[styles.label, active && styles.labelActive]}>{option.label}</Text>
-							{active ? <Check color={colors.accent} size={20} strokeWidth={2.5} /> : null}
+							{active ? <Check color={colors.accent} size={20} weight="bold" /> : null}
 						</Pressable>
 					);
 				})}

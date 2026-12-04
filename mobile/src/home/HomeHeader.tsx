@@ -1,9 +1,13 @@
 import { useMemo } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Moon, Sun, UserRound } from 'lucide-react-native';
+import {
+	Moon,
+	Sun,
+	User as UserRound
+} from 'phosphor-react-native';
 import { useLocale } from '../state/locale';
 import { useAppColors, useAppTheme } from '../state/theme';
-import { fontFamily, space, type ColorPalette } from '../theme';
+import { fontFamily, space, touchMin, type ColorPalette } from '../theme';
 
 type Props = {
 	avatarUrl: string | null;
@@ -24,7 +28,7 @@ export function HomeHeader({ avatarUrl, greeting }: Props) {
 				<Image source={{ uri: avatarUrl }} style={styles.avatar} />
 			) : (
 				<View style={[styles.avatar, styles.avatarFallback]}>
-					<UserRound size={16} color={colors.text} strokeWidth={2} />
+					<UserRound size={18} color={colors.text} weight="bold" />
 				</View>
 			)}
 			{greeting ? (
@@ -42,9 +46,9 @@ export function HomeHeader({ avatarUrl, greeting }: Props) {
 				onPress={cycleMode}
 			>
 				{mode === 'dark' ? (
-					<Sun color={colors.mutedSoft} size={16} strokeWidth={2} />
+					<Sun color={colors.mutedSoft} size={18} weight="bold" />
 				) : (
-					<Moon color={colors.mutedSoft} size={16} strokeWidth={2} />
+					<Moon color={colors.mutedSoft} size={18} weight="bold" />
 				)}
 			</Pressable>
 		</View>
@@ -57,12 +61,12 @@ function makeStyles(colors: ColorPalette) {
 			flexDirection: 'row',
 			alignItems: 'center',
 			gap: space.md,
-			minHeight: 40
+			minHeight: touchMin
 		},
 		avatar: {
-			width: 40,
-			height: 40,
-			borderRadius: 20,
+			width: touchMin,
+			height: touchMin,
+			borderRadius: touchMin / 2,
 			backgroundColor: colors.panel,
 			borderWidth: 1,
 			borderColor: colors.borderGlass
@@ -74,18 +78,18 @@ function makeStyles(colors: ColorPalette) {
 		greeting: {
 			color: colors.text,
 			flex: 1,
-			fontSize: 16,
+			fontSize: 17,
 			lineHeight: 22,
-			fontWeight: '500',
-			fontFamily: fontFamily.medium
+			fontWeight: '600',
+			fontFamily: fontFamily.semibold,
+			letterSpacing: -0.3
 		},
 		themeBtn: {
-			width: 40,
-			height: 40,
-			borderRadius: 20,
-			padding: space.md,
+			width: touchMin,
+			height: touchMin,
+			borderRadius: touchMin / 2,
 			borderWidth: 1,
-			borderColor: colors.border,
+			borderColor: colors.borderGlass,
 			backgroundColor: colors.panel,
 			alignItems: 'center',
 			justifyContent: 'center'

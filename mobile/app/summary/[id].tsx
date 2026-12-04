@@ -8,7 +8,9 @@ import {
 	Text,
 	View
 } from 'react-native';
-import { CircleCheck } from 'lucide-react-native';
+import {
+	CheckCircle
+} from 'phosphor-react-native';
 import { pickCatalogExerciseForBodyPart } from '@repdraft/domain/trainingLoad';
 import {
 	completedExerciseCount,
@@ -132,7 +134,7 @@ export default function SummaryScreen() {
 			>
 			<View style={styles.hero}>
 				<View style={styles.checkGlow}>
-					<CircleCheck size={36} color={colors.accentInk} strokeWidth={2.5} />
+					<CheckCircle size={36} color={colors.accentInk} weight="bold" />
 				</View>
 				<Text style={styles.title} numberOfLines={2}>
 					{session.planName}

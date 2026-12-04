@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { ClipboardList } from 'lucide-react-native';
+import {
+	ClipboardText
+} from 'phosphor-react-native';
 import type { CoachAssignment } from '@repdraft/domain/coach';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { useLocale } from '../state/locale';
@@ -14,7 +16,7 @@ type Props = {
 	onHide: () => void;
 };
 
-/** Home banner: coach assigned a plan — import it or hide for now. */
+/** House banner: coach assigned a plan — import it or hide for now. */
 export function HomeAssignmentCard({ assignment, busy, onImport, onHide }: Props) {
 	const { tt } = useLocale();
 	const colors = useAppColors();
@@ -24,7 +26,7 @@ export function HomeAssignmentCard({ assignment, busy, onImport, onHide }: Props
 		<View style={styles.card}>
 			<View style={styles.head}>
 				<View style={styles.icon}>
-					<ClipboardList color={colors.accentText} size={20} strokeWidth={2} />
+					<ClipboardText color={colors.accentText} size={20} weight="bold" />
 				</View>
 				<View style={styles.text}>
 					<Text style={styles.kicker}>{tt('coach.assignedTitle')}</Text>

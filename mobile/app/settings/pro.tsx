@@ -2,7 +2,13 @@ import { useCallback, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { Camera, Crown, MessageCircle, Sparkles, Zap } from 'lucide-react-native';
+import {
+	Camera,
+	CrownSimple,
+	ChatCircleDots,
+	Sparkle,
+	Lightning
+} from 'phosphor-react-native';
 import { proFromAppMetadata } from '@repdraft/domain/entitlement';
 import { billingSubscribeUrl, fetchBillingStatus } from '../../src/auth/accountApi';
 import { PrimaryButton } from '../../src/components/PrimaryButton';
@@ -61,7 +67,7 @@ export default function SettingsProScreen() {
 		>
 			<View style={styles.card}>
 				<View style={styles.head}>
-					<Crown color={colors.accent} size={22} strokeWidth={2.25} />
+					<CrownSimple color={colors.accent} size={22} weight="bold" />
 					<View style={styles.headText}>
 						<View style={styles.titleRow}>
 							<Text style={styles.title}>{tt('billing.title')}</Text>
@@ -84,25 +90,25 @@ export default function SettingsProScreen() {
 				</View>
 				<View style={styles.feature}>
 					<View style={styles.featureIcon}>
-						<Sparkles color={colors.accent} size={16} strokeWidth={2.25} />
+						<Sparkle color={colors.accent} size={16} weight="bold" />
 					</View>
 					<Text style={styles.featureText}>{tt('billing.benefitAi')}</Text>
 				</View>
 				<View style={styles.feature}>
 					<View style={styles.featureIcon}>
-						<MessageCircle color={colors.accent} size={16} strokeWidth={2.25} />
+						<ChatCircleDots color={colors.accent} size={16} weight="bold" />
 					</View>
 					<Text style={styles.featureText}>{tt('billing.benefitCoach')}</Text>
 				</View>
 				<View style={styles.feature}>
 					<View style={styles.featureIcon}>
-						<Camera color={colors.accent} size={16} strokeWidth={2.25} />
+						<Camera color={colors.accent} size={16} weight="bold" />
 					</View>
 					<Text style={styles.featureText}>{tt('billing.benefitRecognize')}</Text>
 				</View>
 				<View style={styles.feature}>
 					<View style={styles.featureIcon}>
-						<Zap color={colors.accent} size={16} strokeWidth={2.25} />
+						<Lightning color={colors.accent} size={16} weight="bold" />
 					</View>
 					<Text style={styles.featureText}>{tt('billing.benefitLimits')}</Text>
 				</View>

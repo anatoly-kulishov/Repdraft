@@ -1,7 +1,10 @@
 import { useMemo } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
-import { BarChart3, Sparkles } from 'lucide-react-native';
+import {
+	ChartBar,
+	Sparkle
+} from 'phosphor-react-native';
 import { SettingsGroup } from '../../src/profile/SettingsGroup';
 import { SettingsRow } from '../../src/profile/SettingsRow';
 import { useLocale } from '../../src/state/locale';
@@ -23,12 +26,12 @@ export default function SettingsProgressScreen() {
 		>
 			<SettingsGroup>
 				<SettingsRow
-					icon={BarChart3}
+					icon={ChartBar}
 					label={tt('nav.progress')}
 					onPress={() => router.push('/progress')}
 				/>
 				<SettingsRow
-					icon={Sparkles}
+					icon={Sparkle}
 					label={tt('nav.coach')}
 					onPress={() => router.push('/coach')}
 				/>

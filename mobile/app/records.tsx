@@ -10,7 +10,10 @@ import {
 	TextInput,
 	View
 } from 'react-native';
-import { ChevronRight, SlidersHorizontal } from 'lucide-react-native';
+import {
+	CaretRight,
+	FadersHorizontal
+} from 'phosphor-react-native';
 import {
 	coerceReps,
 	coerceWeightKg,
@@ -193,10 +196,10 @@ export default function RecordsScreen() {
 					onPress={() => setFilterOpen((open) => !open)}
 					style={[styles.filterBtn, (filterOpen || bodyPartFilter) && styles.filterBtnOn]}
 				>
-					<SlidersHorizontal
+					<FadersHorizontal
 						size={20}
 						color={filterOpen || bodyPartFilter ? colors.accentInk : colors.text}
-						strokeWidth={2.25}
+						weight="bold"
 					/>
 				</Pressable>
 			</View>
@@ -360,7 +363,7 @@ export default function RecordsScreen() {
 									</Text>
 								) : null}
 							</View>
-							<ChevronRight color={colors.muted} size={16} strokeWidth={2.25} />
+							<CaretRight color={colors.muted} size={16} weight="bold" />
 						</Pressable>
 					);
 				}}

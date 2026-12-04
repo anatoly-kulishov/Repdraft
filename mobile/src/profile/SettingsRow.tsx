@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react';
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ChevronRight } from 'lucide-react-native';
+import {
+	CaretRight
+} from 'phosphor-react-native';
 import { useAppColors } from '../state/theme';
 import { fontFamily, radius, touchMin, type ColorPalette } from '../theme';
 
-type IconComponent = typeof ChevronRight;
+type IconComponent = typeof CaretRight;
 
 type Props = {
 	label: string;
@@ -41,7 +43,7 @@ export function SettingsRow({
 				<Icon
 					color={danger ? colors.danger : (iconColor ?? colors.text)}
 					size={18}
-					strokeWidth={2}
+					weight="bold"
 				/>
 			) : null}
 			<Text
@@ -56,7 +58,7 @@ export function SettingsRow({
 				</Text>
 			) : null}
 			{trailing}
-			{showChevron ? <ChevronRight color={colors.muted} size={16} strokeWidth={2} /> : null}
+			{showChevron ? <CaretRight color={colors.muted} size={16} weight="bold" /> : null}
 		</>
 	);
 

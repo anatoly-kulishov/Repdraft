@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Check, Copy } from 'lucide-react-native';
+import {
+	Check,
+	Copy
+} from 'phosphor-react-native';
 import { formatInviteCode } from '@repdraft/domain/coach';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { useLocale } from '../state/locale';
@@ -57,9 +60,9 @@ export function InviteCard({ code, busy, onCreate, onCopy, onRefresh }: Props) {
 								{formatInviteCode(code)}
 							</Text>
 							{copied ? (
-								<Check color={colors.success} size={20} strokeWidth={2.5} />
+								<Check color={colors.success} size={20} weight="bold" />
 							) : (
-								<Copy color={colors.accentText} size={20} strokeWidth={2} />
+								<Copy color={colors.accentText} size={20} weight="bold" />
 							)}
 						</Pressable>
 						<Text style={styles.help}>{tt('coach.inviteHelp')}</Text>

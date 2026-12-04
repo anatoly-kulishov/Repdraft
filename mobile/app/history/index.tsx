@@ -9,7 +9,10 @@ import {
 	TextInput,
 	View
 } from 'react-native';
-import { Star, Trash2 } from 'lucide-react-native';
+import {
+	Star,
+	Trash
+} from 'phosphor-react-native';
 import { HISTORY_PAGE_SIZE } from '@repdraft/domain/home';
 import { completedSetCount, sessionDurationMs } from '@repdraft/domain/session';
 import { groupSessionsByLocalDay } from '@repdraft/domain/sessionHistory';
@@ -165,7 +168,7 @@ export default function HistoryListScreen() {
 								onPress={confirmClear}
 								style={styles.headerBtn}
 							>
-								<Trash2 color={colors.muted} size={20} strokeWidth={2.2} />
+								<Trash color={colors.muted} size={20} weight="bold" />
 							</Pressable>
 						) : null
 				}}
@@ -249,7 +252,7 @@ export default function HistoryListScreen() {
 										style={styles.rating}
 										accessibilityLabel={tt('rating.rowLabel', { n: stars })}
 									>
-										<Star size={11} color={colors.accentText} fill={colors.accentText} />
+										<Star size={11} color={colors.accentText} weight="fill" />
 										<Text style={styles.ratingText}>{stars}</Text>
 									</View>
 								) : null}

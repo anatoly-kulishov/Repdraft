@@ -119,10 +119,14 @@ export const space = {
 	xxl: 28
 } as const;
 
-/** Floating tab bar - web `--tabbar-h` / `--tabbar-float-gap`. */
+/** Floating tab bar - web `--tabbar-h` / `--tabbar-float-gap` / `--tabbar-inset`. */
 export const tabbar = {
+	/** Web `--tabbar-h` = 3.625rem. */
 	innerH: 58,
-	floatGap: 8
+	/** Web `--tabbar-float-gap` = 0.5rem. */
+	floatGap: 8,
+	/** Web `--tabbar-inset` = 0.1875rem. */
+	inset: 3
 } as const;
 
 export const radius = {

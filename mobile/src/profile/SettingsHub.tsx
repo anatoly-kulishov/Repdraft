@@ -3,17 +3,17 @@ import { View } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 import { useFocusEffect, useRouter } from 'expo-router';
 import {
-	BarChart3,
-	CloudDownload,
-	Crown,
-	Home,
-	Languages,
-	MessageCircle,
+	ChartBar,
+	CloudArrowDown,
+	CrownSimple,
+	House,
+	Translate,
+	ChatCircleDots,
 	Shield,
-	Smartphone,
-	UserRound,
+	DeviceMobile,
+	User as UserRound,
 	Users
-} from 'lucide-react-native';
+} from 'phosphor-react-native';
 import type { AthleteProfile } from '@repdraft/domain/athleteProfile';
 import { webOrigin } from '../catalog/mediaUrl';
 import { getAthleteProfile } from '../state/prefs';
@@ -70,13 +70,13 @@ export function SettingsHub({
 			<SettingsGroup label={tt('settings.group.account')}>
 				{showPro && signedIn ? (
 					<SettingsRow
-						icon={Crown}
+						icon={CrownSimple}
 						label={tt('billing.title')}
 						onPress={() => router.push('/settings/pro')}
 					/>
 				) : null}
 				<SettingsRow
-					icon={Home}
+					icon={House}
 					label={tt('settings.trainingProfileTitle')}
 					value={placeValue}
 					onPress={() => router.push('/settings/training')}
@@ -108,19 +108,19 @@ export function SettingsHub({
 			<SettingsGroup label={tt('settings.group.preferences')}>
 				{showWorkout ? (
 					<SettingsRow
-						icon={Smartphone}
+						icon={DeviceMobile}
 						label={tt('settings.sessionTitle')}
 						onPress={() => router.push('/settings/workout')}
 					/>
 				) : null}
 				<SettingsRow
-					icon={Languages}
+					icon={Translate}
 					label={tt('settings.interfaceTitle')}
 					value={interfaceValue}
 					onPress={() => router.push('/settings/interface')}
 				/>
 				<SettingsRow
-					icon={BarChart3}
+					icon={ChartBar}
 					label={tt('progress.sectionTitle')}
 					onPress={() => router.push('/settings/progress')}
 				/>
@@ -128,13 +128,13 @@ export function SettingsHub({
 
 			<SettingsGroup label={tt('settings.group.support')}>
 				<SettingsRow
-					icon={MessageCircle}
+					icon={ChatCircleDots}
 					label={tt('feedback.title')}
 					// Feedback is a web form (SMTP + spam guard live on the server).
 					onPress={() => void WebBrowser.openBrowserAsync(`${webOrigin()}/feedback`)}
 				/>
 				<SettingsRow
-					icon={CloudDownload}
+					icon={CloudArrowDown}
 					label={tt('settings.exportTitle')}
 					onPress={() => router.push('/settings/data')}
 				/>

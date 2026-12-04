@@ -8,7 +8,10 @@ import {
 	Text,
 	View
 } from 'react-native';
-import { Check, ChevronDown } from 'lucide-react-native';
+import {
+	Check,
+	CaretDown
+} from 'phosphor-react-native';
 import { ATHLETE_GOAL_IDS, type AthleteGoalId } from '@repdraft/domain/athleteProfile';
 import {
 	CYCLE_LENGTHS,
@@ -393,7 +396,7 @@ export default function CycleScreen() {
 																			)}
 																		</Text>
 																	</View>
-																	<ChevronDown
+																	<CaretDown
 																		color={colors.mutedSoft}
 																		size={16}
 																		style={dayOpen ? styles.planSlotChevronOpen : undefined}

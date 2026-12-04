@@ -1,5 +1,11 @@
 import { useRouter } from 'expo-router';
-import { Check, Dumbbell, Heart, Plus, Target } from 'lucide-react-native';
+import {
+	Check,
+	Barbell as Dumbbell,
+	Heart,
+	Plus,
+	Target
+} from 'phosphor-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import {
 	Image,
@@ -100,7 +106,7 @@ export function ExerciseGridCard({ exercise }: Props) {
 					/>
 				) : (
 					<View style={styles.imageFallback}>
-						<Dumbbell size={36} color={colors.muted} strokeWidth={1.5} />
+						<Dumbbell size={36} color={colors.muted} weight="regular" />
 					</View>
 				)}
 				{isDark ? <View style={styles.mediaDarkOverlay} pointerEvents="none" /> : null}
@@ -114,8 +120,7 @@ export function ExerciseGridCard({ exercise }: Props) {
 					<Heart
 						size={16}
 						color={bookmarked ? colors.accent : '#ffffff'}
-						strokeWidth={2}
-						fill={bookmarked ? colors.accent : 'transparent'}
+						weight={bookmarked ? 'fill' : 'bold'}
 					/>
 				</Pressable>
 				<Pressable
@@ -131,9 +136,9 @@ export function ExerciseGridCard({ exercise }: Props) {
 					hitSlop={{ top: 6, left: 6, bottom: 6, right: 6 }}
 				>
 					{inDraft ? (
-						<Check size={16} color="#ffffff" strokeWidth={2} />
+						<Check size={16} color="#ffffff" weight="bold" />
 					) : (
-						<Plus size={16} color="#ffffff" strokeWidth={2} />
+						<Plus size={16} color="#ffffff" weight="bold" />
 					)}
 				</Pressable>
 			</View>
@@ -143,13 +148,13 @@ export function ExerciseGridCard({ exercise }: Props) {
 				</Text>
 				<View style={styles.metaRow}>
 					<View style={styles.metaItem}>
-						<Target size={12} color={colors.accentText} strokeWidth={2} />
+						<Target size={12} color={colors.accentText} weight="bold" />
 						<Text style={styles.metaText} numberOfLines={1}>
 							{targetLabel}
 						</Text>
 					</View>
 					<View style={styles.metaItem}>
-						<Dumbbell size={12} color={colors.accentText} strokeWidth={2} />
+						<Dumbbell size={12} color={colors.accentText} weight="bold" />
 						<Text style={styles.metaText} numberOfLines={1}>
 							{labelEquipment(exercise.equipment, locale)}
 						</Text>

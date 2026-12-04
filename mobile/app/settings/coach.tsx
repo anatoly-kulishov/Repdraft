@@ -1,7 +1,9 @@
 import { useMemo } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Users } from 'lucide-react-native';
+import {
+	Users
+} from 'phosphor-react-native';
 import { SettingsGroup } from '../../src/profile/SettingsGroup';
 import { SettingsRow } from '../../src/profile/SettingsRow';
 import { useLocale } from '../../src/state/locale';

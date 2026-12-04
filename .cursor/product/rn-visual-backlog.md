@@ -2,6 +2,15 @@
 
 Living list from theme + screen pass. Plan file is not edited; findings land here.
 
+## Web look pass (2026-12-04, v0.32.8)
+
+- Lucide → Phosphor everywhere; tab glyphs match web (`House` / `Barbell` / `BookOpen` / `User`).
+- `Panel`: translucent plate + `borderGlass` + iOS BlurView (Android solid-translucent, no blur).
+- Home: continue card accent rail + compact gradient play; progress/recent type scale closer to web.
+- Chip / BottomSheet: glass border; sheet radius `xl` like web sheet card.
+- **Tab bar (fix):** custom `FloatingTabBar` mirrors web metrics - side 10, float gap above safe-area (was missing on notched phones), inset 3, grid 58, active fills the whole segment (not icon plate), icon 22 / label 11. `useTabScreenPad` uses chrome-h.
+- Still open for later passes: live/builder/workouts density vs web CSS, help popovers, plan-tune sheet.
+
 ## Fixed in theme migration
 
 - Static `colors` (always dark) on live, plan, builder, exercises, history, summary, exercise, records, ai, TechniqueSheet, CatalogThumb, WhatsNewSheet → `useAppColors` + `makeStyles`

@@ -1,7 +1,10 @@
 import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Bookmark, ChevronRight } from 'lucide-react-native';
+import {
+	BookmarkSimple,
+	CaretRight
+} from 'phosphor-react-native';
 import { labelEquipment } from '@repdraft/domain/labels.ru';
 import {
 	programLead,
@@ -74,10 +77,10 @@ export default function ProgramsHubScreen() {
 									onPress={() => void hub.toggleSaved(program.slug)}
 									style={styles.save}
 								>
-									<Bookmark
+									<BookmarkSimple
 										size={20}
 										color={saved ? colors.accentText : colors.muted}
-										fill={saved ? colors.accentText : 'transparent'}
+										weight={saved ? 'fill' : 'regular'}
 									/>
 								</Pressable>
 							</View>
@@ -126,7 +129,7 @@ export default function ProgramsHubScreen() {
 
 							<View style={styles.openRow}>
 								<Text style={styles.openText}>{tt('programs.open')}</Text>
-								<ChevronRight color={colors.accentText} size={16} strokeWidth={2.4} />
+								<CaretRight color={colors.accentText} size={16} weight="bold" />
 							</View>
 						</Pressable>
 					);

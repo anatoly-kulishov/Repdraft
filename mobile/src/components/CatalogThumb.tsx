@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { Dumbbell } from 'lucide-react-native';
+import {
+	Barbell as Dumbbell
+} from 'phosphor-react-native';
 import { catalogMediaUrl } from '../catalog/mediaUrl';
 import { useAppColors, useAppTheme } from '../state/theme';
 import { radius, type ColorPalette } from '../theme';
@@ -55,7 +57,7 @@ export function CatalogThumb({
 					onError={() => setFailed(true)}
 				/>
 			) : (
-				<Dumbbell color={colors.muted} size={iconSize} strokeWidth={2} />
+				<Dumbbell color={colors.muted} size={iconSize} weight="bold" />
 			)}
 			{dimWhitePlate ? <View style={styles.darkScrim} pointerEvents="none" /> : null}
 		</View>

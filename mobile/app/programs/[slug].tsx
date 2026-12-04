@@ -1,7 +1,9 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Check } from 'lucide-react-native';
+import {
+	Check
+} from 'phosphor-react-native';
 import { labelEquipment } from '@repdraft/domain/labels.ru';
 import {
 	isSlotDone,
@@ -90,7 +92,7 @@ export default function ProgramDetailScreen() {
 				</View>
 				{done ? (
 					<View style={styles.done}>
-						<Check color={colors.success} size={16} strokeWidth={2.4} />
+						<Check color={colors.success} size={16} weight="bold" />
 						<Text style={styles.doneText}>{tt('programs.done')}</Text>
 					</View>
 				) : (

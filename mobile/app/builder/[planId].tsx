@@ -1,5 +1,8 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Plus, Sparkles } from 'lucide-react-native';
+import {
+	Plus,
+	Sparkle
+} from 'phosphor-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
 	Alert,
@@ -513,7 +516,7 @@ export default function BuilderScreen() {
 				ListEmptyComponent={
 					<View style={styles.emptyWrap}>
 						<View style={styles.emptyIcon}>
-							<Plus size={28} color={colors.accent} strokeWidth={2.5} />
+							<Plus size={28} color={colors.accent} weight="bold" />
 						</View>
 						<Text style={styles.emptyTitle}>{tt('builder.emptyTitle')}</Text>
 						<Text style={styles.empty}>{tt('builder.emptyDesc')}</Text>
@@ -526,7 +529,7 @@ export default function BuilderScreen() {
 							style={styles.aiOutline}
 							onPress={() => router.push('/ai')}
 						>
-							<Sparkles size={18} color={colors.accentText} strokeWidth={2.25} />
+							<Sparkle size={18} color={colors.accentText} weight="bold" />
 							<Text style={styles.aiOutlineText}>{tt('builder.createWithAi')}</Text>
 						</Pressable>
 					</View>

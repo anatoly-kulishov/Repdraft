@@ -1,6 +1,12 @@
 import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Flame, Medal, Target, Trophy, Zap } from 'lucide-react-native';
+import {
+	Flame,
+	Medal,
+	Target,
+	Trophy,
+	Lightning
+} from 'phosphor-react-native';
 import { achievementGlyph, type AchievementId, type AchievementIconName } from '@repdraft/domain/achievements';
 
 const ICONS = {
@@ -8,7 +14,7 @@ const ICONS = {
 	medal: Medal,
 	trophy: Trophy,
 	target: Target,
-	zap: Zap
+	zap: Lightning
 } as const satisfies Record<AchievementIconName, typeof Flame>;
 
 type Props = {
@@ -38,7 +44,7 @@ export function AchievementGlyph({ id, size = 36, dim = false }: Props) {
 
 	return (
 		<View style={styles.plate}>
-			<Icon color="#fff" size={Math.round(size * 0.52)} strokeWidth={2.25} />
+			<Icon color="#fff" size={Math.round(size * 0.52)} weight="bold" />
 		</View>
 	);
 }

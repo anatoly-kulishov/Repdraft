@@ -1,4 +1,8 @@
-import { Check, Timer, Trash2 } from 'lucide-react-native';
+import {
+	Check,
+	Timer,
+	Trash
+} from 'phosphor-react-native';
 import { memo, useMemo } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useLocale } from '../state/locale';
@@ -118,7 +122,7 @@ function LiveSetRowInner({
 							{timerRunning ? (
 								<Text style={styles.timerText}>{timerLabel}</Text>
 							) : (
-								<Timer size={22} color={colors.muted} strokeWidth={2.25} />
+								<Timer size={22} color={colors.muted} weight="bold" />
 							)}
 						</Pressable>
 					) : null}
@@ -136,7 +140,7 @@ function LiveSetRowInner({
 					<Check
 						size={22}
 						color={completed ? colors.accentInk : current ? colors.accentInk : colors.muted}
-						strokeWidth={2.5}
+						weight="bold"
 					/>
 				</Pressable>
 				{canRemove ? (
@@ -146,7 +150,7 @@ function LiveSetRowInner({
 						onPress={onRemove}
 						style={styles.remove}
 					>
-						<Trash2 size={18} color={colors.danger} strokeWidth={2.25} />
+						<Trash size={18} color={colors.danger} weight="bold" />
 					</Pressable>
 				) : null}
 			</View>

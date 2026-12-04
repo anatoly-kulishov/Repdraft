@@ -112,9 +112,9 @@ function makeStyles(colors: ColorPalette) {
 		},
 		card: {
 			backgroundColor: colors.panel,
-			borderRadius: radius.md,
+			borderRadius: radius.xl,
 			borderWidth: 1,
-			borderColor: colors.border,
+			borderColor: colors.borderGlass,
 			paddingHorizontal: space.lg,
 			paddingTop: space.md,
 			gap: space.md,
@@ -124,7 +124,7 @@ function makeStyles(colors: ColorPalette) {
 			...Platform.select({
 				ios: {
 					shadowColor: '#000',
-					shadowOpacity: 0.4,
+					shadowOpacity: 0.35,
 					shadowRadius: 24,
 					shadowOffset: { width: 0, height: 12 }
 				},

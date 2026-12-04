@@ -1,6 +1,9 @@
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Sparkles, X } from 'lucide-react-native';
+import {
+	Sparkle,
+	X
+} from 'phosphor-react-native';
 import { useLocale } from '../state/locale';
 import { useAppColors } from '../state/theme';
 import { fontFamily, radius, space, touchMin, type, type ColorPalette } from '../theme';
@@ -18,7 +21,7 @@ export function Coachmark({ message, onDismiss }: Props) {
 	return (
 		<View style={styles.root}>
 			<View style={styles.body}>
-				<Sparkles color={colors.accent} size={18} strokeWidth={2.25} />
+				<Sparkle color={colors.accent} size={18} weight="bold" />
 				<Text style={styles.text}>{message}</Text>
 			</View>
 			<Pressable
@@ -27,7 +30,7 @@ export function Coachmark({ message, onDismiss }: Props) {
 				style={({ pressed }) => [styles.dismiss, pressed && styles.pressed]}
 				onPress={onDismiss}
 			>
-				<X color={colors.muted} size={18} strokeWidth={2.25} />
+				<X color={colors.muted} size={18} weight="bold" />
 			</Pressable>
 		</View>
 	);

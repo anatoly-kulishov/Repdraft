@@ -20,7 +20,7 @@ export function EmptyState({ title, description, icon: Icon, actionLabel, onActi
 		<View style={styles.root}>
 			{Icon ? (
 				<View style={styles.iconWrap}>
-					<Icon size={28} color={colors.accent as ColorValue} strokeWidth={1.5} />
+					<Icon size={28} color={colors.accent as ColorValue} weight="regular" />
 				</View>
 			) : null}
 			<Text style={styles.title}>{title}</Text>

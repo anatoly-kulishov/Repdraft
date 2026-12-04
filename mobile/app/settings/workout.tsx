@@ -1,7 +1,11 @@
 import { useCallback, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Switch } from 'react-native';
 import { useFocusEffect } from 'expo-router';
-import { Activity, Smartphone, Timer } from 'lucide-react-native';
+import {
+	Pulse,
+	DeviceMobile,
+	Timer
+} from 'phosphor-react-native';
 import { SettingsGroup } from '../../src/profile/SettingsGroup';
 import { SettingsRow } from '../../src/profile/SettingsRow';
 import { useLocale } from '../../src/state/locale';
@@ -72,7 +76,7 @@ export default function SettingsWorkoutScreen() {
 					}
 				/>
 				<SettingsRow
-					icon={Smartphone}
+					icon={DeviceMobile}
 					label={tt('profile.hapticRest')}
 					chevron={false}
 					trailing={
@@ -94,7 +98,7 @@ export default function SettingsWorkoutScreen() {
 				hint={healthAvailable ? tt('health.hint') : tt('health.needDevBuild')}
 			>
 				<SettingsRow
-					icon={Activity}
+					icon={Pulse}
 					label={tt('health.toggle')}
 					chevron={false}
 					trailing={

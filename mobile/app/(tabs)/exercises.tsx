@@ -1,5 +1,11 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import { BookOpen, Heart, List, SearchX, Trophy } from 'lucide-react-native';
+import {
+	BookOpen,
+	Heart,
+	List,
+	MagnifyingGlassMinus,
+	Trophy
+} from 'phosphor-react-native';
 import { useCallback, useMemo, useState } from 'react';
 import {
 	Alert,
@@ -134,7 +140,7 @@ export default function ExercisesScreen() {
 			.map((id) => byId.get(id))
 			.filter((item): item is NonNullable<typeof item> => Boolean(item));
 	}, [all, frequent]);
-	/* Home place shows counts for the athlete's kit, same rule as the web hub. */
+	/* House place shows counts for the athlete's kit, same rule as the web hub. */
 	const counts = useMemo(() => {
 		const homeGroups = isHomeEquipmentFilter(equipment) ? resolveHomeKitGroups(homeKit) : null;
 		const map = new Map<string, number>();
@@ -245,7 +251,7 @@ export default function ExercisesScreen() {
 					}}
 					accessibilityRole="button"
 				>
-					<List size={16} color={colors.text} strokeWidth={2} />
+					<List size={16} color={colors.text} weight="bold" />
 					<Text style={styles.hubNavText}>{tt('catalog.browseAll')}</Text>
 				</Pressable>
 				<Pressable
@@ -262,7 +268,7 @@ export default function ExercisesScreen() {
 					}}
 					accessibilityRole="button"
 				>
-					<Heart size={16} color={savedOnly ? colors.accentText : colors.text} strokeWidth={2} />
+					<Heart size={16} color={savedOnly ? colors.accentText : colors.text} weight="bold" />
 					<Text style={[styles.hubNavText, savedOnly && styles.hubNavTextActive]}>
 						{tt('bookmarks.title')}
 					</Text>
@@ -272,7 +278,7 @@ export default function ExercisesScreen() {
 					onPress={() => router.push('/records')}
 					accessibilityRole="button"
 				>
-					<Trophy size={16} color={colors.text} strokeWidth={2} />
+					<Trophy size={16} color={colors.text} weight="bold" />
 					<Text style={styles.hubNavText}>{tt('records.title')}</Text>
 					{records > 0 ? (
 						<View style={styles.countBadge}>
@@ -285,7 +291,7 @@ export default function ExercisesScreen() {
 					onPress={() => router.push('/articles')}
 					accessibilityRole="button"
 				>
-					<BookOpen size={16} color={colors.text} strokeWidth={2} />
+					<BookOpen size={16} color={colors.text} weight="bold" />
 					<Text style={styles.hubNavText}>{tt('articles.title')}</Text>
 				</Pressable>
 			</ScrollView>
@@ -342,7 +348,7 @@ export default function ExercisesScreen() {
 									? tt('catalog.emptyDesc')
 									: tt('catalog.emptyDesc')
 						}
-						icon={SearchX}
+						icon={MagnifyingGlassMinus}
 						onAction={() => {
 							setSavedOnly(false);
 							setQuery('');

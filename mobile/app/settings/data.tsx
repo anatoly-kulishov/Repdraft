@@ -1,7 +1,9 @@
 import { useMemo } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
-import { CloudDownload } from 'lucide-react-native';
+import {
+	CloudArrowDown
+} from 'phosphor-react-native';
 import { SettingsGroup } from '../../src/profile/SettingsGroup';
 import { SettingsRow } from '../../src/profile/SettingsRow';
 import { useLocale } from '../../src/state/locale';
@@ -27,7 +29,7 @@ export default function SettingsDataScreen() {
 		>
 			<SettingsGroup hint={`${tt('settings.exportHint')} ${tt('profile.backupHint')}`}>
 				<SettingsRow
-					icon={CloudDownload}
+					icon={CloudArrowDown}
 					label={tt('profile.export')}
 					onPress={() => router.replace('/(tabs)/profile')}
 				/>
