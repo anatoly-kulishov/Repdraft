@@ -3,6 +3,20 @@
 Формат - [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии - [SemVer](https://semver.org/lang/ru/).
 Записи ведутся начиная с `0.23.1`.
 
+## [0.32.9] - 2026-12-04
+
+Sacred loop + reliability: Live sticky на телефоне, Help в sheet, общая AI-квота.
+
+### Исправлено
+
+- **Live rest.** По умолчанию компактный; Finish при открытой клавиатуре не перекрывает вес×повторы.
+- **Sticky height.** Одна карта высот в `live.css`; coachmark суммируется с rest/end; workspace без двойного safe-area.
+- **Help.** На Records / preview / Live / Auth - bottom sheet вместо inline-панели под sticky header.
+
+### Добавлено
+
+- **Durable AI quota.** Supabase RPC `ai_quota_*` (`~/.repdraft-sql/ai-daily-quota.sql`) + Map fallback; self-check с shared store. Применить SQL на Supabase до multi-replica.
+
 ## [0.32.8] - 2026-12-04
 
 RN ближе к вебу: те же иконки, glass-панели и шкала главной.

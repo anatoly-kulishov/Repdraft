@@ -86,7 +86,7 @@ export const GET: RequestHandler = async ({ request }) => {
 		? await aiUserAccess(gate.admin, gate.user)
 		: { allowed: false, tier: 'free' as const, pro: false };
 	/* Photo recognition is capped per user and tier; Excel/CSV stays unlimited. */
-	const quota = gate.ok ? peekAiRecognizeQuota(recognizeKey(gate.user.id), access.tier) : null;
+	const quota = gate.ok ? await peekAiRecognizeQuota(recognizeKey(gate.user.id), access.tier) : null;
 	return jsonWithCors(
 		request,
 		{
@@ -185,7 +185,7 @@ export const POST: RequestHandler = async ({ request }) => {
 			promptId: PROMPTS.vision.id,
 			promptVersion: PROMPTS.vision.version
 		});
-		const quota = consumeAiRecognizeQuota(quotaKey, access.tier);
+		const quota = await consumeAiRecognizeQuota(quotaKey, access.tier);
 		traceMeta(trace, { quota_used: quota.used, quota_limit: quota.limit });
 		if (!quota.ok) {
 			finishAiTrace(trace, 'rate_limit');
@@ -208,7 +208,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		if (!result.ok) {
 			/* Never asked the model: give the call back, like the text routes. */
 			if (result.code === 'unavailable') {
-				refundAiRecognizeQuota(quotaKey, access.tier);
+				await refundAiRecognizeQuota(quotaKey, access.tier);
 				recognizeQuota = null;
 			}
 			finishAiTrace(trace, result.code);

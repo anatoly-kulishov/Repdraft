@@ -91,14 +91,10 @@
 		min-height: 0;
 		gap: 0.6rem;
 		/*
-		 * Spacer under set log / «Ещё подход». Must live with the panel content
-		 * (not only on .live-mobile-actions): sticky is position:fixed and taller
-		 * when rest is on; under-sized --sticky-actions-h was clipping the CTA.
+		 * Spacer under set log / «Ещё подход». Sticky token already includes
+		 * safe-area inside the fixed bar - do not add safe-bottom again.
 		 */
-		/* Slack kept modest: rest token already ≈ bar height; large +2rem left a dead gap. */
-		padding-bottom: calc(
-			var(--sticky-actions-h) + var(--vv-bottom-pad, var(--safe-bottom)) + 0.75rem
-		);
+		padding-bottom: calc(var(--sticky-actions-h) + 0.75rem);
 	}
 
 	.live-mobile-actions {
@@ -135,9 +131,7 @@
 /* Tablet portrait: sticky CTA still shows (until lg); keep set-log clearance. */
 @media (min-width: 768px) and (max-width: 1023px) {
 	.live-workspace {
-		padding-bottom: calc(
-			var(--sticky-actions-h) + var(--vv-bottom-pad, var(--safe-bottom)) + 0.75rem
-		);
+		padding-bottom: calc(var(--sticky-actions-h) + 0.75rem);
 	}
 
 	.live-mobile-actions {
@@ -318,9 +312,17 @@
 }
 
 /*
- * Rest tokens: keep in sync with catalog.css (same values). live.css loads after
- * catalog in app.css, so stale lower values here previously under-cleared the bar.
+ * Live sticky height map (single source of truth; removed from catalog.css).
+ * Coachmark adds ~3.75rem on top of the matching rest/end base (not last-wins).
  */
+body:has(.live-sticky-actions) {
+	--sticky-actions-h: 5.75rem;
+}
+
+body:has(.live-sticky-actions--end) {
+	--sticky-actions-h: 5.75rem;
+}
+
 body:has(.live-sticky-actions--rest) {
 	--sticky-actions-h: 9.75rem;
 }
@@ -335,6 +337,32 @@ body:has(.live-sticky-actions--rest.live-sticky-actions--end) {
 
 body:has(.live-sticky-actions--rest-expanded.live-sticky-actions--end) {
 	--sticky-actions-h: 13rem;
+}
+
+body:has(.live-sticky-actions):has(.live-finish-coachmark--mobile) {
+	--sticky-actions-h: 9.5rem;
+}
+
+body:has(.live-sticky-actions--end):has(.live-finish-coachmark--mobile) {
+	--sticky-actions-h: 9.5rem;
+}
+
+body:has(.live-sticky-actions--rest):has(.live-finish-coachmark--mobile) {
+	--sticky-actions-h: 13.5rem;
+}
+
+body:has(.live-sticky-actions--rest-expanded):has(.live-finish-coachmark--mobile) {
+	--sticky-actions-h: 16.75rem;
+}
+
+body:has(.live-sticky-actions--rest.live-sticky-actions--end):has(.live-finish-coachmark--mobile) {
+	--sticky-actions-h: 13.5rem;
+}
+
+body:has(
+	.live-sticky-actions--rest-expanded.live-sticky-actions--end
+):has(.live-finish-coachmark--mobile) {
+	--sticky-actions-h: 16.75rem;
 }
 
 @media (max-width: 767px) {

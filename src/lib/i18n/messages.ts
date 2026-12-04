@@ -973,6 +973,10 @@ const ru: Dict = {
 		'preview.edit': 'Изменить тренировку',
 	// RN plan preview still composes this string itself (web uses plurals).
 	'preview.stats': '{exercises} упражнений · {sets} подходов',
+	'plan.help': 'Помощь',
+	'plan.helpTitle': 'Перед стартом',
+	'plan.helpBody':
+		'Проверь список упражнений и число подходов. Карандаш открывает редактор. Старт запускает живую тренировку с таймером отдыха.',
 	'workouts.resume': 'Продолжить',
 	'workouts.activeHint': 'Есть незавершённая тренировка',
 	'workouts.historyTitle': 'Недавние записи',
@@ -999,6 +1003,10 @@ const ru: Dict = {
 	'workouts.confirmRemoveExercise': 'Удалить «{name}» из этой записи?',
 	'workouts.exerciseRemoved': '«{name}» убрано из записи',
 	'live.title': 'Тренировка',
+	'live.help': 'Помощь',
+	'live.helpTitle': 'Живая тренировка',
+	'live.helpBody':
+		'Введи вес и повторы, сохрани подход, перейди дальше. Отдых можно свернуть шевроном. Завершить сохраняет результат на телефоне.',
 	'live.finish': 'Завершить',
 	'live.discard': 'Сбросить',
 	'live.confirmDiscard': 'Сбросить текущую тренировку?',
@@ -1116,6 +1124,10 @@ const ru: Dict = {
 		'Упражнение исчезнет из текущей тренировки. Записанные подходы сохранятся в истории.',
 	'live.skipExerciseConfirm': 'Пропустить',
 	'records.title': 'Рекорды',
+	'records.help': 'Помощь',
+	'records.helpTitle': 'Личные рекорды',
+	'records.helpBody':
+		'Лучшие веса и подходы по упражнениям с этого телефона. Свайп влево удаляет запись. Закладка сохраняет упражнение в избранное.',
 	'records.cloud': 'Сохраняется в аккаунте.',
 	'records.local': 'Только на этом устройстве.',
 	'records.signIn': 'войдите',
@@ -1162,6 +1174,10 @@ const ru: Dict = {
 	'common.save': 'Сохранить',
 	'common.clear': 'Очистить',
 	'builder.opening': 'Открываем тренировку…',
+	'auth.help': 'Помощь',
+	'auth.helpTitle': 'Профиль',
+	'auth.helpBody':
+		'Здесь вход, синхронизация, язык и настройки тренировок. Данные сначала пишутся на телефон, облако подтягивается после входа.',
 	'auth.cloudOffTitle': 'Вход пока недоступен',
 	'auth.cloudOffLead': 'Сервис входа пока не настроен. Попробуйте позже или напишите в поддержку.',
 	'auth.cloudOffBefore': 'Сервис входа',
@@ -3118,6 +3134,10 @@ const en: Dict = {
 		'preview.edit': 'Edit workout',
 	// RN plan preview still composes this string itself (web uses plurals).
 	'preview.stats': '{exercises} exercises · {sets} sets',
+	'plan.help': 'Help',
+	'plan.helpTitle': 'Before you start',
+	'plan.helpBody':
+		'Check the exercise list and set counts. The pencil opens the editor. Start opens the live workout with a rest timer.',
 	'workouts.resume': 'Resume',
 	'workouts.activeHint': 'You have an unfinished workout',
 	'workouts.historyTitle': 'Recent entries',
@@ -3144,6 +3164,10 @@ const en: Dict = {
 	'workouts.confirmRemoveExercise': 'Remove “{name}” from this entry?',
 	'workouts.exerciseRemoved': 'Removed “{name}” from entry',
 	'live.title': 'Workout',
+	'live.help': 'Help',
+	'live.helpTitle': 'Live workout',
+	'live.helpBody':
+		'Enter weight and reps, save the set, move on. Collapse rest with the chevron. Finish saves the result on this phone.',
 	'live.finish': 'Finish',
 	'live.discard': 'Discard',
 	'live.confirmDiscard': 'Discard the current workout?',
@@ -3261,6 +3285,10 @@ const en: Dict = {
 		'It will be removed from this workout. Any logged sets will still be saved to history.',
 	'live.skipExerciseConfirm': 'Skip',
 	'records.title': 'Records',
+	'records.help': 'Help',
+	'records.helpTitle': 'Personal records',
+	'records.helpBody':
+		'Best weights and sets per exercise on this phone. Swipe left to delete. Bookmark keeps an exercise in favorites.',
 	'records.cloud': 'Saved to your account.',
 	'records.local': 'Only on this device.',
 	'records.signIn': 'sign in',
@@ -3307,6 +3335,10 @@ const en: Dict = {
 	'common.save': 'Save',
 	'common.clear': 'Clear',
 	'builder.opening': 'Opening workout…',
+	'auth.help': 'Help',
+	'auth.helpTitle': 'Profile',
+	'auth.helpBody':
+		'Sign-in, sync, language, and training settings. Data is written to this phone first; the cloud catches up after you sign in.',
 	'auth.cloudOffTitle': 'Sign-in unavailable',
 	'auth.cloudOffLead': 'Sign-in is not configured yet. Try again later or contact support.',
 	'auth.cloudOffBefore': 'Sign-in service',

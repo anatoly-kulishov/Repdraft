@@ -127,7 +127,7 @@ export const POST: RequestHandler = async ({ request }) => {
 	if (cachedCall) {
 		try {
 			const cached = await cachedCall;
-			const cachedQuota = peekAiDailyQuota(key, access.tier);
+			const cachedQuota = await peekAiDailyQuota(key, access.tier);
 			traceMeta(trace, {
 				cache_hit: true,
 				quota_used: cachedQuota.used,
@@ -142,7 +142,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		}
 	}
 
-	const quota = consumeAiDailyQuota(key, access.tier);
+	const quota = await consumeAiDailyQuota(key, access.tier);
 	traceMeta(trace, { quota_used: quota.used, quota_limit: quota.limit });
 	if (!quota.ok) {
 		finishAiTrace(trace, 'rate_limit');
@@ -171,7 +171,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		/* Never serve an error from the cache; the provider was not asked when
 		   it is unavailable, so give that call back to the athlete. */
 		replies.drop(cacheKey);
-		if (result.code === 'unavailable') refundAiDailyQuota(key, access.tier);
+		if (result.code === 'unavailable') await refundAiDailyQuota(key, access.tier);
 		finishAiTrace(trace, result.code);
 		return failure(result);
 	}

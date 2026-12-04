@@ -6,7 +6,7 @@ import { CANONICAL_SITE_ORIGIN } from '$lib/seo/site';
 
 /* Quota math breaks silently (off-by-one, refund drift), so fail loud at dev boot. */
 if (dev) {
-	runAiDailyQuotaSelfCheck();
+	void runAiDailyQuotaSelfCheck();
 	runAlternatesSelfCheck();
 }
 

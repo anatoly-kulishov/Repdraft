@@ -82,7 +82,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		promptId: PROMPTS.coach.id,
 		promptVersion: PROMPTS.coach.version
 	});
-	const quota = consumeAiDailyQuota(key, access.tier);
+	const quota = await consumeAiDailyQuota(key, access.tier);
 	traceMeta(trace, { quota_used: quota.used, quota_limit: quota.limit });
 	if (!quota.ok) {
 		finishAiTrace(trace, 'rate_limit');
@@ -107,7 +107,7 @@ export const POST: RequestHandler = async ({ request }) => {
 			result.code === 'upstream' ||
 			result.code === 'max_steps'
 		) {
-			refundAiDailyQuota(key, access.tier);
+			await refundAiDailyQuota(key, access.tier);
 		}
 		const outcome =
 			result.code === 'invalid_input'
