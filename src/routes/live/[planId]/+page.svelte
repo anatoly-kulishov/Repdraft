@@ -866,14 +866,6 @@
 					{/each}
 				{/if}
 
-				{#if showLiveFinishCoachmark}
-					<Coachmark
-						class="live-finish-coachmark live-finish-coachmark--desktop"
-						message={translate(lang, 'onboarding.coachLiveFinish')}
-						onDismiss={() => onboarding.dismissCoachmark('live.finish')}
-					/>
-				{/if}
-
 				<LiveSessionActions
 					{lang}
 					{finishing}
@@ -900,17 +892,20 @@
 						restChimeArmed = false;
 						live.skipRest();
 					}}
-				/>
+				>
+					{#snippet leading()}
+						{#if showLiveFinishCoachmark}
+							<Coachmark
+								class="live-finish-coachmark live-finish-coachmark--desktop"
+								message={translate(lang, 'onboarding.coachLiveFinish')}
+								onDismiss={() => onboarding.dismissCoachmark('live.finish')}
+							/>
+						{/if}
+					{/snippet}
+				</LiveSessionActions>
 			</div>
 
 			<div class="live-mobile-actions lg:hidden">
-				{#if showLiveFinishCoachmark}
-					<Coachmark
-						class="live-finish-coachmark live-finish-coachmark--mobile"
-						message={translate(lang, 'onboarding.coachLiveFinish')}
-						onDismiss={() => onboarding.dismissCoachmark('live.finish')}
-					/>
-				{/if}
 				{#key restNonce}
 				<LiveSessionActions
 					{lang}
@@ -938,7 +933,17 @@
 						restChimeArmed = false;
 						live.skipRest();
 					}}
-				/>
+				>
+					{#snippet leading()}
+						{#if showLiveFinishCoachmark}
+							<Coachmark
+								class="live-finish-coachmark live-finish-coachmark--mobile"
+								message={translate(lang, 'onboarding.coachLiveFinish')}
+								onDismiss={() => onboarding.dismissCoachmark('live.finish')}
+							/>
+						{/if}
+					{/snippet}
+				</LiveSessionActions>
 				{/key}
 			</div>
 		</div>

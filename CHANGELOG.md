@@ -3,6 +3,17 @@
 Формат - [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии - [SemVer](https://semver.org/lang/ru/).
 Записи ведутся начиная с `0.23.1`.
 
+## [0.32.10] - 2026-12-04
+
+Live chrome follow-through: measured sticky height, 360 Discard, one tablet CTA.
+
+### Исправлено
+
+- **Sticky height.** `ResizeObserver` пишет реальную высоту в `--sticky-actions-h`; CSS-токены - только fallback.
+- **Finish coachmark.** Внутри fixed sticky, входит в измерение высоты.
+- **360.** Discard - иконка; Next/Finish владеют primary-колонкой.
+- **Tablet 768-1023.** Только mobile sticky; desktop actions с `lg` (без двойного Finish).
+
 ## [0.32.9] - 2026-12-04
 
 Sacred loop + reliability: Live sticky на телефоне, Help в sheet, общая AI-квота.
