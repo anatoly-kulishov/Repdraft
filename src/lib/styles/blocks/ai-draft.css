@@ -15,10 +15,9 @@
 .ai-draft-page__gate {
 	display: flex;
 	flex: 1;
-	align-items: center;
-	justify-content: center;
-	min-height: min(56vh, 28rem);
-	padding-block: 0.5rem;
+	align-items: stretch;
+	justify-content: flex-start;
+	padding-block: 0.25rem 0.5rem;
 }
 
 .ai-draft-page__gate :global(.empty-state-beam) {

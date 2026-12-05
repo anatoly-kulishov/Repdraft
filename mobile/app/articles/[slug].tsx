@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
-	CaretLeft
+	CaretLeft,
+	CaretRight
 } from 'phosphor-react-native';
 import { useMemo } from 'react';
 import {
@@ -10,8 +11,12 @@ import {
 	Text,
 	View
 } from 'react-native';
+import { resolveArticleExercises } from '@repdraft/domain/articles';
+import { exerciseName } from '@repdraft/domain/exerciseName';
 import { loadArticles } from '../../src/articles/loadArticles';
 import { ArticleBody } from '../../src/articles/ArticleBody';
+import { CatalogThumb } from '../../src/components/CatalogThumb';
+import { loadExerciseIndex } from '../../src/catalog/loadIndex';
 import { useBottomChromePad } from '../../src/layout/safe';
 import { useLocale } from '../../src/state/locale';
 import { useAppColors } from '../../src/state/theme';
@@ -29,6 +34,12 @@ export default function ArticleDetailScreen() {
 		const all = loadArticles();
 		return all.find((a) => a.slug === slug && a.locale === locale) ?? all.find((a) => a.slug === slug);
 	}, [slug, locale]);
+
+	const relatedExercises = useMemo(() => {
+		if (!article?.exerciseIds.length) return [];
+		const byId = new Map(loadExerciseIndex().map((item) => [item.id, item] as const));
+		return resolveArticleExercises(article, byId);
+	}, [article]);
 
 	if (!article) {
 		return (
@@ -49,11 +60,38 @@ export default function ArticleDetailScreen() {
 				<CaretLeft size={20} color={colors.text} weight="bold" />
 				<Text style={styles.backLabel}>{tt('articles.backHub')}</Text>
 			</Pressable>
-			<Text style={styles.title}>{article.title}</Text>
-			<Text style={styles.excerpt}>{article.excerpt}</Text>
+			<View style={styles.hero}>
+				{relatedExercises[0] ? (
+					<CatalogThumb imagePath={relatedExercises[0].image} size={52} />
+				) : null}
+				<View style={styles.heroText}>
+					<Text style={styles.title}>{article.title}</Text>
+					<Text style={styles.excerpt}>{article.excerpt}</Text>
+				</View>
+			</View>
 			<View style={styles.card}>
 				<ArticleBody markdown={article.bodyMd} />
 			</View>
+			{relatedExercises.length > 0 ? (
+				<View style={styles.related}>
+					<Text style={styles.relatedTitle}>{tt('articles.relatedExercisesTitle')}</Text>
+					{relatedExercises.map((ex) => (
+						<Pressable
+							key={ex.id}
+							style={({ pressed }) => [styles.relatedRow, pressed && styles.pressed]}
+							onPress={() => router.push(`/exercise/${ex.id}`)}
+							accessibilityRole="button"
+							accessibilityLabel={exerciseName(ex, locale)}
+						>
+							<CatalogThumb imagePath={ex.image} size={48} />
+							<Text style={styles.relatedName} numberOfLines={2}>
+								{exerciseName(ex, locale)}
+							</Text>
+							<CaretRight size={18} color={colors.muted} weight="bold" />
+						</Pressable>
+					))}
+				</View>
+			) : null}
 		</ScrollView>
 	);
 }
@@ -85,6 +123,16 @@ function makeStyles(colors: ColorPalette) {
 			fontWeight: '600',
 			fontFamily: fontFamily.semibold
 		},
+		hero: {
+			flexDirection: 'row',
+			alignItems: 'flex-start',
+			gap: space.md
+		},
+		heroText: {
+			flex: 1,
+			minWidth: 0,
+			gap: space.sm
+		},
 		title: {
 			color: colors.text,
 			fontSize: 24,
@@ -103,6 +151,34 @@ function makeStyles(colors: ColorPalette) {
 			borderWidth: 1,
 			borderColor: colors.border,
 			padding: space.md
+		},
+		related: {
+			gap: space.sm
+		},
+		relatedTitle: {
+			color: colors.text,
+			fontSize: 17,
+			fontWeight: '700',
+			fontFamily: fontFamily.bold
+		},
+		relatedRow: {
+			flexDirection: 'row',
+			alignItems: 'center',
+			gap: space.md,
+			minHeight: touchMin,
+			paddingVertical: space.sm,
+			paddingHorizontal: space.md,
+			borderRadius: radius.md,
+			borderWidth: 1,
+			borderColor: colors.border,
+			backgroundColor: colors.panel
+		},
+		relatedName: {
+			flex: 1,
+			color: colors.text,
+			fontSize: 15,
+			fontWeight: '600',
+			fontFamily: fontFamily.semibold
 		},
 		muted: {
 			color: colors.muted,

@@ -34,13 +34,44 @@
 		upload: UploadSimple
 	} satisfies Record<string, Component<IconComponentProps>>;
 
-	let { article }: { article: Article } = $props();
+	let {
+		article,
+		/** Catalog image path without leading slash, e.g. `images/foo.jpg`. Detail only. */
+		imagePath = null as string | null
+	}: {
+		article: Article;
+		imagePath?: string | null;
+	} = $props();
 
 	let tone = $derived(article.coverTone ?? 'lime');
 	let iconKey = $derived(resolveArticleCoverIcon(article));
 	let CoverIcon = $derived(COVER_ICONS[iconKey]);
+	let imageFailed = $state(false);
+	let showImage = $derived(Boolean(imagePath) && !imageFailed);
+
+	$effect(() => {
+		void imagePath;
+		imageFailed = false;
+	});
 </script>
 
-<div class="article-cover" data-tone={tone} aria-hidden="true">
-	<LucideIcon icon={CoverIcon} size={22} class="article-cover__icon" />
-</div>
+{#if showImage && imagePath}
+	<div class="article-cover article-cover--media" data-tone={tone} aria-hidden="true">
+		<img
+			class="article-cover__img"
+			src={`/${imagePath}`}
+			alt=""
+			width="48"
+			height="48"
+			loading="lazy"
+			decoding="async"
+			onerror={() => {
+				imageFailed = true;
+			}}
+		/>
+	</div>
+{:else}
+	<div class="article-cover" data-tone={tone} aria-hidden="true">
+		<LucideIcon icon={CoverIcon} size={22} class="article-cover__icon" />
+	</div>
+{/if}

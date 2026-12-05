@@ -1,12 +1,12 @@
 <script lang="ts">
 	import AppButton from '$lib/components/AppButton.svelte';
+	import AppIconButton from '$lib/components/AppIconButton.svelte';
 	import BottomSheet from '$lib/components/BottomSheet.svelte';
 	import LucideIcon from '$lib/components/icons/LucideIcon.svelte';
 	import { translate } from '$lib/i18n/messages';
 	import { resolvedLocale } from '$lib/stores/locale';
-	import { ImageBroken as ImageOff } from 'phosphor-svelte';
-
-	const STEPS_CAP = 5;
+	import { pickTechniquePreviewSteps } from '$lib/domain/techniquePreview';
+	import { ImageBroken as ImageOff, X } from 'phosphor-svelte';
 
 	let {
 		open = false,
@@ -37,7 +37,7 @@
 	let gifSrc = $derived(
 		`/${imagePath.replace(/^images\//, 'videos/').replace(/\.jpe?g$/i, '.gif')}`
 	);
-	let visibleSteps = $derived(steps.slice(0, STEPS_CAP));
+	let visibleSteps = $derived(pickTechniquePreviewSteps(steps));
 
 	let stillFailed = $state(false);
 	let gifReady = $state(false);
@@ -54,12 +54,19 @@
 </script>
 
 {#snippet sheetBody()}
-	<div class="bottom-sheet__head">
-		<p id={titleId} class="bottom-sheet__title">{title}</p>
+	<div class="bottom-sheet__sticky-head">
+		<div class="bottom-sheet__head">
+			<p id={titleId} class="bottom-sheet__title">{title}</p>
+			{#if hint}
+				<p class="bottom-sheet__hint">{hint}</p>
+			{/if}
+			<div class="bottom-sheet__close">
+				<AppIconButton type="button" aria-label={translate(lang, 'a11y.close')} onclick={onDismiss}>
+					<X class="size-[22px]" size={22} weight="bold" aria-hidden="true" />
+				</AppIconButton>
+			</div>
+		</div>
 	</div>
-	{#if hint}
-		<p class="bottom-sheet__hint">{hint}</p>
-	{/if}
 	<div
 		class="exercise-technique-sheet__media media-well"
 		class:is-placeholder={stillFailed}
@@ -128,10 +135,13 @@
 			{translate(lang, 'exercise.openCard')}
 		</AppButton>
 	{/if}
+	<AppButton variant={detailHref ? 'secondary' : 'primary'} block onclick={onDismiss}>
+		{translate(lang, 'common.close')}
+	</AppButton>
 {/snippet}
 
 {#if open}
-	<BottomSheet {open} raised {titleId} {onDismiss} actions={detailHref ? actions : null}>
+	<BottomSheet {open} raised {titleId} {onDismiss} actions={actions}>
 		{@render sheetBody()}
 	</BottomSheet>
 {/if}

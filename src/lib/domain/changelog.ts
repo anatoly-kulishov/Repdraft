@@ -14,6 +14,23 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.32.12',
+		highlights: {
+			ru: [
+				'Ещё 24 названия и 35 шагов техники под зал; статьи ↔ упражнения в обе стороны',
+				'В статье cover с фото упражнения; в Live техника подгружается заранее',
+				'Шит техники: крестик и Закрыть; превью тренировки с более низким хедером',
+				'Проверка каталога в CI: кривые RU-имена и calques в шагах не проходят check'
+			],
+			en: [
+				'24 more titles and 35 gym cue sheets; guides and exercises link both ways',
+				'Article cover uses an exercise photo; Live prefetches technique steps',
+				'Technique sheet: close X plus Close; shorter workout preview header',
+				'Catalog RU quality gate in check:domain blocks bad titles and cue calques'
+			]
+		}
+	},
+	{
 		version: '0.32.11',
 		highlights: {
 			ru: [

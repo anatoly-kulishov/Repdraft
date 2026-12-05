@@ -63,10 +63,6 @@
 		padding-bottom: 0;
 	}
 
-	body:has(.live-finish-coachmark--mobile) .shell-main:has(> .live-page) {
-		padding-bottom: 0;
-	}
-
 	body:has(.live-page) .shell-footer-pad {
 		display: none;
 	}
@@ -123,7 +119,6 @@
 		box-shadow: var(--shadow-float-top);
 	}
 
-	/* Finish coachmark lives inside the fixed sticky so ResizeObserver includes it. */
 	.live-sticky-actions__leading {
 		display: flex;
 		flex-direction: column;
@@ -134,10 +129,11 @@
 	.live-sticky-actions__leading:empty {
 		display: none;
 	}
+}
 
-	.live-sticky-actions .live-finish-coachmark {
-		margin: 0;
-	}
+/* Finish tip sits in the scroll column above the sticky CTA, not inside it. */
+.live-panel-wrap > .live-finish-coachmark {
+	margin: 0.15rem 0 0.35rem;
 }
 
 /* Tablet portrait: sticky CTA still shows (until lg); keep set-log clearance. */
@@ -325,8 +321,8 @@
 
 /*
  * Live sticky height fallback before ResizeObserver writes an inline value
- * (see liveStickyHeight.ts). Coachmark is inside the sticky bar now, so
- * measure includes it; these tokens cover rest/end only.
+ * (see liveStickyHeight.ts). Finish coachmark sits in the scroll column;
+ * these tokens cover rest + action pair.
  */
 body:has(.live-sticky-actions) {
 	--sticky-actions-h: 5.75rem;
@@ -751,18 +747,6 @@ body:has(.live-sticky-actions--rest-expanded.live-sticky-actions--end) {
 
 .live-panel-wrap {
 	min-width: 0;
-}
-
-@media (max-width: 1023px) {
-	.onboarding-coachmark.live-finish-coachmark--desktop {
-		display: none;
-	}
-}
-
-@media (min-width: 1024px) {
-	.onboarding-coachmark.live-finish-coachmark--mobile {
-		display: none;
-	}
 }
 
 .live-panel {
@@ -1204,16 +1188,16 @@ body:has(.live-sticky-actions--rest-expanded.live-sticky-actions--end) {
 	white-space: nowrap;
 }
 
-/* `:has()` on the card itself, not on the sheet root: this has to beat
-   `.bottom-sheet--raised .bottom-sheet__card { overflow-y: auto }` no matter
-   which block file the bundler emits last. Two same-axis scrollers (card +
-   list) is the state where iOS simply stops panning the inner one. */
+/* `:has()` on the card itself, not on the sheet root: this has to beat the
+   raised-sheet body scroller no matter which block file the bundler emits
+   last. Two same-axis scrollers (body + list) is the state where iOS simply
+   stops panning the inner one. */
 [data-slot='sheet-content'][data-side='bottom'].bottom-sheet
 	.bottom-sheet__card:has(.live-exercise-pick) {
 	display: flex;
 	flex-direction: column;
-	/* Never taller than the screen. `100%` is the host's content box — the real
-	   visible height minus safe areas — while `--app-vh` is a grow-only floor and
+	/* Never taller than the screen. `100%` is the host's content box - the real
+	   visible height minus safe areas - while `--app-vh` is a grow-only floor and
 	   can be taller than what iOS shows with its URL bar out. */
 	max-height: min(
 		100%,
@@ -1229,12 +1213,23 @@ body:has(.live-sticky-actions--rest-expanded.live-sticky-actions--end) {
 	/* The frost moves off the card onto an empty layer behind the content (see
 	   ::before below). A `backdrop-filter` on the card puts the results list
 	   inside a filtered layer, and WebKit then stops handing touch pans to it
-	   until something inside gets focus — «list scrolls only after you tap in the
+	   until something inside gets focus - «list scrolls only after you tap in the
 	   sheet». Same pixels, list stays on the normal touch path. */
 	background-color: transparent;
 	background-image: none;
 	-webkit-backdrop-filter: none;
 	backdrop-filter: none;
+}
+
+[data-slot='sheet-content'][data-side='bottom'].bottom-sheet
+	.bottom-sheet__card:has(.live-exercise-pick)
+	.bottom-sheet__body {
+	display: flex;
+	flex-direction: column;
+	flex: 1 1 auto;
+	min-height: 0;
+	/* List scrolls; body must not become a second same-axis scroller. */
+	overflow: hidden;
 }
 
 [data-slot='sheet-content'][data-side='bottom'].bottom-sheet
@@ -1267,14 +1262,20 @@ body:has(.live-sticky-actions--rest-expanded.live-sticky-actions--end) {
 @media (max-height: 640px) {
 	[data-slot='sheet-content'][data-side='bottom'].bottom-sheet
 		.bottom-sheet__card:has(.live-exercise-pick) {
-		overflow-y: auto;
-		overscroll-behavior: contain;
-		/* The card scrolls here, so the glass goes back onto it: an absolutely
+		overflow: hidden;
+		/* The body scrolls here, so the glass goes back onto the card: an absolutely
 		   positioned plate would scroll away with the content. */
 		background-color: var(--glass-bg-strong);
 		background-image: var(--glass-sheen);
 		-webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
 		backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+	}
+
+	[data-slot='sheet-content'][data-side='bottom'].bottom-sheet
+		.bottom-sheet__card:has(.live-exercise-pick)
+		.bottom-sheet__body {
+		overflow-y: auto;
+		overscroll-behavior: contain;
 	}
 
 	[data-slot='sheet-content'][data-side='bottom'].bottom-sheet
@@ -2811,7 +2812,7 @@ button.live-panel-thumb {
 }
 
 @media (max-width: 1023px) {
-	.workout-preview-header.screen-header {
+	.workout-preview-header.screen-header.screen-header--fixed {
 		min-height: var(--screen-header-min-h);
 	}
 
@@ -2819,7 +2820,7 @@ button.live-panel-thumb {
 		font-family: inherit;
 		font-size: 1.0625rem;
 		font-weight: 600;
-		line-height: 1.3;
+		line-height: 1.2;
 		letter-spacing: normal;
 	}
 }

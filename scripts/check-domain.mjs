@@ -12,6 +12,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkCatalogRu } from './check-catalog-ru.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = mkdtempSync(join(tmpdir(), 'repdraft-domain-check-'));
@@ -31,6 +32,8 @@ function compileDomain() {
 			'src/lib/domain/feedback.ts',
 			'src/lib/domain/rateLimitWindow.ts',
 			'src/lib/domain/articles.ts',
+			'src/lib/domain/techniquePreview.ts',
+			'src/lib/domain/markdownHref.ts',
 			'src/lib/domain/sessionLifecycle.ts',
 			'src/lib/domain/sessionLog.ts',
 			'src/lib/domain/sessionPayoff.ts',
@@ -93,6 +96,8 @@ function run() {
 	const feedback = require(join(outDir, 'domain', 'feedback.js'));
 	const rateLimitWindow = require(join(outDir, 'domain', 'rateLimitWindow.js'));
 	const articlesDomain = require(join(outDir, 'domain', 'articles.js'));
+	const techniquePreview = require(join(outDir, 'domain', 'techniquePreview.js'));
+	const markdownHref = require(join(outDir, 'domain', 'markdownHref.js'));
 	const sessionLifecycle = require(join(outDir, 'domain', 'sessionLifecycle.js'));
 	const sessionLog = require(join(outDir, 'domain', 'sessionLog.js'));
 	const sessionPayoff = require(join(outDir, 'domain', 'sessionPayoff.js'));
@@ -141,6 +146,10 @@ function run() {
 	console.log('✓ rate limit window self-check');
 	articlesDomain.runArticlesSelfCheck();
 	console.log('✓ articles self-check');
+	techniquePreview.runTechniquePreviewSelfCheck();
+	console.log('✓ technique preview self-check');
+	markdownHref.runMarkdownHrefSelfCheck();
+	console.log('✓ markdown href self-check');
 	sessionLifecycle.runSessionLifecycleSelfCheck();
 	console.log('✓ session lifecycle self-check');
 	sessionLog.runSessionLogSelfCheck();
@@ -189,6 +198,18 @@ function run() {
 	console.log('✓ workout unit defaults self-check');
 	workoutGroups.runPlanDisplayBlocksSelfCheck();
 	console.log('✓ plan display blocks self-check');
+
+	const catalogRuProblems = checkCatalogRu();
+	if (catalogRuProblems.length) {
+		console.error('catalog RU self-check failed:');
+		for (const p of catalogRuProblems.slice(0, 30)) console.error(`  • ${p}`);
+		if (catalogRuProblems.length > 30) {
+			console.error(`  • … +${catalogRuProblems.length - 30} more`);
+		}
+		process.exitCode = 1;
+		return;
+	}
+	console.log('✓ catalog RU self-check');
 
 	// Real catalog: holds and steady cardio must open as time, plyo stays reps.
 	const measureById = new Map(catalog.map((row) => [row.id, row]));

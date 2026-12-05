@@ -13,6 +13,7 @@
 	import { scrollFieldIntoView } from '$lib/dom/scrollFieldIntoView';
 	import { exerciseName } from '$lib/domain/exerciseName';
 	import { isCustomExerciseId } from '$lib/domain/customExercises';
+	import { stepsFromExerciseLocale } from '$lib/domain/techniquePreview';
 	import { exerciseMetaHint } from '$lib/domain/labels.ru';
 	import { linkWithFrom } from '$lib/domain/navigation';
 	import type { ExerciseIndexItem, SessionExercise, SetKind, WorkoutSession } from '$lib/domain/types';
@@ -43,6 +44,9 @@
 		Trash as Trash2,
 		X,
 	} from 'phosphor-svelte';
+
+	/** Session-lifetime cache so switching exercises / reopening the sheet stays warm. */
+	const techniqueStepsCache = new Map<string, string[]>();
 
 	type LiveOverlay =
 		| { kind: 'none' }
@@ -158,12 +162,20 @@
 		return linkWithFrom(`/exercise/${encodeURIComponent(exercise.exerciseId)}`, from);
 	});
 
-	/* Index has no steps - load a thin technique payload when the sheet opens. */
+	/* Prefetch technique steps for the active exercise so the sheet opens warm. */
 	$effect(() => {
-		if (!techniqueOpen || !browser) return;
+		if (!browser) return;
 		const id = exercise.exerciseId;
+		void lang;
 		if (isCustomExerciseId(id)) {
 			techniqueSteps = [];
+			techniqueStepsLoading = false;
+			return;
+		}
+		const cacheKey = `${id}:${lang}`;
+		const cached = techniqueStepsCache.get(cacheKey);
+		if (cached) {
+			techniqueSteps = cached;
 			techniqueStepsLoading = false;
 			return;
 		}
@@ -175,12 +187,14 @@
 				if (!res.ok) throw new Error(String(res.status));
 				return (await res.json()) as {
 					instruction_steps?: Record<string, string[]>;
+					instructions?: Record<string, string>;
 				};
 			})
 			.then((data) => {
 				if (cancelled) return;
-				const map = data.instruction_steps ?? {};
-				techniqueSteps = map[lang] ?? map.ru ?? map.en ?? [];
+				const steps = stepsFromExerciseLocale(data, lang);
+				techniqueStepsCache.set(cacheKey, steps);
+				techniqueSteps = steps;
 			})
 			.catch(() => {
 				if (!cancelled) techniqueSteps = [];

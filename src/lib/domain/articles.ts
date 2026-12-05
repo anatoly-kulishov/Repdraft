@@ -1,4 +1,5 @@
 import type { AppLocale } from '../i18n/locale';
+import { sanitizeMarkdownHref } from './markdownHref';
 
 export type ArticleCoverIcon =
 	| 'book-open'
@@ -144,7 +145,9 @@ export function renderArticleBody(
 function inlineMarkdown(text: string): string {
 	let out = escapeHtml(text);
 	out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, label, href) => {
-		const safeHref = String(href).replace(/"/g, '&quot;');
+		const safe = sanitizeMarkdownHref(String(href));
+		if (safe == null) return String(label);
+		const safeHref = safe.replace(/"/g, '&quot;');
 		return `<a href="${safeHref}">${label}</a>`;
 	});
 	out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
@@ -152,7 +155,7 @@ function inlineMarkdown(text: string): string {
 }
 
 export function articlesForExercise(
-	articles: Article[],
+	articles: readonly Article[],
 	exerciseId: string,
 	locale?: AppLocale
 ): Article[] {
@@ -161,8 +164,40 @@ export function articlesForExercise(
 	);
 }
 
-export function articleCoverExerciseId(article: Article): string | null {
-	return article.exerciseIds[0] ?? null;
+/**
+ * Prefer `locale`, fall back to RU when that pack is empty (hub / related rails).
+ */
+export function preferArticlesLocale(
+	articles: readonly Article[],
+	locale: AppLocale
+): Article[] {
+	const forLocale = articles.filter((a) => a.locale === locale);
+	return forLocale.length > 0 ? [...forLocale] : articles.filter((a) => a.locale === 'ru');
+}
+
+/** Related reading for an exercise card: match id, then prefer locale with RU fallback. */
+export function relatedArticlesForExercise(
+	articles: readonly Article[],
+	exerciseId: string,
+	locale: AppLocale
+): Article[] {
+	return preferArticlesLocale(articlesForExercise(articles, exerciseId), locale);
+}
+
+/**
+ * Resolve catalog rows for an article's `exerciseIds` (order preserved, missing ids dropped).
+ * Used by article detail rails on web and RN.
+ */
+export function resolveArticleExercises<T extends { id: string }>(
+	article: Pick<Article, 'exerciseIds'>,
+	byId: ReadonlyMap<string, T>
+): T[] {
+	const out: T[] = [];
+	for (const id of article.exerciseIds) {
+		const row = byId.get(id);
+		if (row) out.push(row);
+	}
+	return out;
 }
 
 const SLUG_COVER_ICONS: Partial<Record<string, ArticleCoverIcon>> = {
@@ -186,14 +221,12 @@ export function resolveArticleCoverIcon(article: Article): ArticleCoverIcon {
 }
 
 export function filterArticles(
-	articles: Article[],
+	articles: readonly Article[],
 	query: string,
 	locale: AppLocale = 'ru'
 ): Article[] {
 	const q = query.trim().toLowerCase();
-	const forLocale = articles.filter((a) => a.locale === locale);
-	// Fallback keeps Guide usable if a locale pack is missing or still loading.
-	const pool = forLocale.length > 0 ? forLocale : articles.filter((a) => a.locale === 'ru');
+	const pool = preferArticlesLocale(articles, locale);
 	const filtered = !q
 		? pool
 		: pool.filter(
@@ -280,5 +313,25 @@ export function runArticlesSelfCheck(): void {
 	if (resolveArticleCoverIcon(articles[0]) !== 'book-open') {
 		throw new Error('resolveArticleCoverIcon failed');
 	}
-	if (articleCoverExerciseId(articles[0]) !== '1') throw new Error('articleCoverExerciseId failed');
+	const resolved = resolveArticleExercises(articles[0]!, new Map([['1', { id: '1', name: 'A' }]]));
+	if (resolved.length !== 1 || resolved[0]?.id !== '1') {
+		throw new Error('resolveArticleExercises failed');
+	}
+	if (resolveArticleExercises(articles[0]!, new Map([['9', { id: '9' }]])).length !== 0) {
+		throw new Error('resolveArticleExercises should drop missing ids');
+	}
+	if (relatedArticlesForExercise(withEn, '1', 'en')[0]?.title !== 'A-en') {
+		throw new Error('relatedArticlesForExercise should prefer locale');
+	}
+	if (relatedArticlesForExercise(articles, '1', 'en')[0]?.locale !== 'ru') {
+		throw new Error('relatedArticlesForExercise should fall back to ru');
+	}
+	const badLink = renderArticleBody('[x](javascript:alert(1))');
+	if (badLink.includes('javascript:') || badLink.includes('<a ')) {
+		throw new Error('renderArticleBody should drop unsafe hrefs');
+	}
+	const okLink = renderArticleBody('[legs](/catalog/legs)');
+	if (!okLink.includes('<a href="/catalog/legs">legs</a>')) {
+		throw new Error('renderArticleBody should keep relative hrefs');
+	}
 }

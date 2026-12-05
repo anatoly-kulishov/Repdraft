@@ -3,6 +3,21 @@
 Формат - [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии - [SemVer](https://semver.org/lang/ru/).
 Записи ведутся начиная с `0.23.1`.
 
+## [0.32.12] - 2026-12-05
+
+Каталог RU: порядок названий, curated шаги, ссылки статей на упражнения, quality gate.
+
+### Изменено
+
+- **Имена.** 24 `name_ru` с позицией впереди («На полу…», «В наклоне…», «Наклонный одной…») переписаны в gym order.
+- **Инструкции.** +35 curated RU overrides (блоки, ленты, тяги, растяжки и др.).
+- **Статьи.** `exerciseIds` у 15 гайдов; список упражнений на detail; cover с фото первого упражнения (web + RN); на RN-карточке - «Почитать».
+- **Техника.** Общий preview cap; prefetch шагов в Live + cache; sheet: крестик и «Закрыть» без перехода в карточку; на телефоне «Подробнее» и нормальный wait.
+- **Chrome.** Компактный fixed ScreenHeader на превью (без лишних ~86px).
+- **Ссылки в markdown.** Общий `sanitizeMarkdownHref`: только http(s)/mailto/относительные (статьи + docs).
+- **Рефакторинг.** Общие `preferArticlesLocale` / `relatedArticlesForExercise`, `stepsFromExerciseLocale`, CSS `related-rail`.
+- **Gate.** `scripts/check-catalog-ru.mjs` + `npm run check:catalog-ru`; подключён в `check:domain` (gen-start, gender, pos-first, odd-one, stretch, instruction calques).
+
 ## [0.32.11] - 2026-12-04
 
 Каталог и техника на web: шаги в Live, scrub calques, правки имён.

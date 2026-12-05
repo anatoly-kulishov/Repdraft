@@ -7,6 +7,11 @@
 	let { class: className, children, ...rest }: Props = $props();
 </script>
 
-<Button variant="ghost" size="icon" class={cn('btn-icon-close min-h-12 min-w-12 size-12', className)} {...rest}>
+<Button
+	variant="ghost"
+	size="icon"
+	class={cn('btn-icon-close min-h-12 min-w-12 size-12 leading-none', className)}
+	{...rest}
+>
 	{@render children?.()}
 </Button>
