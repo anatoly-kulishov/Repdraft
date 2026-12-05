@@ -11,7 +11,7 @@
 
 - **og:image order.** Квадратный `/og-square.jpg?v=17` идёт первым; широкий lockup - вторым и в `twitter:image`.
 - **Wide card layout.** Иконка + «Repdraft» целиком внутри center-crop ~630×630, чтобы даже при выборе landscape плитка не рвала слово.
-- **Yandex favicon.** `/favicon.ico` отдаёт `Content-Type: image/x-icon` (раньше пустой из-за mrmime); apex Caddy больше не 301-ит иконки и SEO-пробы на www.
+- **Yandex favicon.** `/favicon.ico` отдаётся через `+server.ts` с `Content-Type: image/x-icon` (static + mrmime оставляли тип пустым); apex Caddy больше не 301-ит иконки и SEO-пробы на www.
 - **Cache bust.** `?v=17` на favicon / Organization.logo / OG URL, чтобы краулер перезапросил ассеты.
 
 ## [0.32.12] - 2026-12-05
