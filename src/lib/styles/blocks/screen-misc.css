@@ -4,9 +4,8 @@
 	align-items: stretch;
 	gap: 0.35rem;
 	min-width: 0;
-	/* Content defines height. stacked-h was leaving empty air under short titles
-	 * on desktop (cycle, coach, …). Mobile sets 3rem below; fixed chrome keeps
-	 * stacked-h for sticky spacer math. */
+	/* Content defines height. Do not force stacked-h on single-row chrome
+	 * (← Title Actions) - that left ~86px empty air on workout preview / Live. */
 	min-height: 0;
 	margin: 0 0 0.65rem;
 	padding: 0;
@@ -14,7 +13,7 @@
 }
 
 .screen-header.screen-header--fixed:not(.screen-header--embedded) {
-	min-height: var(--screen-header-stacked-h);
+	min-height: var(--screen-header-min-h);
 }
 
 .shell-main--subroute .screen-header {
@@ -4295,14 +4294,28 @@ button.clip-composer__pick:hover:not(:disabled),
 	);
 }
 
-/* Raised sheets hold forms. Without a bound the card grows past the visible
-   area: the header slides under the notch and the CTA ends up behind the
-   keyboard. Cap it to the host box (padding stays outside) and scroll inside. */
+/* Raised sheets hold forms. Cap the card; body scrolls; actions stay pinned. */
 [data-slot='sheet-content'][data-side='bottom'].bottom-sheet.bottom-sheet--raised .bottom-sheet__card {
+	display: flex;
+	flex-direction: column;
 	max-height: 100%;
+	overflow: hidden;
+	overscroll-behavior: contain;
+}
+
+[data-slot='sheet-content'][data-side='bottom'].bottom-sheet.bottom-sheet--raised .bottom-sheet__body {
+	flex: 1 1 auto;
+	min-height: 0;
 	overflow-y: auto;
 	overscroll-behavior: contain;
 	-webkit-overflow-scrolling: touch;
+}
+
+[data-slot='sheet-content'][data-side='bottom'].bottom-sheet.bottom-sheet--raised .bottom-sheet__actions {
+	flex: 0 0 auto;
+	margin-top: 0.75rem;
+	padding-top: 0.15rem;
+	background: color-mix(in srgb, var(--glass-bg-strong) 92%, transparent);
 }
 
 /* Opt-in flush sheet: the card itself is the bottom edge (no floating gap),
@@ -4315,17 +4328,107 @@ button.clip-composer__pick:hover:not(:disabled),
 }
 
 [data-slot='sheet-content'][data-side='bottom'].bottom-sheet.bottom-sheet--flush .bottom-sheet__card {
+	display: flex;
+	flex-direction: column;
 	width: 100%;
 	max-width: 100%;
 	/* --app-vh is the stable layout height from app.html; 100% here is content-sized. */
 	max-height: calc(var(--app-vh, 100dvh) - var(--vv-keyboard-inset, 0px) - 1.5rem);
-	overflow-y: auto;
+	overflow: hidden;
 	overscroll-behavior: contain;
 	padding-bottom: calc(var(--safe-bottom, 0px) + 1.5rem);
 	border-right: none;
 	border-bottom: none;
 	border-left: none;
 	border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+}
+
+[data-slot='sheet-content'][data-side='bottom'].bottom-sheet.bottom-sheet--flush .bottom-sheet__body {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	-webkit-overflow-scrolling: touch;
+}
+
+[data-slot='sheet-content'][data-side='bottom'].bottom-sheet.bottom-sheet--flush .bottom-sheet__actions {
+	flex: 0 0 auto;
+	margin-top: 0.75rem;
+}
+
+.bottom-sheet__body {
+	min-width: 0;
+}
+
+/*
+ * Technique-style chrome: sticky title full-bleed to the card edge.
+ * Must beat `[data-slot=sheet-content]… .bottom-sheet__card { padding: … }`.
+ */
+[data-slot='sheet-content'][data-side='bottom'].bottom-sheet
+	.bottom-sheet__card:has(.bottom-sheet__sticky-head) {
+	padding: 0;
+}
+
+[data-slot='sheet-content'][data-side='bottom'].bottom-sheet
+	.bottom-sheet__card:has(.bottom-sheet__sticky-head)
+	.bottom-sheet__body {
+	padding-inline: 1.05rem;
+	padding-bottom: 0;
+}
+
+[data-slot='sheet-content'][data-side='bottom'].bottom-sheet
+	.bottom-sheet__card:has(.bottom-sheet__sticky-head)
+	.bottom-sheet__actions {
+	margin-top: 0;
+	/* Full-bleed footer bar; keep inset around the CTA including bottom. */
+	padding: 0.65rem 1.05rem 0.85rem;
+	border-top: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
+	border-radius: 0 0 var(--radius-panel) var(--radius-panel);
+	background: var(--glass-bg-strong);
+}
+
+[data-slot='sheet-content'][data-side='bottom'].bottom-sheet.bottom-sheet--raised
+	.bottom-sheet__card:has(.bottom-sheet__sticky-head)
+	.bottom-sheet__actions {
+	margin-top: 0;
+	padding-top: 0.65rem;
+}
+
+/* Title (+ optional hint) stay visible while media/steps scroll. */
+.bottom-sheet__sticky-head {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	margin: 0 -1.05rem 0.45rem;
+	padding: 0.85rem 1.05rem 0.5rem;
+	background-color: var(--glass-bg-strong);
+	background-image: var(--glass-sheen);
+	-webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+	backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+	border-bottom: 1px solid color-mix(in srgb, var(--color-border) 55%, transparent);
+}
+
+/* Close sits in the sticky chrome; keep title clear of the 48px hit target. */
+.bottom-sheet__sticky-head .bottom-sheet__head {
+	/* Let close position against sticky-head, not the title block. */
+	position: static;
+	padding-right: calc(var(--control-min-width) + 0.15rem);
+}
+
+/* Vertically center the 48px hit target in the sticky chrome. */
+.bottom-sheet__sticky-head .bottom-sheet__close {
+	top: 50%;
+	right: 1.05rem;
+	transform: translateY(-50%);
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+	.bottom-sheet__sticky-head {
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+		background-color: var(--color-surface);
+		background-image: none;
+	}
 }
 
 /* Solid sheet plate for reduced transparency / higher contrast. */
@@ -4393,7 +4496,15 @@ button.clip-composer__pick:hover:not(:disabled),
 	border-radius: var(--radius-control);
 	background: transparent;
 	color: var(--color-muted);
+	/* Kill text-sm / inline-svg baseline so the glyph sits in the 48px box. */
+	font-size: 0;
+	line-height: 0;
 	cursor: pointer;
+}
+
+.btn-icon-close svg {
+	display: block;
+	margin: 0;
 }
 
 .btn-icon-close:hover:not(:disabled) {

@@ -2,6 +2,7 @@
 	import AppButton from '$lib/components/AppButton.svelte';
 	import ArticleCover from '$lib/components/ArticleCover.svelte';
 	import { renderArticleBody } from '$lib/domain/articles';
+	import { exerciseName } from '$lib/domain/exerciseName';
 	import { linkWithFrom, resolveBackFrom } from '$lib/domain/navigation';
 	import { withFromParam } from '$lib/domain/catalogLinks';
 	import ScreenHeader from '$lib/components/ScreenHeader.svelte';
@@ -46,6 +47,8 @@
 			enScreenshots
 		})
 	);
+	let relatedExercises = $derived(data.relatedExercises ?? []);
+	let coverImagePath = $derived(relatedExercises[0]?.image ?? null);
 	let ctaHref = $derived(withFromParam(article.ctaHref ?? '/exercises', articlePath));
 	let ctaLabel = $derived(
 		translate(lang, article.ctaLabelKey ?? 'articles.ctaExercises')
@@ -82,7 +85,7 @@
 	<div class="article-page__hero panel" data-tone={tone}>
 		<div class="article-page__hero-inner">
 			<div class="article-page__cover-vt" style:view-transition-name={coverVtName}>
-				<ArticleCover {article} />
+				<ArticleCover {article} imagePath={coverImagePath} />
 			</div>
 			<div class="article-page__hero-text">
 				<p class="article-page__excerpt">{article.excerpt}</p>
@@ -93,6 +96,35 @@
 	<div class="article-body panel prose-article">
 		{@html bodyHtml}
 	</div>
+
+	{#if relatedExercises.length > 0}
+		<section class="related-rail" aria-labelledby="article-related-exercises-title">
+			<h2 id="article-related-exercises-title" class="section-title mb-2">
+				{translate(lang, 'articles.relatedExercisesTitle')}
+			</h2>
+			<ul class="related-rail__list">
+				{#each relatedExercises as ex (ex.id)}
+					<li>
+						<a
+							class="related-rail__link related-rail__link--row"
+							href={linkWithFrom(`/exercise/${ex.id}`, articlePath)}
+						>
+							<img
+								class="related-rail__thumb"
+								src={`/${ex.image}`}
+								alt=""
+								width="48"
+								height="48"
+								loading="lazy"
+								decoding="async"
+							/>
+							<span class="related-rail__title">{exerciseName(ex, lang)}</span>
+						</a>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
 
 	<AppButton block href={ctaHref} class="article-page__cta">{ctaLabel}</AppButton>
 </article>

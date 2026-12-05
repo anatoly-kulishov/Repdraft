@@ -65,7 +65,6 @@
 
 	let lang = $derived($resolvedLocale);
 	let showLiveLoggingCoachmark = $derived(shouldShowCoachmark($onboarding, 'live.logging'));
-	let showLiveFinishCoachmark = $derived(shouldShowCoachmark($onboarding, 'live.finish'));
 	let showFillColumn = $derived(shouldRevealLiveFillAll($onboarding));
 	let holdSession = $state<WorkoutSession | null>(null);
 	let session = $derived($live.session ?? holdSession);
@@ -160,6 +159,10 @@
 		if (pos >= 0) return pos < visible.length - 1;
 		return visible.some((i) => i > selectedExerciseIndex);
 	});
+	/** Only on the last exercise, when Finish is the dock CTA. */
+	let showLiveFinishCoachmark = $derived(
+		shouldShowCoachmark($onboarding, 'live.finish') && !hasNextExercise
+	);
 	let currentExerciseComplete = $derived.by(() => {
 		const ex = session?.exercises[selectedExerciseIndex];
 		return Boolean(ex && ex.sets.length > 0 && ex.sets.every((s) => s.completed));
@@ -866,6 +869,14 @@
 					{/each}
 				{/if}
 
+				{#if showLiveFinishCoachmark}
+					<Coachmark
+						class="live-finish-coachmark"
+						message={translate(lang, 'onboarding.coachLiveFinish')}
+						onDismiss={() => onboarding.dismissCoachmark('live.finish')}
+					/>
+				{/if}
+
 				<LiveSessionActions
 					{lang}
 					{finishing}
@@ -892,17 +903,7 @@
 						restChimeArmed = false;
 						live.skipRest();
 					}}
-				>
-					{#snippet leading()}
-						{#if showLiveFinishCoachmark}
-							<Coachmark
-								class="live-finish-coachmark live-finish-coachmark--desktop"
-								message={translate(lang, 'onboarding.coachLiveFinish')}
-								onDismiss={() => onboarding.dismissCoachmark('live.finish')}
-							/>
-						{/if}
-					{/snippet}
-				</LiveSessionActions>
+				/>
 			</div>
 
 			<div class="live-mobile-actions lg:hidden">
@@ -933,17 +934,7 @@
 						restChimeArmed = false;
 						live.skipRest();
 					}}
-				>
-					{#snippet leading()}
-						{#if showLiveFinishCoachmark}
-							<Coachmark
-								class="live-finish-coachmark live-finish-coachmark--mobile"
-								message={translate(lang, 'onboarding.coachLiveFinish')}
-								onDismiss={() => onboarding.dismissCoachmark('live.finish')}
-							/>
-						{/if}
-					{/snippet}
-				</LiveSessionActions>
+				/>
 				{/key}
 			</div>
 		</div>

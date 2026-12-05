@@ -61,23 +61,3 @@ export async function fetchExerciseDetail(id: string): Promise<ExerciseDetailPay
 		return fallback;
 	}
 }
-
-export function stepsForLocale(
-	detail: ExerciseDetailPayload | null,
-	locale: 'ru' | 'en'
-): string[] {
-	if (!detail) return [];
-	const steps = detail.instruction_steps;
-	const fromLocale = steps?.[locale];
-	if (Array.isArray(fromLocale) && fromLocale.length) return fromLocale.filter(Boolean);
-	const fromEn = steps?.en;
-	if (Array.isArray(fromEn) && fromEn.length) return fromEn.filter(Boolean);
-	const instr = detail.instructions?.[locale] || detail.instructions?.en;
-	if (typeof instr === 'string' && instr.trim()) {
-		return instr
-			.split(/\n+/)
-			.map((s) => s.trim())
-			.filter(Boolean);
-	}
-	return [];
-}

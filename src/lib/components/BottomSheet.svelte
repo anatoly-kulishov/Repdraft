@@ -78,7 +78,9 @@
 				onclick={dismissBackdrop}
 			></button>
 			<div class="bottom-sheet__card mx-auto w-full max-w-sm">
-				{@render children()}
+				<div class="bottom-sheet__body">
+					{@render children()}
+				</div>
 				{#if actions}
 					<div class="bottom-sheet__actions">
 						{@render actions()}

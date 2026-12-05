@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { sanitizeMarkdownHref } from '@repdraft/domain/markdownHref';
 import { articleMediaUrl } from '../catalog/mediaUrl';
 import { useAppColors } from '../state/theme';
 import { fontFamily, radius, space, type ColorPalette } from '../theme';
@@ -23,7 +24,6 @@ const STRONG = /\*\*([^*]+)\*\*/g;
 
 function parseInline(text: string): InlinePart[] {
 	const parts: InlinePart[] = [];
-	let cursor = 0;
 	const combined = text
 		.replace(INLINE_LINK, '\0LINK\0$1\0$2\0LINK\0')
 		.replace(STRONG, '\0STRONG\0$1\0STRONG\0');
@@ -190,8 +190,16 @@ function renderParts(
 			);
 		}
 		if (part.type === 'link') {
+			const href = sanitizeMarkdownHref(part.href);
+			if (!href) {
+				return (
+					<Text key={i} style={styles.p}>
+						{part.label}
+					</Text>
+				);
+			}
 			return (
-				<Pressable key={i} onPress={() => Linking.openURL(part.href)}>
+				<Pressable key={i} onPress={() => void Linking.openURL(href)}>
 					<Text style={styles.link}>{part.label}</Text>
 				</Pressable>
 			);

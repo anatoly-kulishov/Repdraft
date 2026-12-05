@@ -52,7 +52,11 @@
       "суперсет",
       "альтернативы"
     ],
-    "exerciseIds": [],
+    "exerciseIds": [
+      "0025",
+      "0043",
+      "0032"
+    ],
     "coverIcon": "book-open",
     "ctaHref": "/builder",
     "ctaLabelKey": "articles.ctaBuilder",
@@ -71,7 +75,11 @@
       "superset",
       "alternatives"
     ],
-    "exerciseIds": [],
+    "exerciseIds": [
+      "0025",
+      "0043",
+      "0032"
+    ],
     "coverIcon": "book-open",
     "ctaHref": "/builder",
     "ctaLabelKey": "articles.ctaBuilder",
@@ -88,7 +96,11 @@
       "сессия",
       "таймер"
     ],
-    "exerciseIds": [],
+    "exerciseIds": [
+      "0025",
+      "0043",
+      "0032"
+    ],
     "coverIcon": "timer",
     "ctaHref": "/workouts",
     "ctaLabelKey": "articles.ctaWorkouts",
@@ -105,7 +117,11 @@
       "session",
       "timer"
     ],
-    "exerciseIds": [],
+    "exerciseIds": [
+      "0025",
+      "0043",
+      "0032"
+    ],
     "coverIcon": "timer",
     "ctaHref": "/workouts",
     "ctaLabelKey": "articles.ctaWorkouts",
@@ -123,7 +139,10 @@
       "гиф"
     ],
     "exerciseIds": [
-      "0025"
+      "0025",
+      "0043",
+      "0032",
+      "0652"
     ],
     "coverIcon": "library",
     "ctaHref": "/exercises",
@@ -142,7 +161,10 @@
       "gif"
     ],
     "exerciseIds": [
-      "0025"
+      "0025",
+      "0043",
+      "0032",
+      "0652"
     ],
     "coverIcon": "library",
     "ctaHref": "/exercises",
@@ -159,7 +181,11 @@
       "ноги",
       "каталог"
     ],
-    "exerciseIds": [],
+    "exerciseIds": [
+      "0043",
+      "0085",
+      "0054"
+    ],
     "coverIcon": "dumbbell",
     "ctaHref": "/catalog/legs",
     "ctaLabelKey": "articles.ctaLegs",
@@ -175,7 +201,11 @@
       "legs",
       "catalog"
     ],
-    "exerciseIds": [],
+    "exerciseIds": [
+      "0043",
+      "0085",
+      "0054"
+    ],
     "coverIcon": "dumbbell",
     "ctaHref": "/catalog/legs",
     "ctaLabelKey": "articles.ctaLegs",
@@ -194,7 +224,11 @@
       "старт",
       "история"
     ],
-    "exerciseIds": [],
+    "exerciseIds": [
+      "0025",
+      "0043",
+      "0662"
+    ],
     "coverIcon": "history",
     "ctaHref": "/builder",
     "ctaLabelKey": "articles.ctaBuilder",
@@ -213,7 +247,11 @@
       "start",
       "history"
     ],
-    "exerciseIds": [],
+    "exerciseIds": [
+      "0025",
+      "0043",
+      "0662"
+    ],
     "coverIcon": "history",
     "ctaHref": "/builder",
     "ctaLabelKey": "articles.ctaBuilder",
@@ -231,7 +269,11 @@
       "демо",
       "старт"
     ],
-    "exerciseIds": [],
+    "exerciseIds": [
+      "0025",
+      "0043",
+      "0662"
+    ],
     "coverIcon": "play",
     "ctaHref": "/",
     "ctaLabelKey": "onboarding.tryDemo",
@@ -249,7 +291,11 @@
       "demo",
       "start"
     ],
-    "exerciseIds": [],
+    "exerciseIds": [
+      "0025",
+      "0043",
+      "0662"
+    ],
     "coverIcon": "play",
     "ctaHref": "/",
     "ctaLabelKey": "onboarding.tryDemo",
@@ -303,7 +349,10 @@
       "getting-started",
       "gigachat"
     ],
-    "exerciseIds": [],
+    "exerciseIds": [
+      "0025",
+      "0043"
+    ],
     "coverIcon": "sparkles",
     "ctaHref": "/ai",
     "ctaLabelKey": "articles.ctaAi",
@@ -321,7 +370,10 @@
       "getting-started",
       "gigachat"
     ],
-    "exerciseIds": [],
+    "exerciseIds": [
+      "0025",
+      "0043"
+    ],
     "coverIcon": "sparkles",
     "ctaHref": "/ai",
     "ctaLabelKey": "articles.ctaAi",
@@ -375,7 +427,10 @@
       "прогресс",
       "нагрузка"
     ],
-    "exerciseIds": [],
+    "exerciseIds": [
+      "0025",
+      "0043"
+    ],
     "coverIcon": "sparkles",
     "ctaHref": "/coach",
     "ctaLabelKey": "articles.ctaAiCoach",
@@ -393,7 +448,10 @@
       "progress",
       "volume"
     ],
-    "exerciseIds": [],
+    "exerciseIds": [
+      "0025",
+      "0043"
+    ],
     "coverIcon": "sparkles",
     "ctaHref": "/coach",
     "ctaLabelKey": "articles.ctaAiCoach",
@@ -410,7 +468,10 @@
       "новичок",
       "статистика"
     ],
-    "exerciseIds": [],
+    "exerciseIds": [
+      "0025",
+      "0043"
+    ],
     "coverIcon": "chart",
     "ctaHref": "/progress",
     "ctaLabelKey": "articles.ctaProgress",
@@ -427,7 +488,10 @@
       "beginner",
       "stats"
     ],
-    "exerciseIds": [],
+    "exerciseIds": [
+      "0025",
+      "0043"
+    ],
     "coverIcon": "chart",
     "ctaHref": "/progress",
     "ctaLabelKey": "articles.ctaProgress",
@@ -481,7 +545,11 @@
       "1пм",
       "тренировка"
     ],
-    "exerciseIds": [],
+    "exerciseIds": [
+      "0025",
+      "0043",
+      "0032"
+    ],
     "ctaHref": "/workouts",
     "ctaLabelKey": "articles.ctaWorkouts",
     "bodyMd": "В живой тренировке карточка «Вес по неделям» не прибавляет вслепую 2.5 кг. Она смотрит на лучшие подходы упражнения за последние шесть касаний.\n\n## Оценка 1ПМ\n\n1ПМ - это расчётный одноповторный максимум. Приложение оценивает его по формуле Эпли: вес × (1 + повторы / 30). Чем больше повторов в подходе, тем осторожнее оценка, поэтому 20 повторов не превращаются в фантастический максимум.\n\n## Шаг под снаряд\n\n- Штанга и стек - 2.5 кг\n- Гантели - 2 кг\n- Гиря - 4 кг\n\nШаг берётся из каталога, поэтому на гантелях не появляется «+2.5».\n\n## Когда план закрыт\n\nЕсли все подходы сделаны и повторы добраны, вес растёт. Чем больше запас повторов, тем больше шаг: 12 повторов при плане 8 дают +5 кг, но не больше +10% за раз. Так вы не прыгаете через две ступени после одной удачной тренировки.\n\n## Когда цель не идёт\n\nДва промаха подряд - вес снижается на шаг. Это не наказание, а способ вернуться к рабочим повторам и снова пойти вверх.\n\n## Если идёт цикл\n\nВ [волновом цикле](/articles/cycle-waves) повторы меняются по неделям, и подсказка учитывает неделю: на неделе объёма вес может остаться, а повторов станет больше.\n",
@@ -499,7 +567,11 @@
       "1rm",
       "training"
     ],
-    "exerciseIds": [],
+    "exerciseIds": [
+      "0025",
+      "0043",
+      "0032"
+    ],
     "ctaHref": "/workouts",
     "ctaLabelKey": "articles.ctaWorkouts",
     "bodyMd": "In a live session the weight card does not add a blind 2.5 kg. It looks at the best sets of that exercise over the last six exposures.\n\n## The 1RM estimate\n\n1RM is a calculated one-rep max. The app estimates it with the Epley formula: weight x (1 + reps / 30). More reps make the estimate more cautious, so 20 reps do not turn into a fantasy max.\n\n## A step that fits the equipment\n\n- Barbell and stack: 2.5 kg\n- Dumbbells: 2 kg\n- Kettlebell: 4 kg\n\nThe step comes from the catalog, so dumbbells never show \"+2.5\".\n\n## When the plan is closed\n\nIf every set is done and the reps are hit, the load goes up. More spare reps mean a bigger step: 12 reps against a plan of 8 give +5 kg, but never more than +10% at once. One good session does not skip two plates.\n\n## When the target is missed\n\nTwo misses in a row and the weight drops one step. That is not a punishment: it gets you back to working reps and moving up again.\n\n## Inside a cycle\n\nIn a [wave cycle](/articles/cycle-waves) reps change by week, and the hint follows the week: on a volume week the weight may stay while reps go up.\n",
@@ -517,7 +589,11 @@
       "объём",
       "план"
     ],
-    "exerciseIds": [],
+    "exerciseIds": [
+      "0025",
+      "0043",
+      "0032"
+    ],
     "ctaHref": "/cycle",
     "ctaLabelKey": "articles.ctaCycle",
     "bodyMd": "Волновой цикл - это расписание на 8, 10 или 12 недель, где нагрузка идёт волнами, а не ровной линией.\n\n## Как собрать\n\n1. Откройте [«Волновой цикл»](/cycle)\n2. Выберите цель: сила, масса или привычка\n3. Отметьте планы в ротации: порядок выбора = порядок тренировок\n4. Задайте длительность и старт с понедельника\n\nАктивного цикла может быть только один.\n\n## Три недели внутри волны\n\n- **Неделя интенсивности** - вес выше, подходов меньше\n- **Неделя объёма** - вес ниже, подходов и повторов больше\n- **Разгрузка** - минус минимум один подход, повторы и отдых как в плане\n\nДальше блок повторяется. Цель меняет размер шага: на массе волна глубже по объёму, на силе - по весу.\n\n## Что видно на экране\n\n- График волн на весь цикл: объём и интенсивность в процентах\n- Недели с отметками сделанных тренировок\n- Кнопка «Начать»: план на неделю собирается с учётом волны, сохранённый план не портится\n\nПрогресс цикла хранится на этом устройстве. Если неделя пропущена, цикл не сгорает: вы просто продолжаете со следующей.\n",
@@ -535,7 +611,11 @@
       "volume",
       "plan"
     ],
-    "exerciseIds": [],
+    "exerciseIds": [
+      "0025",
+      "0043",
+      "0032"
+    ],
     "ctaHref": "/cycle",
     "ctaLabelKey": "articles.ctaCycle",
     "bodyMd": "A wave cycle is a schedule for 8, 10 or 12 weeks where load moves in waves instead of a flat line.\n\n## Build one\n\n1. Open the [wave cycle screen](/cycle)\n2. Pick a goal: strength, muscle or habit\n3. Choose the plans in rotation: pick order is workout order\n4. Set the length and start on Monday\n\nOnly one cycle can be active.\n\n## Three weeks in a wave\n\n- **Intensity week** - heavier weight, fewer sets\n- **Volume week** - lighter weight, more sets and reps\n- **Unload** - at least one set less, reps and rest as in the plan\n\nThen the block repeats. The goal sets the depth: muscle leans on volume, strength leans on weight.\n\n## What the screen shows\n\n- A wave chart for the whole cycle: volume and intensity in percent\n- Weeks marked with the workouts you finished\n- A Start button: the week's plan is adjusted to the wave, and your saved plan stays untouched\n\nCycle progress lives on this device. A missed week does not burn the cycle down: you simply continue with the next one.\n",
@@ -553,7 +633,10 @@
       "тренировка",
       "гибкость"
     ],
-    "exerciseIds": [],
+    "exerciseIds": [
+      "0025",
+      "0043"
+    ],
     "ctaHref": "/workouts",
     "ctaLabelKey": "articles.ctaWorkouts",
     "bodyMd": "Иногда план на сегодня не подходит: болит плечо, осталось 30 минут или хочется больше груди. Подстройка меняет **существующий** план, а не собирает новый с нуля.\n\n## Как открыть\n\nЭкран плана → **«Подстроить под сегодня»**. Если тренировка уже идёт, сначала завершите её.\n\n## Что написать\n\nСвоими словами или быстрым вариантом:\n\n- «Болит правое плечо, больше груди и меньше жимов над головой»\n- «Сегодня полегче»\n- «Мало времени»\n\n## Что показывает\n\nЧерновик на сегодня с диффом:\n\n- **Добавили** и **убрали** упражнения\n- **Изменили** подходы, повторы или отдых\n- **Поменяли порядок**\n- **Оставили без изменений**\n\n## Два финала\n\n- **«Начать с этим»** - тренировка стартует с версией на сегодня, сохранённый план не перетирается\n- **«Сохранить в план»** - обновляет сам план, если версия нравится надолго\n\nИИ проверяет упражнения по каталогу и держит подходы и отдых в разумных пределах. Запрос списывает один вызов дневного лимита; повторный тап по той же просьбе не тратит его второй раз.\n",
@@ -571,7 +654,10 @@
       "training",
       "flexibility"
     ],
-    "exerciseIds": [],
+    "exerciseIds": [
+      "0025",
+      "0043"
+    ],
     "ctaHref": "/workouts",
     "ctaLabelKey": "articles.ctaWorkouts",
     "bodyMd": "Sometimes today's plan does not fit: a sore shoulder, 30 minutes left or a craving for more chest. Tuning edits the plan **you already have** instead of building a new one.\n\n## How to open it\n\nPlan screen → **Tune for today**. If a workout is already running, finish it first.\n\n## What to write\n\nIn your own words or with a quick option:\n\n- \"My right shoulder hurts, more chest and fewer overhead presses\"\n- \"Lighter today\"\n- \"Short on time\"\n\n## What you get\n\nA draft for today with a diff:\n\n- **Added** and **removed** exercises\n- **Changed** sets, reps or rest\n- **Reordered**\n- **Left unchanged**\n\n## Two endings\n\n- **Start with this** - the session starts with today's version and your saved plan is not overwritten\n- **Save to plan** - updates the plan itself if the version is worth keeping\n\nAI checks exercises against the catalog and keeps sets and rest in sane bounds. A request spends one call of the daily limit; tapping the same request again does not spend another.\n",
@@ -589,7 +675,11 @@
       "дом",
       "план"
     ],
-    "exerciseIds": [],
+    "exerciseIds": [
+      "0662",
+      "0289",
+      "0426"
+    ],
     "ctaHref": "/builder",
     "ctaLabelKey": "articles.ctaBuilder",
     "bodyMd": "Собирать план из каталога на 1300+ упражнений долго. Быстрый подбор идёт от того, что у вас есть.\n\n## Три шага\n\n1. **Что есть под рукой** - штанга, гантели, тренажёры, турник, резина. «Свой вес» доступен всегда\n2. **Какие мышцы** - счётчики зон считаются под выбранный инвентарь\n3. **Упражнения** - короткий список, не больше 24 карточек\n\n## Что дальше\n\nВыбранное сразу попадает в обычный черновик плана: можно менять подходы, повторы и порядок. Отдельного «режима дома» нет, план остаётся таким же, как собранный вручную.\n\nПодбор пригодится, если вы:\n\n- тренируетесь дома и не хотите видеть упражнения на отсутствующем оборудовании\n- приехали в незнакомый зал и ищете, что делать с тем, что там есть\n- хотите быстро собрать день на одну зону\n\nЕсли упражнение не подошло, [замените его в живой тренировке](/articles/read-workout-plan).\n",
@@ -607,7 +697,11 @@
       "home",
       "plan"
     ],
-    "exerciseIds": [],
+    "exerciseIds": [
+      "0662",
+      "0289",
+      "0426"
+    ],
     "ctaHref": "/builder",
     "ctaLabelKey": "articles.ctaBuilder",
     "bodyMd": "Building a plan from a catalog of 1300+ exercises takes time. Quick pick starts from what you actually have.\n\n## Three steps\n\n1. **What you have** - barbell, dumbbells, machines, a pull-up bar, bands. Body weight is always available\n2. **Which muscles** - zone counters follow the chosen equipment\n3. **Exercises** - a short list, at most 24 cards\n\n## What happens next\n\nYour picks land in the normal plan draft: change sets, reps and order as usual. There is no separate \"home mode\"; the plan is the same as a hand-built one.\n\nQuick pick helps when you:\n\n- train at home and do not want exercises for missing equipment\n- walk into an unfamiliar gym and need something that works with what is there\n- want a single-muscle day fast\n\nIf an exercise does not fit, [swap it in a live session](/articles/read-workout-plan).\n",
@@ -625,7 +719,12 @@
       "план",
       "4 недели"
     ],
-    "exerciseIds": [],
+    "exerciseIds": [
+      "0025",
+      "0043",
+      "0032",
+      "0652"
+    ],
     "ctaHref": "/programs",
     "ctaLabelKey": "articles.ctaPrograms",
     "bodyMd": "Программа - это блок на 4 недели с готовой ротацией тренировок. Не курс и не подписка: план собирается один раз и живёт в вашем списке планов.\n\n## Что в библиотеке\n\n- **Всё тело 3 раза в неделю** - для первого месяца: ноги, жимы и тяги в каждой сессии\n- **Верх / низ 4 раза в неделю** - больше объёма на группу для тех, кто уже ходит стабильно\n\n## Как начать\n\n1. Откройте [программы](/programs)\n2. Посмотрите состав блока: упражнения, время сессии и нужный инвентарь\n3. Нажмите старт у слота: план появится в «Тренировках» как обычный\n\n## Прогресс\n\nСчётчик вида «3 из 12» засчитывает только завершённые тренировки с этим планом. Прогресс хранится на устройстве. Недели повторяют структуру с ростом нагрузки, а не копируют первую.\n\n## Закладки\n\nКарточки можно сохранить на потом: закладки локальные, вход не нужен. Если инвентаря в зале не хватает, соберите [план под свой инвентарь](/articles/equipment-pick).\n",
@@ -643,7 +742,12 @@
       "plan",
       "4 weeks"
     ],
-    "exerciseIds": [],
+    "exerciseIds": [
+      "0025",
+      "0043",
+      "0032",
+      "0652"
+    ],
     "ctaHref": "/programs",
     "ctaLabelKey": "articles.ctaPrograms",
     "bodyMd": "A program is a four-week block with a ready rotation of sessions. Not a course or a subscription: the plan is built once and lives in your plan list.\n\n## In the library\n\n- **Full body 3x a week** - for the first month: legs, a push and a pull in every session\n- **Upper/Lower 4x a week** - more volume per muscle for people who already train consistently\n\n## How to start\n\n1. Open [programs](/programs)\n2. Read the block: exercises, session time and the kit it needs\n3. Press start on a slot: the plan appears in Workouts like any other\n\n## Progress\n\nA counter like \"3 of 12\" only counts finished workouts with that plan. Progress is stored on the device. Later weeks repeat the structure with progression instead of copying week one.\n\n## Bookmarks\n\nCards can be saved for later: bookmarks are local, no sign-in needed. If the gym lacks the kit, build [a plan for your equipment](/articles/equipment-pick).\n",
@@ -661,7 +765,9 @@
       "калории",
       "пульс"
     ],
-    "exerciseIds": [],
+    "exerciseIds": [
+      "0025"
+    ],
     "ctaHref": "/tools",
     "ctaLabelKey": "articles.ctaTools",
     "bodyMd": "Четыре публичных калькулятора отвечают на бытовые вопросы до того, как вы завели аккаунт.\n\n## Разовый максимум (1ПМ)\n\nВведите вес и повторы: получите оценку по трём формулам (Эпли, Бжицки, Ломбарди) и таблицу рабочих весов на 70-95%. Пригодится, чтобы выбрать вес на первой тренировке.\n\n## Калории и БЖУ\n\nБазовый обмен по Миффлину-Сан Жеору, расход с активностью и норма под цель: похудение, поддержание, набор. Ниже - белки, жиры и углеводы на день.\n\n## Индекс массы тела\n\nИМТ и здоровый диапазон веса под ваш рост. Это грубый ориентир: мышцы и телосложение он не различает.\n\n## Пульсовые зоны\n\nМаксимальный пульс по Танаке и зоны по Карвонену, если знаете пульс покоя. Пять зон от восстановления до максимума.\n\n## Приватность\n\nРасчёты идут в браузере: данные никуда не отправляются и не сохраняются. Возраст по умолчанию не подставляется: пустое поле и подсказка 30 под ним.\n\nКогда будете готовы к плану, [соберите тренировку](/builder) или откройте [программы на 4 недели](/articles/programs-4-weeks).\n",
@@ -679,7 +785,9 @@
       "calories",
       "heart rate"
     ],
-    "exerciseIds": [],
+    "exerciseIds": [
+      "0025"
+    ],
     "ctaHref": "/tools",
     "ctaLabelKey": "articles.ctaTools",
     "bodyMd": "Four public calculators answer everyday questions before you even create an account.\n\n## One-rep max (1RM)\n\nEnter a weight and reps: get an estimate from three formulas (Epley, Brzycki, Lombardi) and a table of working weights at 70-95%. Useful for picking a first-session load.\n\n## Calories and macros\n\nBMR with Mifflin-St Jeor, activity-adjusted burn and a target for cutting, maintaining or gaining. Protein, fat and carbs per day below.\n\n## Body mass index\n\nBMI and a healthy weight range for your height. A rough guide: it does not tell muscle from body fat.\n\n## Heart-rate zones\n\nMax heart rate with Tanaka and zones with Karvonen if you know your resting pulse. Five zones from recovery to max.\n\n## Privacy\n\nThe maths runs in the browser: nothing is sent or stored. Age is not filled in for you: the field is empty with 30 as a hint.\n\nWhen you are ready for a plan, [build a workout](/builder) or open [four-week programs](/articles/programs-4-weeks).\n",

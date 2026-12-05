@@ -4,16 +4,18 @@ import {
 } from 'phosphor-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { relatedArticlesForExercise } from '@repdraft/domain/articles';
 import { lastPerformance, recentExerciseLogs } from '@repdraft/domain/session';
+import { stepsFromExerciseLocale } from '@repdraft/domain/techniquePreview';
 import type { PersonalRecord, WorkoutSession } from '@repdraft/domain/types';
 import {
 	labelBodyPart,
 	labelEquipment,
 	labelTarget
 } from '@repdraft/domain/labels.ru';
+import { loadArticles } from '../../src/articles/loadArticles';
 import {
 	fetchExerciseDetail,
-	stepsForLocale,
 	type ExerciseDetailPayload
 } from '../../src/catalog/fetchExerciseDetail';
 import {
@@ -64,7 +66,11 @@ export default function ExerciseDetailScreen() {
 	const imagePath = detail?.image ?? item?.image;
 	const prev = id ? lastPerformance(history, id) : null;
 	const recent = id ? recentExerciseLogs(history, id, 8) : [];
-	const steps = stepsForLocale(detail, locale);
+	const steps = stepsFromExerciseLocale(detail, locale);
+	const relatedArticles = useMemo(() => {
+		if (!id) return [];
+		return relatedArticlesForExercise(loadArticles(), id, locale);
+	}, [id, locale]);
 	const { offerAddToPlan, sheet: addToPlanSheet } = useAddToPlan();
 	const [tab, setTab] = useState<'description' | 'history' | 'record' | 'muscles'>('description');
 	const tabs = [
@@ -137,18 +143,43 @@ export default function ExerciseDetailScreen() {
 					})}
 				</View>
 				{tab === 'description' ? (
-					steps.length > 0 ? (
-						<View style={styles.card}>
-							<Text style={styles.cardTitle}>{tt('exercise.howTo')}</Text>
-							{steps.map((step, i) => (
-								<Text key={i} style={styles.step}>
-									{i + 1}. {step}
-								</Text>
-							))}
-						</View>
-					) : (
-						<Text style={styles.line}>{tt('exercise.dash')}</Text>
-					)
+					<>
+						{steps.length > 0 ? (
+							<View style={styles.card}>
+								<Text style={styles.cardTitle}>{tt('exercise.howTo')}</Text>
+								{steps.map((step, i) => (
+									<Text key={i} style={styles.step}>
+										{i + 1}. {step}
+									</Text>
+								))}
+							</View>
+						) : (
+							<Text style={styles.line}>{tt('exercise.dash')}</Text>
+						)}
+						{relatedArticles.length > 0 ? (
+							<View style={styles.card}>
+								<Text style={styles.cardTitle}>{tt('articles.relatedTitle')}</Text>
+								{relatedArticles.map((article) => (
+									<Pressable
+										key={`${article.locale}:${article.slug}`}
+										style={({ pressed }) => [styles.relatedRow, pressed && styles.pressed]}
+										onPress={() => router.push(`/articles/${article.slug}`)}
+										accessibilityRole="button"
+										accessibilityLabel={article.title}
+									>
+										<View style={styles.relatedText}>
+											<Text style={styles.relatedTitle} numberOfLines={2}>
+												{article.title}
+											</Text>
+											<Text style={styles.relatedExcerpt} numberOfLines={2}>
+												{article.excerpt}
+											</Text>
+										</View>
+									</Pressable>
+								))}
+							</View>
+						) : null}
+					</>
 				) : null}
 				{tab === 'history' ? (
 					recent.length > 0 ? (
@@ -248,6 +279,24 @@ function makeStyles(colors: ColorPalette) {
 	cardTitle: { color: colors.text, fontWeight: '700', fontFamily: fontFamily.bold },
 	line: { color: colors.muted, fontVariant: ['tabular-nums'] },
 		step: { color: colors.text, fontSize: 14, lineHeight: 20, fontFamily: fontFamily.regular },
+	relatedRow: {
+		minHeight: touchMin,
+		justifyContent: 'center',
+		paddingVertical: space.sm
+	},
+	relatedText: { gap: 2 },
+	relatedTitle: {
+		color: colors.text,
+		fontSize: 15,
+		fontWeight: '600',
+		fontFamily: fontFamily.semibold
+	},
+	relatedExcerpt: {
+		color: colors.muted,
+		fontSize: 13,
+		lineHeight: 18,
+		fontFamily: fontFamily.regular
+	},
 	histRow: { minHeight: touchMin, justifyContent: 'center' },
 	bookmarkBtn: {
 		minHeight: touchMin,

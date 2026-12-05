@@ -10,7 +10,9 @@
 		labelEquipment,
 		labelTarget
 	} from '$lib/domain/labels.ru';
+	import { preferArticlesLocale } from '$lib/domain/articles';
 	import { exerciseName } from '$lib/domain/exerciseName';
+	import { stepsFromExerciseLocale } from '$lib/domain/techniquePreview';
 	import { translate } from '$lib/i18n/messages';
 	import SeoHead from '$lib/seo/SeoHead.svelte';
 	import JsonLd from '$lib/seo/JsonLd.svelte';
@@ -71,12 +73,7 @@ import { truncateMeta } from '$lib/seo/site';
 		localeOverride ?? resolveSeoLang($page.data.seoLocale, lang)
 	);
 	let showExerciseTabsCoachmark = $derived(shouldShowCoachmark($onboarding, 'exercise.tabs'));
-	let relatedArticles = $derived.by(() => {
-		const forLocale = data.relatedArticles.filter((a) => a.locale === lang);
-		return forLocale.length > 0
-			? forLocale
-			: data.relatedArticles.filter((a) => a.locale === 'ru');
-	});
+	let relatedArticles = $derived(preferArticlesLocale(data.relatedArticles, lang));
 	let title = $derived(exercise ? exerciseName(exercise, lang) : '');
 	let mediaVtName = $derived(
 		exercise && $armedExerciseMediaVtId === exercise.id
@@ -84,11 +81,7 @@ import { truncateMeta } from '$lib/seo/site';
 			: undefined
 	);
 	let draftCount = $derived($draft.exercises.length);
-	let steps = $derived.by(() => {
-		if (!exercise) return [] as string[];
-		const map = exercise.instruction_steps ?? {};
-		return map[lang] ?? map.ru ?? map.en ?? [];
-	});
+	let steps = $derived(exercise ? stepsFromExerciseLocale(exercise, lang) : []);
 	let seoDescription = $derived.by(() => {
 		if (!exercise) return translate(seoLang, 'app.metaDescription');
 		const fromStep = steps[0]?.trim();
@@ -426,17 +419,17 @@ import { truncateMeta } from '$lib/seo/site';
 									</AppPanel>
 
 									{#if relatedArticles.length > 0}
-										<section class="exercise-related-articles">
+										<section class="related-rail">
 											<h2 class="section-title mb-2">{translate(lang, 'articles.relatedTitle')}</h2>
-											<ul class="exercise-related-articles__list">
+											<ul class="related-rail__list">
 												{#each relatedArticles as article (article.slug)}
 													<li>
 														<a
-															class="exercise-related-articles__link"
+															class="related-rail__link"
 															href={linkWithFrom(`/articles/${article.slug}`, returnPath)}
 														>
-															<span class="exercise-related-articles__title">{article.title}</span>
-															<span class="exercise-related-articles__excerpt">{article.excerpt}</span>
+															<span class="related-rail__title">{article.title}</span>
+															<span class="related-rail__excerpt">{article.excerpt}</span>
 														</a>
 													</li>
 												{/each}
