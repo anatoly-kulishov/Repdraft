@@ -14,6 +14,19 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.32.13',
+		highlights: {
+			ru: [
+				'В Google плитка сайта без обрезанного «Repdraft»: сначала квадратный mark',
+				'Favicon для Яндекса: правильный Content-Type и отдача с apex без редиректа'
+			],
+			en: [
+				'Google site tile keeps the full mark: square og:image comes first',
+				'Yandex favicon: real Content-Type and apex serves the icon without a redirect'
+			]
+		}
+	},
+	{
 		version: '0.32.12',
 		highlights: {
 			ru: [

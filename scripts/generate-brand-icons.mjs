@@ -32,7 +32,7 @@ const ANY_ZOOM = 1.12;
  */
 const FAVICON_ZOOM = 1.52;
 /** Bumped when search favicon assets change (Yandex / Google cache bust). */
-const FAVICON_CACHE_BUST = '16';
+const FAVICON_CACHE_BUST = '17';
 
 function pngsToIco(pngBuffers) {
 	const count = pngBuffers.length;
@@ -207,11 +207,15 @@ writeFileSync(join(root, 'static/brand-mark-pulse.png'), mark512);
 
 const markB64 = mark512.toString('base64');
 
-/* Social share card (og:image / twitter:image): 1200×630, JPEG. Gradients
- * compress far better than PNG. Plate matches the app icon (deep purple).
- * Messengers show this full frame. Do not pull the word away from the mark:
- * that card is the link preview. */
+/* Social share card (og:image / twitter:image): 1200×630, JPEG.
+ * Lockup sits entirely inside the center ~630×630 crop window (x 285-915) so
+ * a Google SERP tile that still picks the wide card keeps icon + full word.
+ * Side gutters are gradient only. */
 {
+	const plate = 300;
+	const plateX = 330; // ≥ 285 (left edge of center crop)
+	const plateY = Math.round((630 - plate) / 2); // 165
+	/* Word ends before x≈900 so a 630 center crop keeps the full name. */
 	const ogSvg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <defs>
     <linearGradient id="og-bg" x1="0" y1="0" x2="1" y2="1">
@@ -223,14 +227,14 @@ const markB64 = mark512.toString('base64');
       <stop offset="0" stop-color="#7c3aed"/>
       <stop offset="1" stop-color="#6d28d9"/>
     </linearGradient>
-    <clipPath id="og-clip"><rect x="110" y="135" width="360" height="360" rx="80" ry="80"/></clipPath>
+    <clipPath id="og-clip"><rect x="${plateX}" y="${plateY}" width="${plate}" height="${plate}" rx="68" ry="68"/></clipPath>
   </defs>
   <rect width="1200" height="630" fill="url(#og-bg)"/>
   <g clip-path="url(#og-clip)">
-    <rect x="110" y="135" width="360" height="360" fill="url(#og-plate)"/>
-    <image href="data:image/png;base64,${markB64}" x="110" y="135" width="360" height="360" preserveAspectRatio="xMidYMid meet"/>
+    <rect x="${plateX}" y="${plateY}" width="${plate}" height="${plate}" fill="url(#og-plate)"/>
+    <image href="data:image/png;base64,${markB64}" x="${plateX}" y="${plateY}" width="${plate}" height="${plate}" preserveAspectRatio="xMidYMid meet"/>
   </g>
-  <text x="530" y="355" font-family="Helvetica, Arial, sans-serif" font-size="150" font-weight="700" fill="#4c1d95" letter-spacing="-3">Repdraft</text>
+  <text x="670" y="352" font-family="Helvetica, Arial, sans-serif" font-size="56" font-weight="700" fill="#4c1d95" letter-spacing="-1">Repdraft</text>
 </svg>`);
 	await sharp(ogSvg).jpeg({ quality: 85 }).toFile(join(root, 'static/og-image.jpg'));
 }

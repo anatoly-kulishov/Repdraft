@@ -36,6 +36,9 @@ function redirectTarget(url: URL, origin: string): URL {
 
 /**
  * Apex → www for the public domain, plus full cutover of the legacy zone.
+ * Also stamps `Content-Type` on `/favicon.ico`: adapter-node uses `mrmime`,
+ * which has no `.ico` entry, so the response otherwise ships with an empty
+ * type and Yandex's favicon CDN keeps a 1×1 stub.
  */
 export const handle: Handle = async ({ event, resolve }) => {
 	const host = event.url.hostname.toLowerCase();
@@ -49,11 +52,21 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	// `<html lang>` is static in app.html (ru). English pages are prerendered too,
 	// so the chunk rewrite has to happen here, not in a client-only effect.
-	if (isEnglishPath(event.url.pathname)) {
-		return resolve(event, {
-			transformPageChunk: ({ html }) => html.replace('<html lang="ru">', '<html lang="en">')
+	const response = isEnglishPath(event.url.pathname)
+		? await resolve(event, {
+				transformPageChunk: ({ html }) => html.replace('<html lang="ru">', '<html lang="en">')
+			})
+		: await resolve(event);
+
+	if (event.url.pathname === '/favicon.ico' && response.status === 200) {
+		const headers = new Headers(response.headers);
+		headers.set('content-type', 'image/x-icon');
+		return new Response(response.body, {
+			status: response.status,
+			statusText: response.statusText,
+			headers
 		});
 	}
 
-	return resolve(event);
+	return response;
 };

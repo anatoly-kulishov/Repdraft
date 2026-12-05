@@ -99,6 +99,17 @@ test.describe('crawlable URL contract', () => {
 			expect(iconResponse.headers()['content-type'], `${href} type`).toContain('image/png');
 		}
 
+		// Empty Content-Type on ICO → Yandex keeps a 1×1 stub in search.
+		const ico = await request.get('/favicon.ico');
+		expect(ico.status()).toBe(200);
+		expect(ico.headers()['content-type'] ?? '').toMatch(/image\/(x-icon|vnd\.microsoft\.icon)/i);
+
+		// First og:image must be the square mark - Google crops landscape cards.
+		const ogImages = [...html.matchAll(/property="og:image"[^>]*content="([^"]+)"/g)].map(
+			(match) => match[1]
+		);
+		expect(ogImages[0] ?? '').toMatch(/og-square\.jpg\?v=\d+/);
+
 		const jsonLd = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(
 			(match) => match[1]
 		);
