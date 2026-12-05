@@ -3,6 +3,14 @@
 Формат - [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии - [SemVer](https://semver.org/lang/ru/).
 Записи ведутся начиная с `0.23.1`.
 
+## [0.32.14] - 2026-12-05
+
+Деплой: Caddy перечитывает Caddyfile (apex favicon без 301).
+
+### Исправлено
+
+- **VPS deploy.** После `docker compose up` принудительно пересоздаём контейнер `caddy`, иначе bind-mount Caddyfile не применяется и apex `/favicon.ico` остаётся 301.
+
 ## [0.32.13] - 2026-12-05
 
 Поиск: Google без обрезанного слова, Яндекс снова может взять favicon.

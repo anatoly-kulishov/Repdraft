@@ -58,6 +58,6 @@ run('rsync', [
 run('rsync', ['-az', '-e', rsyncSsh, 'deploy/Caddyfile', `${remote}:${remotePath}/deploy/Caddyfile`]);
 run('ssh', [
 	...sshArgs,
-	`set -e; test -f '${remotePath}/.env'; cd '${remotePath}'; docker compose up -d --build; docker compose ps`
+	`set -e; test -f '${remotePath}/.env'; cd '${remotePath}'; docker compose up -d --build; docker compose up -d --force-recreate --no-deps caddy; docker compose ps`
 ]);
 console.log('Deployed. Smoke: curl -I https://www.repdraft.ru/');

@@ -89,6 +89,9 @@ jobs:
              test -f '${VPS_PATH}/.env'
              cd '${VPS_PATH}'
              docker compose up -d --build
+             # Caddyfile is a bind mount: up --build does not reload a running caddy.
+             # Recreate so apex favicon/SEO passthrough actually applies.
+             docker compose up -d --force-recreate --no-deps caddy
              docker compose ps
              # In-VPS hairpin to public HTTPS is unreliable; probe the app container.
              # The app needs a moment to start listening, so retry instead of racing it.

@@ -14,6 +14,13 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.32.14',
+		highlights: {
+			ru: ['Деплой перезапускает Caddy: иконка с apex без лишнего редиректа'],
+			en: ['Deploy restarts Caddy so the apex favicon is served without a redirect']
+		}
+	},
+	{
 		version: '0.32.13',
 		highlights: {
 			ru: [
