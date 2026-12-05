@@ -48,7 +48,7 @@
 	import { currentReturnPath, linkWithFrom } from '$lib/domain/navigation';
 	import { shouldShowCoachmark } from '$lib/domain/onboarding';
 	import { blurActiveElement } from '$lib/dom/blurActiveElement';
-	import { urlSearchParams } from '$lib/navigation/urlSearchParams';
+	import { readSearchParam, searchSuffix, urlSearchParams } from '$lib/navigation/urlSearchParams';
 	import type { ExerciseFilters, ExerciseIndexItem } from '$lib/domain/types';
 	import { loadExerciseIndex, peekExerciseIndex } from '$lib/data/loadExercises';
 	import { translate } from '$lib/i18n/messages';
@@ -205,7 +205,7 @@
 		if (!zoneLocked && !savedOnly && filters.bodyPart !== 'all') {
 			params.set('bodyPart', filters.bodyPart);
 		}
-		const chainFrom = $page.url.searchParams.get('from');
+		const chainFrom = readSearchParam($page.url, 'from');
 		if (chainFrom) params.set('from', chainFrom);
 		return currentReturnPath($page.url.pathname, params);
 	});
@@ -426,7 +426,7 @@
 	$effect(() => {
 		// Subscribe to SK navigation, but read facets from window.location (see liveCatalogUrl).
 		$page.url.pathname;
-		$page.url.search;
+		searchSuffix($page.url);
 		const live = browser ? liveCatalogUrl() : $page.url;
 		const params = urlSearchParams(live);
 		const searchKey = `${live.pathname}\0${params.toString()}\0${presetBodyPart}`;
@@ -591,7 +591,7 @@
 			return null;
 		}
 		customs = res.items;
-		const chainFrom = $page.url.searchParams.get('from');
+		const chainFrom = readSearchParam($page.url, 'from');
 		if (chainFrom && isBuilderReturnPath(chainFrom)) {
 			draft.addToDraft(made.id, { name: made.name, equipment: made.equipment });
 			toasts.show(translate(lang, 'exercise.added'), 'success', 2600, undefined, 'draft');
