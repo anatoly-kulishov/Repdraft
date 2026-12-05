@@ -36,6 +36,8 @@ function redirectTarget(url: URL, origin: string): URL {
 
 /**
  * Apex → www for the public domain, plus full cutover of the legacy zone.
+ * Favicon Content-Type is set in `src/routes/favicon.ico/+server.ts` (static
+ * ICO via mrmime ships empty and Yandex keeps a 1×1 stub).
  */
 export const handle: Handle = async ({ event, resolve }) => {
 	const host = event.url.hostname.toLowerCase();

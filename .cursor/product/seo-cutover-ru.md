@@ -57,8 +57,32 @@ GSC ругается `We couldn't find your verification token`, если в DNS
 
 | Что | Откуда | Кеш |
 |---|---|---|
-| favicon (кружок слева от URL) | `<link rel="icon">` в `src/app.html` | Google обновляет при переобходе главной |
-| «site logo» (крупная плитка в выдаче) | `Organization.logo` в JSON-LD главной | отдельный кеш картинки, обновляется неделями |
+| favicon (кружок слева от URL) | `<link rel="icon">` + `/favicon.ico` | Google/Yandex обновляют при переобходе |
+| «site logo» (крупная плитка в выдаче) | первый `og:image` (квадрат) + `Organization.logo` в JSON-LD | отдельный кеш картинки, обновляется неделями |
+
+Первый `og:image` на дефолтных страницах - квадратный `/og-square.jpg?v=…`. Широкий
+`/og-image.jpg` идёт вторым (и в `twitter:image`): Google часто берёт первую и
+режет landscape по центру, из-за чего слово «Repdraft» обрезалось.
+
+### Яндекс: иконка не появляется
+
+Диагностика (ожидание после деплоя):
+
+```bash
+# 1) www ICO must have a real Content-Type (empty → Yandex 1×1 stub)
+curl -sI https://www.repdraft.ru/favicon.ico | rg -i 'HTTP/|content-type'
+
+# 2) apex must be 200, not 301 (Caddy passthrough + hooks APEX_PASSTHROUGH)
+curl -sI https://repdraft.ru/favicon.ico | rg -i 'HTTP/|content-type|location'
+
+# 3) Yandex CDN: real PNG, not 1×1 stub
+curl -s "https://favicon.yandex.net/favicon/v2/www.repdraft.ru?size=120&stub=0" -o /tmp/ya.png
+file /tmp/ya.png
+```
+
+Если (1)/(2) ок, а (3) всё ещё `1 x 1`: Вебмастер → **Индексирование → Переобход страниц** для
+`https://www.repdraft.ru/` и `https://www.repdraft.ru/favicon.ico`. Кеш иконки
+отдельный, часто дни-недели.
 
 Правила, которые уже зашиты (не ломать):
 

@@ -9,11 +9,15 @@ export const CANONICAL_SITE_ORIGIN = 'https://www.repdraft.ru';
  * caches the *image*, so a new query string is the only way to make it refetch.
  * Bump both together when the icon art changes.
  */
-export const LOGO_IMAGE_PATH = '/icon-512-v3.png?v=16';
+export const LOGO_IMAGE_PATH = '/icon-512-v3.png?v=17';
 
-const DEFAULT_OG_IMAGE = '/og-image.jpg';
-/** Square mark. Second og:image so Google can use it instead of cropping the wide card. */
-export const OG_SQUARE_IMAGE_PATH = '/og-square.jpg';
+/** Wide lockup for Twitter / messengers. `?v=` matches FAVICON_CACHE_BUST. */
+const DEFAULT_OG_IMAGE = '/og-image.jpg?v=17';
+/**
+ * Square mark. Listed as the *first* og:image so Google's SERP tile does not
+ * center-crop the wide wordmark. `?v=` matches FAVICON_CACHE_BUST.
+ */
+export const OG_SQUARE_IMAGE_PATH = '/og-square.jpg?v=17';
 
 /** SvelteKit placeholder host baked into prerender HTML when PUBLIC_SITE_URL is unset. */
 const PRERENDER_PLACEHOLDER_HOST = 'sveltekit-prerender';
