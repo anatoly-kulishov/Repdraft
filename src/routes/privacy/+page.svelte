@@ -2,7 +2,7 @@
 	import ScreenHeader from '$lib/components/ScreenHeader.svelte';
 	import WhatsNewSheet from '$lib/components/WhatsNewSheet.svelte';
 	import { GYM_VISUAL_TERMS_URL, GYM_VISUAL_URL } from '$lib/data/attribution';
-	import { privacyPolicyVars } from '$lib/legal/privacyOperator';
+	import { PLATEGA_OWNERSHIP_CODE, privacyPolicyVars } from '$lib/legal/privacyOperator';
 	import { translate } from '$lib/i18n/messages';
 	import SeoHead from '$lib/seo/SeoHead.svelte';
 	import { resolvedLocale } from '$lib/stores/locale';
@@ -65,6 +65,10 @@
 				</a>
 			</p>
 		</section>
+
+		<p class="privacy-page__ownership" data-platega-verify={PLATEGA_OWNERSHIP_CODE}>
+			{PLATEGA_OWNERSHIP_CODE}
+		</p>
 	</div>
 
 	<WhatsNewSheet class="privacy-page__version" />

@@ -729,6 +729,15 @@
 	white-space: pre-line;
 }
 
+.privacy-page__ownership {
+	margin: 1rem 0 0;
+	padding-top: 0.85rem;
+	border-top: 1px solid color-mix(in srgb, var(--color-border) 82%, transparent);
+	font-size: 0.8125rem;
+	line-height: 1.4;
+	color: var(--color-muted);
+}
+
 .privacy-page__media {
 	display: flex;
 	flex-direction: column;
