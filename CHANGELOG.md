@@ -3,6 +3,10 @@
 Формат - [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии - [SemVer](https://semver.org/lang/ru/).
 Записи ведутся начиная с `0.23.1`.
 
+## [0.32.25] - 2026-12-13
+
+`vite dev` больше не падает: self-check квот ИИ всегда на in-memory store, ошибка логируется и не роняет процесс.
+
 ## [0.32.24] - 2026-12-13
 
 Жёстче границы ИИ: cap брифа на `/api/ai/plan`, rate limit на `/api/ai/feedback`, magic-byte проверка фото на recognize (без GIF).

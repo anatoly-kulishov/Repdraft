@@ -4,9 +4,13 @@ import { runAiDailyQuotaSelfCheck } from '$lib/server/ai/aiDailyQuota';
 import { runAlternatesSelfCheck, isEnglishPath } from '$lib/seo/alternates';
 import { CANONICAL_SITE_ORIGIN } from '$lib/seo/site';
 
-/* Quota math breaks silently (off-by-one, refund drift), so fail loud at dev boot. */
+/* Quota math breaks silently (off-by-one, refund drift), so probe at dev boot.
+ * Never let an unhandled rejection take down `vite dev` (durable store leftovers
+ * used to crash here); log and keep serving. */
 if (dev) {
-	void runAiDailyQuotaSelfCheck();
+	void runAiDailyQuotaSelfCheck().catch((err) => {
+		console.error('aiDailyQuota self-check failed', err);
+	});
 	runAlternatesSelfCheck();
 }
 

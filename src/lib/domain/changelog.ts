@@ -14,6 +14,13 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.32.25',
+		highlights: {
+			ru: ['Локальный запуск снова не падает на проверке лимитов ИИ'],
+			en: ['Local dev no longer crashes on the AI quota self-check']
+		}
+	},
+	{
 		version: '0.32.24',
 		highlights: {
 			ru: [
