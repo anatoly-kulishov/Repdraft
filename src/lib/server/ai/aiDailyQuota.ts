@@ -289,71 +289,80 @@ export function resetAiDailyQuotaForTests(): void {
 }
 
 export async function runAiDailyQuotaSelfCheck(): Promise<void> {
-	resetAiDailyQuotaForTests();
-	const day = new Date('2026-06-01T12:00:00.000Z');
-	const nextDay = new Date('2026-06-02T01:00:00.000Z');
+	/*
+	 * Always pin an in-memory store. `resetAiDailyQuotaForTests()` used to null
+	 * the override, then `activeStore()` reattached to Supabase when a service
+	 * role is set - leftover `test:*` rows made the first consume fail and
+	 * crashed `vite dev` via an unhandled rejection.
+	 */
+	const isolated = createMemoryQuotaStore();
+	setAiQuotaStoreForTests(isolated);
+	try {
+		const day = new Date('2026-06-01T12:00:00.000Z');
+		const nextDay = new Date('2026-06-02T01:00:00.000Z');
 
-	const kinds = [
-		{ name: 'text' as const, limitOf: aiDailyLimit },
-		{ name: 'recognize' as const, limitOf: aiRecognizeDailyLimit }
-	];
+		const kinds = [
+			{ name: 'text' as const, limitOf: aiDailyLimit },
+			{ name: 'recognize' as const, limitOf: aiRecognizeDailyLimit }
+		];
 
-	for (const kind of kinds) {
-		for (const tier of ['free', 'pro'] as const) {
-			const key = `test:${kind.name}:${tier}`;
-			const limit = kind.limitOf(tier);
-			for (let i = 0; i < limit; i++) {
-				const r = await consumeKind(kind.name, key, tier, day);
-				if (!r.ok) {
-					throw new Error(`aiDailyQuota: ${kind.name}/${tier} should allow within limit`);
+		for (const kind of kinds) {
+			for (const tier of ['free', 'pro'] as const) {
+				const key = `test:${kind.name}:${tier}`;
+				const limit = kind.limitOf(tier);
+				for (let i = 0; i < limit; i++) {
+					const r = await consumeKind(kind.name, key, tier, day);
+					if (!r.ok) {
+						throw new Error(`aiDailyQuota: ${kind.name}/${tier} should allow within limit`);
+					}
+				}
+				if ((await peekKind(kind.name, key, tier, day)).used !== limit) {
+					throw new Error(`aiDailyQuota: ${kind.name}/${tier} peek should not spend`);
+				}
+				if ((await consumeKind(kind.name, key, tier, day)).ok) {
+					throw new Error(`aiDailyQuota: ${kind.name}/${tier} should block over limit`);
+				}
+				if (!(await consumeKind(kind.name, key, tier, nextDay)).ok) {
+					throw new Error(`aiDailyQuota: ${kind.name}/${tier} should reset next UTC day`);
+				}
+				await refundKind(kind.name, key, tier, nextDay);
+				if ((await peekKind(kind.name, key, tier, nextDay)).used !== 0) {
+					throw new Error(`aiDailyQuota: ${kind.name}/${tier} refund should return the call`);
+				}
+				await refundKind(kind.name, key, tier, nextDay);
+				if ((await peekKind(kind.name, key, tier, nextDay)).used !== 0) {
+					throw new Error(`aiDailyQuota: ${kind.name}/${tier} refund must not go negative`);
 				}
 			}
-			if ((await peekKind(kind.name, key, tier, day)).used !== limit) {
-				throw new Error(`aiDailyQuota: ${kind.name}/${tier} peek should not spend`);
-			}
-			if ((await consumeKind(kind.name, key, tier, day)).ok) {
-				throw new Error(`aiDailyQuota: ${kind.name}/${tier} should block over limit`);
-			}
-			if (!(await consumeKind(kind.name, key, tier, nextDay)).ok) {
-				throw new Error(`aiDailyQuota: ${kind.name}/${tier} should reset next UTC day`);
-			}
-			await refundKind(kind.name, key, tier, nextDay);
-			if ((await peekKind(kind.name, key, tier, nextDay)).used !== 0) {
-				throw new Error(`aiDailyQuota: ${kind.name}/${tier} refund should return the call`);
-			}
-			await refundKind(kind.name, key, tier, nextDay);
-			if ((await peekKind(kind.name, key, tier, nextDay)).used !== 0) {
-				throw new Error(`aiDailyQuota: ${kind.name}/${tier} refund must not go negative`);
+
+			const sharedKey = `test:${kind.name}:shared`;
+			await consumeKind(kind.name, sharedKey, 'free', day);
+			if ((await peekKind(kind.name, sharedKey, 'pro', day)).used !== 0) {
+				throw new Error(`aiDailyQuota: ${kind.name} tiers must not share a bucket`);
 			}
 		}
 
-		const sharedKey = `test:${kind.name}:shared`;
-		await consumeKind(kind.name, sharedKey, 'free', day);
-		if ((await peekKind(kind.name, sharedKey, 'pro', day)).used !== 0) {
-			throw new Error(`aiDailyQuota: ${kind.name} tiers must not share a bucket`);
+		/* Two facades, one store: models multi-replica without multiplying the limit. */
+		isolated.reset();
+		const shared = createMemoryQuotaStore();
+		setAiQuotaStoreForTests(shared);
+		const aKey = 'test:replica';
+		await consumeKind('text', aKey, 'free', day);
+		setAiQuotaStoreForTests(shared);
+		const after = await peekKind('text', aKey, 'free', day);
+		if (after.used !== 1) {
+			throw new Error('aiDailyQuota: shared store should see the other replica consume');
 		}
-	}
-
-	/* Two facades, one store: models multi-replica without multiplying the limit. */
-	resetAiDailyQuotaForTests();
-	const shared = createMemoryQuotaStore();
-	setAiQuotaStoreForTests(shared);
-	const aKey = 'test:replica';
-	await consumeKind('text', aKey, 'free', day);
-	setAiQuotaStoreForTests(shared);
-	const after = await peekKind('text', aKey, 'free', day);
-	if (after.used !== 1) {
-		throw new Error('aiDailyQuota: shared store should see the other replica consume');
-	}
-	const freeLimit = aiDailyLimit('free');
-	for (let i = 1; i < freeLimit; i++) {
-		if (!(await consumeKind('text', aKey, 'free', day)).ok) {
-			throw new Error('aiDailyQuota: shared store should allow remaining slots');
+		const freeLimit = aiDailyLimit('free');
+		for (let i = 1; i < freeLimit; i++) {
+			if (!(await consumeKind('text', aKey, 'free', day)).ok) {
+				throw new Error('aiDailyQuota: shared store should allow remaining slots');
+			}
 		}
+		if ((await consumeKind('text', aKey, 'free', day)).ok) {
+			throw new Error('aiDailyQuota: shared store must enforce one global free ceiling');
+		}
+	} finally {
+		resetAiDailyQuotaForTests();
 	}
-	if ((await consumeKind('text', aKey, 'free', day)).ok) {
-		throw new Error('aiDailyQuota: shared store must enforce one global free ceiling');
-	}
-
-	resetAiDailyQuotaForTests();
 }
