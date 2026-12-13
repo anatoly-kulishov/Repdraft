@@ -14,6 +14,19 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.32.21',
+		highlights: {
+			ru: [
+				'Форма обратной связи жёстче против спам-ботов',
+				'Проверка Turnstile на отзыве, если ключи заданы'
+			],
+			en: [
+				'Feedback form is harder for spam bots',
+				'Turnstile on feedback when keys are set'
+			]
+		}
+	},
+	{
 		version: '0.32.20',
 		highlights: {
 			ru: [

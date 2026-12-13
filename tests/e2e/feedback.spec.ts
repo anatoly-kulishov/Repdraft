@@ -21,7 +21,14 @@ test('feedback: empty and tiny messages never reach the API', async ({ page }) =
 });
 
 test('feedback: a valid message is posted with its kind and reply email', async ({ page }) => {
-	type Payload = { kind?: string; message?: string; email?: string; page?: string; website?: string };
+	type Payload = {
+		kind?: string;
+		message?: string;
+		email?: string;
+		page?: string;
+		website?: string;
+		openedAt?: number;
+	};
 	let payloadJson: string | null = null;
 
 	await page.route('**/api/feedback', async (route) => {
@@ -45,6 +52,7 @@ test('feedback: a valid message is posted with its kind and reply email', async 
 	expect(payload.message).toContain('график объёма');
 	// Honeypot travels empty: a filled one must be the only reason the server drops it.
 	expect(payload.website).toBe('');
+	expect(typeof payload.openedAt).toBe('number');
 
 	await page.getByRole('button', { name: 'Отправить ещё одно' }).click();
 	await expect(page.locator('.feedback-form')).toBeVisible();
@@ -66,6 +74,7 @@ test('feedback: an unconfigured mail server points at the fallback address', asy
 
 	await gotoApp(page, '/feedback');
 	await page.locator('#feedback-message').fill('Кнопка старта не реагирует на Android');
+	await page.waitForTimeout(2_600);
 	await page.getByRole('button', { name: 'Отправить' }).click();
 
 	await expect(page.locator('.feedback-error')).toContainText('dev@example.com');

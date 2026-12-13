@@ -7,11 +7,15 @@
 	import AppTextarea from '$lib/components/AppTextarea.svelte';
 	import ScreenHeader from '$lib/components/ScreenHeader.svelte';
 	import SeoHead from '$lib/seo/SeoHead.svelte';
+	import { isTurnstileConfigured } from '$lib/auth/publicAuthConfig';
+	import TurnstileWidget from '$lib/components/TurnstileWidget.svelte';
 	import {
 		FEEDBACK_HONEYPOT_FIELD,
 		FEEDBACK_KINDS,
 		FEEDBACK_MESSAGE_MAX,
+		FEEDBACK_OPENED_AT_FIELD,
 		feedbackKindLabelKey,
+		feedbackSpamReason,
 		validateFeedback,
 		type FeedbackFieldError,
 		type FeedbackKind
@@ -33,6 +37,10 @@
 	let errorText = $state<string | null>(null);
 	let fieldError = $state<FeedbackFieldError | null>(null);
 	let emailTouched = $state(false);
+	let openedAt = $state(Date.now());
+	let captchaToken = $state('');
+	let captchaReset = $state(0);
+	let turnstileOn = $derived(isTurnstileConfigured());
 
 	let signedInEmail = $derived($auth.user?.email ?? '');
 	let appVersion = import.meta.env.PUBLIC_APP_VERSION as string | undefined;
@@ -69,6 +77,13 @@
 		if (sending) return;
 		resetErrors();
 
+		const spamKey = feedbackSpamReason(message);
+		if (spamKey) {
+			errorText = translate(lang, spamKey);
+			fieldError = 'message';
+			return;
+		}
+
 		const validated = validateFeedback({
 			kind,
 			message,
@@ -82,6 +97,11 @@
 			return;
 		}
 
+		if (turnstileOn && !captchaToken.trim()) {
+			errorText = translate(lang, 'auth.errors.captchaRequired');
+			return;
+		}
+
 		sending = true;
 		try {
 			const response = await fetch('/api/feedback', {
@@ -90,7 +110,9 @@
 				body: JSON.stringify({
 					...validated.value,
 					appVersion,
-					[FEEDBACK_HONEYPOT_FIELD]: honeypot
+					[FEEDBACK_HONEYPOT_FIELD]: honeypot,
+					[FEEDBACK_OPENED_AT_FIELD]: openedAt,
+					captchaToken: captchaToken || undefined
 				})
 			});
 			const data = (await response.json().catch(() => null)) as
@@ -110,6 +132,8 @@
 					errorText = translate(lang, data?.error ?? 'feedback.sendFail');
 				}
 				if (data?.field === 'message' || data?.field === 'email') fieldError = data.field;
+				captchaReset += 1;
+				captchaToken = '';
 				return;
 			}
 
@@ -117,8 +141,13 @@
 			message = '';
 			email = '';
 			honeypot = '';
+			captchaToken = '';
+			captchaReset += 1;
+			openedAt = Date.now();
 		} catch {
 			errorText = translate(lang, 'feedback.sendFail');
+			captchaReset += 1;
+			captchaToken = '';
 		} finally {
 			sending = false;
 		}
@@ -128,6 +157,9 @@
 		sent = false;
 		kind = 'bug';
 		emailTouched = false;
+		openedAt = Date.now();
+		captchaToken = '';
+		captchaReset += 1;
 		resetErrors();
 	}
 </script>
@@ -232,6 +264,12 @@
 					bind:value={honeypot}
 				/>
 			</div>
+
+			{#if turnstileOn}
+				<div class="feedback-field feedback-field--captcha">
+					<TurnstileWidget bind:token={captchaToken} resetSignal={captchaReset} />
+				</div>
+			{/if}
 
 			{#if errorText}
 				<p class="feedback-error" role="alert">{errorText}</p>
