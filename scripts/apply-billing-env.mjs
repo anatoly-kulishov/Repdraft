@@ -1,22 +1,17 @@
 #!/usr/bin/env node
 /**
- * Apply YooKassa (and optional AI_ACCESS_POLICY) into .env without printing secrets.
+ * Apply YooKassa (and optional AI_ACCESS_POLICY) into local .env without printing secrets.
+ * Mirror the same keys in the Vercel project env for production.
  *
  *   YOOKASSA_SHOP_ID=... YOOKASSA_SECRET_KEY=... node scripts/apply-billing-env.mjs
- *   YOOKASSA_SHOP_ID=... YOOKASSA_SECRET_KEY=... node scripts/apply-billing-env.mjs --vps
- *   AI_ACCESS_POLICY=pro YOOKASSA_SHOP_ID=... YOOKASSA_SECRET_KEY=... node scripts/apply-billing-env.mjs --vps
- *
- * --vps also scp/ssh updates /opt/repdraft/.env (requires ~/.ssh/repdraft_deploy).
+ *   AI_ACCESS_POLICY=pro YOOKASSA_SHOP_ID=... YOOKASSA_SECRET_KEY=... node scripts/apply-billing-env.mjs --pro
  */
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const localEnv = path.join(root, '.env');
-const wantVps = process.argv.includes('--vps');
 const wantPro = process.argv.includes('--pro') || process.env.AI_ACCESS_POLICY === 'pro';
 
 function upsert(envText, key, value) {
@@ -62,27 +57,6 @@ if (!fs.existsSync(localEnv)) {
 const before = fs.readFileSync(localEnv, 'utf8');
 fs.writeFileSync(localEnv, patch(before));
 console.log('local .env: YOOKASSA_* updated' + (wantPro ? ', AI_ACCESS_POLICY=pro' : ''));
-
-if (wantVps) {
-	const keyPath = path.join(os.homedir(), '.ssh', 'repdraft_deploy');
-	if (!fs.existsSync(keyPath)) {
-		console.error('Missing ~/.ssh/repdraft_deploy');
-		process.exit(1);
-	}
-	const remote = '/opt/repdraft/.env';
-	const tmp = `/tmp/repdraft.env.${Date.now()}`;
-	execFileSync('scp', ['-i', keyPath, '-o', 'BatchMode=yes', `root@89.108.81.141:${remote}`, tmp], {
-		stdio: 'inherit'
-	});
-	const remoteText = fs.readFileSync(tmp, 'utf8');
-	fs.writeFileSync(tmp, patch(remoteText));
-	execFileSync('scp', ['-i', keyPath, '-o', 'BatchMode=yes', tmp, `root@89.108.81.141:${remote}`], {
-		stdio: 'inherit'
-	});
-	fs.unlinkSync(tmp);
-	console.log('VPS /opt/repdraft/.env: YOOKASSA_* updated' + (wantPro ? ', AI_ACCESS_POLICY=pro' : ''));
-	console.log('Restart app on VPS: docker compose up -d app  (from /opt/repdraft)');
-}
-
+console.log('Also set the same keys in the Vercel project env.');
 console.log('Probe: npm run check:billing');
-console.log('Webhook: https://www.repdraft.ru/api/billing/webhook/yookassa');
+console.log('Webhook: https://www.repdraft.xyz/api/billing/webhook/yookassa');

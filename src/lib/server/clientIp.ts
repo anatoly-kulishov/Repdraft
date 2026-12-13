@@ -1,4 +1,4 @@
-/** Client address behind the RF VPS reverse proxy (Caddy sets X-Forwarded-For). */
+/** Client address behind the edge proxy (Vercel / CDN sets X-Forwarded-For). */
 export function clientIp(request: Request): string {
 	const forwarded = request.headers.get('x-forwarded-for');
 	if (forwarded) {

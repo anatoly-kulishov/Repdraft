@@ -32,7 +32,7 @@ jobs:
       - name: Run E2E
         env:
           CI: 'true'
-          PUBLIC_SITE_URL: https://www.repdraft.ru
+          PUBLIC_SITE_URL: https://www.repdraft.xyz
         run: npm run test:e2e
 
       - name: Upload report

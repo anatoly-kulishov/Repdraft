@@ -12,7 +12,7 @@
 
 ```bash
 npm run test:e2e:install   # один раз: скачать chromium для @playwright/test
-npm run test:e2e           # build + adapter-node на :4199 + все тесты
+npm run test:e2e           # E2E=1 build (adapter-node) на :4199 + все тесты
 npm run test:e2e:ui        # интерактивный режим
 npm run test:e2e:report    # HTML-отчёт последнего прогона
 ```
@@ -23,8 +23,9 @@ npm run test:e2e:report    # HTML-отчёт последнего прогона
 E2E_SKIP_BUILD=1 npm run test:e2e
 ```
 
-Тесты идут против **прод-сборки** (`npm run build` + `node build`), не против
-Vite dev: так ловятся prerender/SSR/hydration-проблемы. Сервер поднимает
+Тесты идут против **Node-сборки** (`E2E=1` → `adapter-node` + `node build`), не
+против Vite dev и не против Vercel output: так ловятся prerender/SSR/hydration.
+Прод на Vercel использует `adapter-vercel`. Сервер поднимает
 `scripts/e2e-server.mjs`; Playwright сам ждёт `/tools`.
 
 ## Изоляция
@@ -33,7 +34,7 @@ Vite dev: так ловятся prerender/SSR/hydration-проблемы. Сер
   засевается через `seedLocalStorage()` (`tests/helpers/app.ts`).
 - `scripts/e2e-server.mjs` **обнуляет** Supabase / AI / billing / Turnstile
   переменные, чтобы сборка не ходила в реальные сервисы. Остаётся только
-  `PUBLIC_SITE_URL=https://www.repdraft.ru`, чтобы canonical/hreflang можно было
+  `PUBLIC_SITE_URL=https://www.repdraft.xyz`, чтобы canonical/hreflang можно было
   сравнивать с прод-оригином.
 - Локаль контекста фиксирована `ru-RU`; `/en/*` зеркала всё равно форсируют
   английский по URL.
@@ -77,7 +78,7 @@ Vite dev: так ловятся prerender/SSR/hydration-проблемы. Сер
 
 `.github/workflows/e2e.yml` запускается на каждый PR в `main` (и вручную): `npm ci`,
 `playwright install --with-deps chromium`, `npm run test:e2e`, отчёт в артефакте.
-Пуш в `main` по-прежнему деплоит `deploy-web.yml`; E2E в деплой не входит.
+Прод деплоит Vercel с `main`; E2E в деплой не входит.
 
 ## Когда тест упал
 

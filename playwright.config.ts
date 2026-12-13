@@ -7,9 +7,10 @@ const BASE_URL = process.env.E2E_BASE_URL ?? `http://localhost:${PORT}`;
  * Web E2E only: the React Native client is type-checked (`npm run check:mobile`)
  * and cannot run in a browser.
  *
- * The suite runs against the production adapter-node build (not Vite dev) so it
- * catches prerender / SSR / hydration problems. `scripts/e2e-server.mjs` builds
- * and serves on demand; set `E2E_SKIP_BUILD=1` to reuse an existing `build/`.
+ * The suite runs against a production Node build (`E2E=1` → adapter-node), not
+ * Vite dev, so it catches prerender / SSR / hydration problems. Prod deploys
+ * use adapter-vercel. `scripts/e2e-server.mjs` builds and serves on demand;
+ * set `E2E_SKIP_BUILD=1` to reuse an existing `build/`.
  */
 export default defineConfig({
 	testDir: './tests/e2e',

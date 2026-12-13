@@ -75,9 +75,9 @@ if (ready && policy !== 'pro') {
 		'  note: checkout ready but AI_ACCESS_POLICY is not `pro` (signed-in free users still get AI under `auth`)'
 	);
 }
-console.log('\nProduction also needs the same keys in the RF VPS `.env` + webhook URL:');
-console.log('  https://www.repdraft.ru/api/billing/webhook/yookassa');
+console.log('\nProduction also needs the same keys in Vercel env + webhook URL:');
+console.log('  https://www.repdraft.xyz/api/billing/webhook/yookassa');
 console.log('SQL (already local): ~/.repdraft-sql/billing-entitlements.sql');
-console.log('Apply keys: YOOKASSA_SHOP_ID=… YOOKASSA_SECRET_KEY=… npm run billing:apply -- --vps --pro');
+console.log('Apply keys: YOOKASSA_SHOP_ID=… YOOKASSA_SECRET_KEY=… npm run billing:apply -- --pro');
 
 process.exit(ready ? 0 : 1);

@@ -23,7 +23,7 @@ export default defineConfig(({ mode }) => {
 	// tags are omitted (sveltekit-prerender is rejected) and /sitemap.xml prerenders 503.
 	if (process.env.NODE_ENV === 'production' && !pub('PUBLIC_SITE_URL').trim()) {
 		console.warn(
-			'[seo] PUBLIC_SITE_URL is unset on this Production build. Set https://www.repdraft.ru and rebuild for canonical/og URLs.'
+			'[seo] PUBLIC_SITE_URL is unset on this Production build. Set https://www.repdraft.xyz and rebuild for canonical/og URLs.'
 		);
 	}
 

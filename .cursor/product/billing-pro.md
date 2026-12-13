@@ -44,7 +44,7 @@ Domain: [`src/lib/domain/entitlement.ts`](../../src/lib/domain/entitlement.ts), 
 ## Ops checklist
 
 1. Apply SQL: `~/.repdraft-sql/billing-entitlements.sql` (not in public git).
-2. Env **local** `.env` and RF VPS `/opt/repdraft/.env` (same names, see `.env.example`):
+2. Env **local** `.env` and Vercel project env (same names, see `.env.example`):
    - `YOOKASSA_SHOP_ID`, `YOOKASSA_SECRET_KEY` (+ amounts/currency)
    - and/or `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_YEARLY`
    - `BILLING_DEFAULT_PROVIDER=yookassa|stripe`
@@ -52,13 +52,12 @@ Domain: [`src/lib/domain/entitlement.ts`](../../src/lib/domain/entitlement.ts), 
    - `AI_VISION_MODEL=GigaChat-2-Max` (GigaChat-2 has no vision)
    - optional `AI_PLAN_DAILY_LIMIT=10` (text: plan / tune / tune-plan, one shared bucket)
    - optional `AI_RECOGNIZE_DAILY_LIMIT=4` (Pro photo recognition)
-3. Put shop keys in local + VPS `.env` (values never in git):
+3. Put shop keys in local `.env` and the same names in Vercel project env (values never in git). Optional helper:
    ```bash
-   YOOKASSA_SHOP_ID=… YOOKASSA_SECRET_KEY=… npm run billing:apply -- --vps --pro
+   YOOKASSA_SHOP_ID=… YOOKASSA_SECRET_KEY=… npm run billing:apply -- --pro
    ```
-   Then on VPS: `cd /opt/repdraft && docker compose up -d app`.
 4. Probe without dumping secrets: `npm run check:billing` (expect overall OK + `AI_ACCESS_POLICY: pro`).
-5. YooKassa cabinet → HTTP notifications → `https://www.repdraft.ru/api/billing/webhook/yookassa` (events: `payment.succeeded`)
+5. YooKassa cabinet → HTTP notifications → `https://www.repdraft.xyz/api/billing/webhook/yookassa` (events: `payment.succeeded`)
 6. Stripe → webhook → `/api/billing/webhook/stripe` (`checkout.session.completed`, subscription + invoice events)
 7. Smoke: `GET /api/billing/checkout` must return `"available":true` on prod; Profile → Pro shows month/year CTAs (not «Оплата временно недоступна»).
 8. Manual ops grant: Auth `app_metadata` (`pro`, `pro_until`, `pro_status`, `pro_plan`) and/or entitlements row; user must refresh session. Metadata-only grants are **not** cancelable in UI.

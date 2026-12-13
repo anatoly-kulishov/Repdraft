@@ -3,7 +3,7 @@ name: repdraft
 description: >-
   Gym workout log: React Native (Expo in mobile/) + SvelteKit web/PWA, shared
   domain. Use when working in Repdraft: sacred loop UX, domain→storage→UI,
-  catalog/workout flows, Supabase auth, RF VPS web deploy.
+  catalog/workout flows, Supabase auth, Vercel web deploy.
 ---
 
 # Repdraft
@@ -21,8 +21,8 @@ description: >-
 | Domain | Shared pure TS `src/lib/domain` |
 | Backend | Supabase (optional auth & sync) |
 | Verify | `npm run check` + `npm run check:mobile` |
-| Deploy web | RF VPS `https://www.repdraft.ru` (Docker + Caddy, `adapter-node`) |
-| Autodeploy | GitHub Actions on `main` → see `rf-access.md` |
+| Deploy web | Vercel `https://www.repdraft.xyz` (`adapter-vercel`) |
+| Autodeploy | Vercel Git on `main` → see `hosting.md` |
 
 ```bash
 npm install
@@ -30,8 +30,7 @@ cp .env.example .env
 npm run dev              # web / PWA
 npm run check            # svelte-check - before finishing web work
 npm run check:mobile     # tsc in mobile/
-npm run build
-npm run deploy:vps       # manual prod (or wait for Actions on main)
+npm run build            # prod adapter: vercel; E2E=1 → node for Playwright
 
 cd mobile && npm install && npm start
 ```
@@ -63,7 +62,7 @@ cd mobile && npm install && npm start
 - **FAST ON WEAK DEVICES**
 - Signup / magic link: consent Terms + Privacy
 - Детали: [`native-rewrite-plan.md`](../../product/native-rewrite-plan.md), [`.cursorrules`](../../../.cursorrules)
-- Hosting: [`rf-access.md`](../../product/rf-access.md), [`seo-cutover-ru.md`](../../product/seo-cutover-ru.md)
+- Hosting: [`hosting.md`](../../product/hosting.md), [`seo.md`](../../product/seo.md)
 
 ## Что не делать
 

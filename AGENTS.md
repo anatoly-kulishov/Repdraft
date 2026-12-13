@@ -29,14 +29,14 @@ npm run test:e2e # Playwright on the production build (:4199)
 npm run build:tokens # after editing src/lib/design/tokens.ts
 npm run ads # ad screenshots + post/story/banner cards → marketing/ads/<date>/
 npm run build
-# Web prod: RF VPS https://www.repdraft.ru (GitHub Actions on main, or npm run deploy:vps)
+# Web prod: Vercel https://www.repdraft.xyz (Git integration on main)
 ```
 
-**E2E:** Playwright covers the web/PWA only (RN is `check:mobile`). Tests run against `npm run build` + `node build`, hermetic (Supabase/AI/billing blanked), on a `ru-RU` context. First run needs `npm run test:e2e:install`; see [`.cursor/product/testing.md`](.cursor/product/testing.md). `.github/workflows/e2e.yml` runs them on every PR to `main`.
+**E2E:** Playwright covers the web/PWA only (RN is `check:mobile`). Tests run with `E2E=1` (adapter-node + `node build`), hermetic (Supabase/AI/billing blanked), on a `ru-RU` context. First run needs `npm run test:e2e:install`; see [`.cursor/product/testing.md`](.cursor/product/testing.md). `.github/workflows/e2e.yml` runs them on every PR to `main`.
 
-Shared copy: `src/lib/i18n/messages.ts` (both clients). Shared colors/spacing: `src/lib/design/tokens.ts`. Canonical site: `https://www.repdraft.ru`.
+Shared copy: `src/lib/i18n/messages.ts` (both clients). Shared colors/spacing: `src/lib/design/tokens.ts`. Canonical site: `https://www.repdraft.xyz`.
 
-**Public content:** `/tools/*` (4 calculators), `/programs/*` (4-week templates) and `/exercise/:id` mirrors under `/en/...` with self-canonical + `hreflang` (`ru` / `en` / `x-default` = RU). Calculators, plan generation and session ratings all run locally - nothing is sent to the server. Overview: [`.cursor/product/public-tools.md`](.cursor/product/public-tools.md); URL rules: [`.cursor/product/seo-cutover-ru.md`](.cursor/product/seo-cutover-ru.md).
+**Public content:** `/tools/*` (4 calculators), `/programs/*` (4-week templates) and `/exercise/:id` mirrors under `/en/...` with self-canonical + `hreflang` (`ru` / `en` / `x-default` = RU). Calculators, plan generation and session ratings all run locally - nothing is sent to the server. Overview: [`.cursor/product/public-tools.md`](.cursor/product/public-tools.md); SEO: [`.cursor/product/seo.md`](.cursor/product/seo.md).
 
 Legal before public: real `PUBLIC_PRIVACY_*` on the web host (fills `/legal/requisites` too); lawyer review `/privacy`, `/terms` (offer) + refund rules. RKN notification and RF data localization (Supabase cloud is abroad) are open ops items - see [`.cursor/product/legal-compliance.md`](.cursor/product/legal-compliance.md).
 
@@ -47,7 +47,7 @@ Legal before public: real `PUBLIC_PRIVACY_*` on the web host (fills `/legal/requ
 - **Health read:** Apple Health / Health Connect needs a **development build** + config plugins (not Expo Go). Toggle lives in Profile; adapter is stub until native modules are wired. See `mobile/src/health/`.
 - **Watches:** separate native UI; ownership spike in [`.cursor/product/watch-session-ownership.md`](.cursor/product/watch-session-ownership.md).
 - **Coach mode:** web `/clients` + RN `/clients` (not `/coach` - that screen is self-hints). Invite accept and disconnect live in Profile. Cloud RPCs need SQL from `~/.repdraft-sql/` (`coach-mode.sql`, then `coach-session-detail-and-client-revoke.sql`). Product loop: [native-rewrite-plan.md phase F](.cursor/product/native-rewrite-plan.md). Morning queue (signal → draft → trainer sends): [coach-queue.md](.cursor/product/coach-queue.md).
-- **Pro billing:** web checkout (YooKassa / Stripe); RN opens the site. Pro billing is untouched, but AI access is currently `AI_ACCESS_POLICY=auth` (temporary, while the client base is small): any signed-in account gets text AI + recognition, guests do not. `pro` restores the paywall, `open` is self-host. Free accounts get hard caps on every AI path (text 3/day, photo 1/day) while Pro gets the higher ceiling (10 / 4); the caps live in `aiDailyQuota` (Supabase RPC when service role is set, else in-process Map). Ops: [billing-pro.md](.cursor/product/billing-pro.md); SQL `~/.repdraft-sql/billing-entitlements.sql` and `~/.repdraft-sql/ai-daily-quota.sql` (apply quota SQL before multi-replica so free/Pro limits are not multiplied). Local probe (no secret dump): `npm run check:billing`. Prod needs the same `YOOKASSA_*` / `STRIPE_*` on the RF VPS `.env` plus the YooKassa webhook URL.
+- **Pro billing:** web checkout (YooKassa / Stripe); RN opens the site. Pro billing is untouched, but AI access is currently `AI_ACCESS_POLICY=auth` (temporary, while the client base is small): any signed-in account gets text AI + recognition, guests do not. `pro` restores the paywall, `open` is self-host. Free accounts get hard caps on every AI path (text 3/day, photo 1/day) while Pro gets the higher ceiling (10 / 4); the caps live in `aiDailyQuota` (Supabase RPC when service role is set, else in-process Map). Ops: [billing-pro.md](.cursor/product/billing-pro.md); SQL `~/.repdraft-sql/billing-entitlements.sql` and `~/.repdraft-sql/ai-daily-quota.sql` (apply quota SQL before multi-replica so free/Pro limits are not multiplied). Local probe (no secret dump): `npm run check:billing`. Prod needs the same `YOOKASSA_*` / `STRIPE_*` in Vercel env plus the YooKassa webhook URL.
 
 ## Secrets
 
@@ -55,10 +55,8 @@ Keys in `.env` / hosting only. SQL ops out of public git. Billing keys: `YOOKASS
 
 ## Web hosting
 
-- Canonical: `https://www.repdraft.ru` (RF VPS, not Vercel).
-- Autodeploy: push/merge to `main` → workflow `Deploy web (RF VPS)`.
-- Manual: `PUBLIC_SITE_URL=https://www.repdraft.ru npm run build && npm run deploy:vps`.
-- Ops notes: [`.cursor/product/rf-access.md`](.cursor/product/rf-access.md), SEO: [`.cursor/product/seo-cutover-ru.md`](.cursor/product/seo-cutover-ru.md).
+- Canonical: `https://www.repdraft.xyz` (Vercel Git on `main`).
+- Ops: [`.cursor/product/hosting.md`](.cursor/product/hosting.md), SEO: [`.cursor/product/seo.md`](.cursor/product/seo.md).
 
 ## Releases
 

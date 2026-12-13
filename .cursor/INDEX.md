@@ -27,9 +27,9 @@
 | File | When |
 |------|------|
 | `native-rewrite-plan.md` | Native-first rewrite, phases, north star (фаза F: тренер ↔ клиент) |
-| `delivery.md` | RN + web roles, prod URL, deploy pointer |
-| `rf-access.md` | RF VPS stack, GitHub Actions autodeploy, manual `deploy:vps` |
-| `seo-cutover-ru.md` | Canonical `.ru`, Yandex/Google Webmaster, sitemap |
+| `delivery.md` | RN + web roles, prod URL |
+| `hosting.md` | Vercel prod (`www.repdraft.xyz`), env, DNS/cutover |
+| `seo.md` | Canonical, Webmaster, favicon/logo, `/en/*` mirrors |
 | `billing-pro.md` | Pro: YooKassa/Stripe, entitlements, `AI_ACCESS_POLICY` (`open`/`auth`/`pro`), tiered free/Pro AI quota |
 | `ai-next-steps.md` | План развития ИИ после v0.32.2: `check:ai`, tracing, retrieval eval, статусы клиента, MCP |
 | `coach-agent.md` | Тренерский агент («механика»): loop, tools, specialists Ollama, HITL, `/api/ai/coach` |

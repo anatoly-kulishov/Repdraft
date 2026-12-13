@@ -26,7 +26,7 @@
 
 ## EN-зеркала
 
-Правила и ограничения: [`seo-cutover-ru.md`](seo-cutover-ru.md). Коротко:
+Правила и ограничения: [`seo.md`](seo.md). Коротко:
 
 - RU канонична на голом пути, EN живёт под `/en/...` с self-canonical.
 - Зеркала есть у `/tools/*`, `/programs/*` и `/exercise/:id` (у последнего SSR, английские `name` + `instruction_steps.en`).

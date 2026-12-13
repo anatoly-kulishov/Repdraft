@@ -56,7 +56,7 @@
    записываться и храниться в базах на территории РФ. Сейчас аккаунты и тренировки лежат в
    облачном Supabase (за рубежом) — это не соответствует требованию.
    Варианты:
-   - self-hosted Supabase (docker) на RF VPS: Postgres + Auth + Storage остаются в РФ;
+   - self-hosted Supabase (docker) на VPS в РФ: Postgres + Auth + Storage остаются в РФ;
    - российский managed Postgres (Yandex Managed PostgreSQL / VK Cloud / Selectel) + свой слой
      auth/JWT вместо Supabase Auth;
    - оставить Supabase только для не-ПД (например, каталог), а ПД перенести в РФ.

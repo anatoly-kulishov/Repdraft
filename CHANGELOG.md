@@ -3,6 +3,16 @@
 Формат - [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии - [SemVer](https://semver.org/lang/ru/).
 Записи ведутся начиная с `0.23.1`.
 
+## [0.32.15] - 2026-12-13
+
+Хостинг: Vercel + каноникал `www.repdraft.xyz` (зона `.ru` закрывается).
+
+### Изменено
+
+- **Adapter.** Прод: `@sveltejs/adapter-vercel`. E2E по-прежнему `E2E=1` → `adapter-node`.
+- **Canonical.** `CANONICAL_SITE_ORIGIN` и fallbacks → `https://www.repdraft.xyz`; apex `repdraft.xyz` → www; legacy `.ru` → 308 на xyz.
+- **Deploy.** Прод через Vercel Git. Удалены Docker/Caddy/`deploy:vps` и VPS workflow.
+
 ## [0.32.14] - 2026-12-05
 
 Деплой: Caddy перечитывает Caddyfile (apex favicon без 301).

@@ -14,6 +14,19 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.32.15',
+		highlights: {
+			ru: [
+				'Сайт на www.repdraft.xyz (Vercel)',
+				'Старый .ru ведёт сюда, пока зона не закроется'
+			],
+			en: [
+				'Site lives at www.repdraft.xyz (Vercel)',
+				'Legacy .ru redirects here until that zone expires'
+			]
+		}
+	},
+	{
 		version: '0.32.14',
 		highlights: {
 			ru: ['Деплой перезапускает Caddy: иконка с apex без лишнего редиректа'],
