@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { translate } from '$lib/i18n/messages';
+	import { PLATEGA_OWNERSHIP_CODE } from '$lib/legal/privacyOperator';
 	import { enPath } from '$lib/seo/alternates';
 	import { resolvedLocale } from '$lib/stores/locale';
 
@@ -25,6 +26,10 @@
 	<a class="legal-footer__link" href="/legal/requisites">
 		{translate(lang, 'legal.footerRequisites')}
 	</a>
+	<span class="legal-footer__sep" aria-hidden="true">·</span>
+	<span class="legal-footer__ownership" data-platega-verify={PLATEGA_OWNERSHIP_CODE}
+		>{PLATEGA_OWNERSHIP_CODE}</span
+	>
 </nav>
 
 <style>
@@ -64,5 +69,10 @@
 
 	.legal-footer__sep {
 		opacity: 0.5;
+	}
+
+	.legal-footer__ownership {
+		color: inherit;
+		user-select: text;
 	}
 </style>

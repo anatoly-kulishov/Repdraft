@@ -3,6 +3,10 @@
 Формат - [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии - [SemVer](https://semver.org/lang/ru/).
 Записи ведутся начиная с `0.23.1`.
 
+## [0.32.19] - 2026-12-13
+
+Временная метка владельца для проверки Platega: `Agetalp` в конце `/privacy` и в legal footer.
+
 ## [0.32.18] - 2026-12-13
 
 Документы и путь оплаты Pro под модерацию банка Platega.

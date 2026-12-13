@@ -14,6 +14,13 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.32.19',
+		highlights: {
+			ru: ['Служебная метка владельца сайта для проверки оплаты Pro'],
+			en: ['Temporary site ownership mark for Pro payment review']
+		}
+	},
+	{
 		version: '0.32.18',
 		highlights: {
 			ru: [

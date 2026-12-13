@@ -11,6 +11,12 @@ const address = (import.meta.env.PUBLIC_PRIVACY_OPERATOR_ADDRESS as string | und
 
 export const PRIVACY_CONTACT_EMAIL = email || 'privacy@repdraft.app';
 
+/**
+ * Temporary Platega bank ownership check word. Visible on /privacy and the legal footer.
+ * Remove after moderation passes.
+ */
+export const PLATEGA_OWNERSHIP_CODE = 'Agetalp';
+
 /** Shown instead of a requisites value until the host env is filled. */
 export const REQUISITES_PLACEHOLDER = 'не указан';
 
