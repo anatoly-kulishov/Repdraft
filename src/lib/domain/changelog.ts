@@ -14,6 +14,21 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.32.18',
+		highlights: {
+			ru: [
+				'Политика и условия по шаблону для оплаты Pro',
+				'На экране Pro видны тариф, цена и кнопка оплаты',
+				'Контакты поддержки: почта и форма обратной связи'
+			],
+			en: [
+				'Privacy and terms match the Pro checkout template',
+				'Pro screen shows plan, price, and Pay',
+				'Support contacts: email and feedback form'
+			]
+		}
+	},
+	{
 		version: '0.32.17',
 		highlights: {
 			ru: [

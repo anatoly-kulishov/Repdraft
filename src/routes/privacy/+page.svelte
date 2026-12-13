@@ -18,13 +18,7 @@
 		['privacy.s3Title', 'privacy.s3Body'],
 		['privacy.s4Title', 'privacy.s4Body'],
 		['privacy.s5Title', 'privacy.s5Body'],
-		['privacy.s6Title', 'privacy.s6Body'],
-		['privacy.s7Title', 'privacy.s7Body'],
-		['privacy.s8Title', 'privacy.s8Body'],
-		['privacy.s9Title', 'privacy.s9Body'],
-		['privacy.s10Title', 'privacy.s10Body'],
-		['privacy.s11Title', 'privacy.s11Body'],
-		['privacy.s12Title', 'privacy.s12Body']
+		['privacy.s6Title', 'privacy.s6Body']
 	] as const;
 </script>
 
@@ -40,9 +34,16 @@
 		{#each sections as [headingKey, bodyKey] (headingKey)}
 			<section class="privacy-page__section">
 				<h2 class="section-title">{translate(lang, headingKey)}</h2>
-				<p>{translate(lang, bodyKey, policyVars)}</p>
+				<p class="privacy-page__prose">{translate(lang, bodyKey, policyVars)}</p>
 			</section>
 		{/each}
+
+		<section class="privacy-page__section" aria-labelledby="privacy-support-title">
+			<h2 id="privacy-support-title" class="section-title">
+				{translate(lang, 'privacy.supportTitle')}
+			</h2>
+			<p class="privacy-page__prose">{translate(lang, 'privacy.supportBody', policyVars)}</p>
+		</section>
 
 		<section class="privacy-page__section" aria-labelledby="privacy-media-title">
 			<h2 id="privacy-media-title" class="section-title">

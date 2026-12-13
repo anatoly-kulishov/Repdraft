@@ -101,19 +101,27 @@ export function stripePriceId(cfg: StripeConfig, plan: ProPlan): string {
 	return plan === 'monthly' ? cfg.priceMonthly : cfg.priceYearly;
 }
 
-/** Display prices before checkout (from Platega amounts). */
+/**
+ * Display prices before checkout. Shown even when merchant keys are missing
+ * so the purchase path (tariff + price + Pay) stays visible for bank moderation.
+ */
 export function billingPrices(): {
 	monthly: string;
 	yearly: string;
 	currency: string;
-} | null {
+} {
 	const cfg = resolvePlategaConfig();
-	if (!cfg) return null;
-	return {
-		monthly: cfg.amountMonthly,
-		yearly: cfg.amountYearly,
-		currency: cfg.currency
-	};
+	if (cfg) {
+		return {
+			monthly: cfg.amountMonthly,
+			yearly: cfg.amountYearly,
+			currency: cfg.currency
+		};
+	}
+	const monthly = trim(privateEnv.PLATEGA_AMOUNT_MONTHLY) || '149.00';
+	const yearly = trim(privateEnv.PLATEGA_AMOUNT_YEARLY) || '1490.00';
+	const currency = (trim(privateEnv.PLATEGA_CURRENCY) || 'RUB').toUpperCase();
+	return { monthly, yearly, currency };
 }
 
 export function billingAvailability(): {

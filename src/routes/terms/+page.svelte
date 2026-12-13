@@ -20,8 +20,7 @@
 		['terms.s6Title', 'terms.s6Body'],
 		['terms.s7Title', 'terms.s7Body'],
 		['terms.s8Title', 'terms.s8Body'],
-		['terms.s9Title', 'terms.s9Body'],
-		['terms.s10Title', 'terms.s10Body']
+		['terms.s9Title', 'terms.s9Body']
 	] as const;
 </script>
 
@@ -37,7 +36,7 @@
 		{#each sections as [headingKey, bodyKey] (headingKey)}
 			<section class="privacy-page__section">
 				<h2 class="section-title">{translate(lang, headingKey)}</h2>
-				<p>{translate(lang, bodyKey, policyVars)}</p>
+				<p class="privacy-page__prose">{translate(lang, bodyKey, policyVars)}</p>
 			</section>
 		{/each}
 

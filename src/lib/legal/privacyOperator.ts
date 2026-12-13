@@ -40,6 +40,9 @@ export function privacyPolicyVars(): Record<string, string> {
 	const operator = parts.length > 0 ? parts.join(', ') : 'Repdraft';
 	return {
 		operator,
-		email: PRIVACY_CONTACT_EMAIL
+		email: PRIVACY_CONTACT_EMAIL,
+		/** Filled into Platega bank-moderation legal templates. */
+		service: 'Repdraft (сайт https://www.repdraft.xyz и мобильное приложение)',
+		feedbackUrl: 'https://www.repdraft.xyz/feedback'
 	};
 }

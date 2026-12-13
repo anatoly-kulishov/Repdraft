@@ -725,6 +725,10 @@
 	color: var(--color-muted);
 }
 
+.privacy-page__prose {
+	white-space: pre-line;
+}
+
 .privacy-page__media {
 	display: flex;
 	flex-direction: column;
