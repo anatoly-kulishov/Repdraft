@@ -47,6 +47,12 @@ export {
 } from './sessionLifecycle';
 
 export {
+	SESSION_HINT_HISTORY_CAP,
+	hintSessionsForLive,
+	buildSessionHintIndex,
+	previousSetAtIndexFromHint,
+	lastPerformanceFromHint,
+	suggestedSetPerformanceFromHint,
 	previousSetAtIndex,
 	suggestedSetPerformance,
 	lastPerformance,
@@ -63,6 +69,8 @@ export {
 	planVsActualParts,
 	isSessionFullyLogged,
 	finishedSessionLogEqual,
+	type ExerciseHintEntry,
+	type SessionHintIndex,
 	type ExerciseSessionLog,
 	type ExercisePlanVsActual
 } from './sessionStats';

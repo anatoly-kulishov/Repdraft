@@ -14,9 +14,11 @@
 		SkipForward,
 		Trash as Trash2
 	} from 'phosphor-svelte';
+	import { formatRestSec } from '$lib/i18n/format';
 	import type { AppLocale } from '$lib/i18n/locale';
 	import { translate } from '$lib/i18n/messages';
 	import type { Snippet } from 'svelte';
+	import { onDestroy } from 'svelte';
 
 	let {
 		lang,
@@ -29,9 +31,10 @@
 		onFinish,
 		onDiscard,
 		layout = 'desktop',
-		restLeft = 0,
-		restPct = 0,
-		restLabel = '',
+		/** Epoch ms when rest ends; null/undefined = idle. Owns the 250ms tick (RN RestTimer parity). */
+		restUntil = null as number | null,
+		/** Initial rest length for the progress bar; parent bumps when rest starts/extends. */
+		restTotalSec = 0,
 		onRestMinus = undefined,
 		onRestPlus = undefined,
 		onRestSkip = undefined,
@@ -52,17 +55,65 @@
 		onFinish: () => void;
 		onDiscard: () => void;
 		layout?: 'desktop' | 'mobile';
-		/** Seconds left; >0 shows rest strip inside the sticky chrome. */
-		restLeft?: number;
-		restPct?: number;
-		restLabel?: string;
+		restUntil?: number | null;
+		restTotalSec?: number;
 		onRestMinus?: () => void;
 		onRestPlus?: () => void;
 		onRestSkip?: () => void;
 		leading?: Snippet;
 	} = $props();
 
+	let now = $state(Date.now());
+	let tickTimer: ReturnType<typeof setInterval> | null = null;
+	/** Desktop dock is CSS-hidden below lg; skip its ticker while the mobile dock owns rest. */
+	let desktopDockActive = $state(false);
+
+	let restLeft = $derived(
+		restUntil != null ? Math.max(0, Math.ceil((restUntil - now) / 1000)) : 0
+	);
+	let restPct = $derived(restTotalSec > 0 ? (restLeft / restTotalSec) * 100 : 0);
+	let restLabel = $derived(formatRestSec(restLeft));
 	let showRest = $derived(restLeft > 0 && Boolean(onRestMinus && onRestPlus && onRestSkip));
+	let dockVisible = $derived(layout !== 'desktop' || desktopDockActive);
+
+	$effect(() => {
+		if (layout !== 'desktop' || typeof window === 'undefined') {
+			desktopDockActive = false;
+			return;
+		}
+		const mq = window.matchMedia('(min-width: 1024px)');
+		const sync = () => {
+			desktopDockActive = mq.matches;
+		};
+		sync();
+		mq.addEventListener('change', sync);
+		return () => mq.removeEventListener('change', sync);
+	});
+
+	$effect(() => {
+		const until = restUntil;
+		const visible = dockVisible;
+		if (tickTimer != null) {
+			clearInterval(tickTimer);
+			tickTimer = null;
+		}
+		if (!visible || until == null || until <= Date.now()) return;
+		now = Date.now();
+		tickTimer = setInterval(() => {
+			now = Date.now();
+		}, 250);
+		return () => {
+			if (tickTimer != null) {
+				clearInterval(tickTimer);
+				tickTimer = null;
+			}
+		};
+	});
+
+	onDestroy(() => {
+		if (tickTimer != null) clearInterval(tickTimer);
+	});
+
 	/** Compact rest by default; expand still available via the chevron. */
 	let restExpanded = $state(false);
 	/** Primary CTA = Next only after this exercise is done; else Finish on last exercise. */

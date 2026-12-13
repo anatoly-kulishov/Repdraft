@@ -1,3 +1,4 @@
+import '$lib/styles/blocks/fx.css';
 import type { Attachment } from 'svelte/attachments';
 
 export function prefersReducedMotion(): boolean {

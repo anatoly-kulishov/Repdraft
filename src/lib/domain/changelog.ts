@@ -14,6 +14,21 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.32.17',
+		highlights: {
+			ru: [
+				'Сайт грузит меньше CSS/шрифтов и иконок на первом экране',
+				'PWA не качает сотни превью упражнений при установке',
+				'Таймер отдыха не тормозит весь экран тренировки'
+			],
+			en: [
+				'First screen loads less CSS, fonts, and icons',
+				'PWA install no longer precaches hundreds of exercise thumbs',
+				'Rest timer no longer re-renders the whole live screen'
+			]
+		}
+	},
+	{
 		version: '0.32.16',
 		highlights: {
 			ru: [

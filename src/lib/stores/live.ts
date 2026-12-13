@@ -3,6 +3,7 @@ import {
 	addLoggedSet,
 	applyWeightToOpenSets as fillOpenSetsWeight,
 	applyRepsToOpenSets as fillOpenSetsReps,
+	buildSessionHintIndex,
 	canRemoveSessionExercise,
 	chooseAltExercise,
 	completedSetCount,
@@ -10,9 +11,9 @@ import {
 	finishedSessionLogEqual,
 	insertSessionExercise,
 	fillOpenWeightsFromHistory,
-	lastPerformance,
+	lastPerformanceFromHint,
 	mergeWorkoutSessions,
-	previousSetAtIndex,
+	previousSetAtIndexFromHint,
 	removeLoggedSet,
 	replaceSessionExercise,
 	replaceSessionPlan,
@@ -20,10 +21,11 @@ import {
 	seedOpenSetsFromLastPerformance,
 	skipSessionExercise,
 	startSessionFromPlan,
-	suggestedSetPerformance,
+	suggestedSetPerformanceFromHint,
 	syncSessionPrescriptionFromPlan,
 	updateExerciseNote,
-	updateLoggedSet
+	updateLoggedSet,
+	type SessionHintIndex
 } from '$lib/domain/session';
 import type {
 	LastPerformance,
@@ -110,18 +112,30 @@ function createLiveStore() {
 		historyHydrated: false
 	});
 
-	function persistActive(
-		session: WorkoutSession | null,
-		restUntil: number | null,
-		opts?: { silent?: boolean }
-	) {
-		const silent = opts?.silent === true;
+	type PersistOpts = { silent?: boolean; coalesce?: boolean };
+
+	let persistTimer: ReturnType<typeof setTimeout> | null = null;
+	let pendingPersist: {
+		session: WorkoutSession | null;
+		restUntil: number | null;
+		silent: boolean;
+	} | null = null;
+
+	function flushPersistActive() {
+		if (persistTimer != null) {
+			clearTimeout(persistTimer);
+			persistTimer = null;
+		}
+		const pending = pendingPersist;
+		pendingPersist = null;
+		if (!pending) return;
+		const silent = pending.silent;
 		if (!silent) syncState.beginLocalSave();
 		try {
-			writeActiveSession(session);
+			writeActiveSession(pending.session);
 			if (typeof localStorage !== 'undefined') {
-				if (restUntil == null) localStorage.removeItem(REST_UNTIL_KEY);
-				else localStorage.setItem(REST_UNTIL_KEY, String(restUntil));
+				if (pending.restUntil == null) localStorage.removeItem(REST_UNTIL_KEY);
+				else localStorage.setItem(REST_UNTIL_KEY, String(pending.restUntil));
 			}
 			if (!silent) syncState.markLocalSaved();
 		} catch (err) {
@@ -132,11 +146,43 @@ function createLiveStore() {
 		}
 	}
 
+	function persistActive(
+		session: WorkoutSession | null,
+		restUntil: number | null,
+		opts?: PersistOpts
+	) {
+		const silent = opts?.silent === true;
+		pendingPersist = {
+			session,
+			restUntil,
+			silent: pendingPersist ? pendingPersist.silent && silent : silent
+		};
+		if (opts?.coalesce) {
+			if (persistTimer != null) clearTimeout(persistTimer);
+			// Let the set/Next paint before localStorage work (weak phones).
+			persistTimer = setTimeout(() => {
+				persistTimer = null;
+				try {
+					flushPersistActive();
+				} catch (err) {
+					console.warn('active session coalesce persist failed', err);
+				}
+			}, 0);
+			return;
+		}
+		flushPersistActive();
+	}
+
+	function hintIndexFor(history: WorkoutSession[]): SessionHintIndex {
+		return buildSessionHintIndex(history);
+	}
+
 	function seedFromHistory(session: WorkoutSession, history: WorkoutSession[]): WorkoutSession {
+		const index = hintIndexFor(history);
 		return seedOpenSetsFromLastPerformance(
 			session,
-			(id) => lastPerformance(history, id),
-			(id, si) => previousSetAtIndex(history, id, si)
+			(id) => lastPerformanceFromHint(index, id),
+			(id, si) => previousSetAtIndexFromHint(index, id, si)
 		);
 	}
 
@@ -145,8 +191,9 @@ function createLiveStore() {
 		session: WorkoutSession,
 		history: WorkoutSession[]
 	): WorkoutSession {
+		const index = hintIndexFor(history);
 		return fillOpenWeightsFromHistory(session, (id, si) => {
-			const hint = suggestedSetPerformance(history, id, si);
+			const hint = suggestedSetPerformanceFromHint(index, id, si);
 			return hint?.weightKg ?? null;
 		});
 	}
@@ -378,15 +425,21 @@ function createLiveStore() {
 				const sec = restSecAfterSet(session, exerciseIndex, setIndex);
 				restUntil = sec > 0 ? Date.now() + sec * 1000 : null;
 			}
+			// Paint Done/Next first, then write. Quota failures still go through
+			// syncState / LiveLocalSaveCue (coalesce cannot rethrow into onComplete).
+			store.set({ ...prev, session, restUntil });
 			try {
-				persistActive(session, restUntil);
+				persistActive(session, restUntil, {
+					coalesce: patch.completed === true
+				});
 			} catch (err) {
-				// Keep in-memory edits for weight/reps so the athlete can still tap Done;
-				// completing a set without durable write must fail loudly.
-				if (patch.completed === true) throw err;
+				// Sync path (non-coalesce): keep weight/reps edits; completed must fail loudly.
+				if (patch.completed === true) {
+					store.set(prev);
+					throw err;
+				}
 				console.warn('active session persist failed', err);
 			}
-			store.set({ ...prev, session, restUntil });
 		},
 		patchExerciseNote(exerciseIndex: number, note: string, opts?: { silent?: boolean }) {
 			store.update((s) => {
@@ -413,13 +466,16 @@ function createLiveStore() {
 			} else {
 				restUntil = null;
 			}
+			store.set({ ...prev, session, restUntil });
 			try {
-				persistActive(session, restUntil);
+				persistActive(session, restUntil, { coalesce: completed });
 			} catch (err) {
-				if (completed) throw err;
+				if (completed) {
+					store.set(prev);
+					throw err;
+				}
 				console.warn('active session persist failed', err);
 			}
-			store.set({ ...prev, session, restUntil });
 		},
 		applyWeightToOpenSets(exerciseIndex: number, weightKg: number) {
 			store.update((s) => {
@@ -650,7 +706,11 @@ function createLiveStore() {
 			await refreshHistory();
 		},
 		lastFor(exerciseId: string): LastPerformance | null {
-			return lastPerformance(get(store).history, exerciseId);
+			return lastPerformanceFromHint(hintIndexFor(get(store).history), exerciseId);
+		},
+		/** Flush coalesced active-session writes (finish / leave live). */
+		flushActivePersist() {
+			flushPersistActive();
 		},
 		async getFinishedSession(id: string): Promise<WorkoutSession | null> {
 			if (listSessionTombstones().includes(id)) return null;

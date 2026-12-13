@@ -42,12 +42,14 @@ import {
 	finishSession,
 	insertSessionExercise,
 	isSessionFullyLogged,
+	buildSessionHintIndex,
 	fillOpenWeightsFromHistory,
-	lastPerformance,
+	hintSessionsForLive,
+	lastPerformanceFromHint,
 	loggedSetKind,
 	nextFocusAfterSetComplete,
 	nextManualExerciseFocus,
-	previousSetAtIndex,
+	previousSetAtIndexFromHint,
 	removeLoggedSet,
 	replaceSessionExercise,
 	replaceSessionPlan,
@@ -56,12 +58,13 @@ import {
 	setKindMessageKey,
 	skipSessionExercise,
 	startSessionFromPlan,
-	suggestedSetPerformance,
+	suggestedSetPerformanceFromHint,
 	syncSessionPrescriptionFromPlan,
 	totalSetCount,
 	updateExerciseNote,
 	updateLoggedSet,
-	visibleSessionExerciseIndices
+	visibleSessionExerciseIndices,
+	type SessionHintIndex
 } from '@repdraft/domain/session';
 import {
 	exerciseWeightByWeek,
@@ -138,16 +141,6 @@ import { useBottomChromePad } from '../../src/layout/safe';
 import { pushPlan, pushRecord, pushSession } from '../../src/sync/cloudSync';
 import { fontFamily, radius, space, touchMin, type ColorPalette } from '../../src/theme';
 
-/** ponytail: last-set hints only need recent finishes. Upgrade path: per-exercise index. */
-const HINT_SESSION_CAP = 30;
-
-function hintSessions(sessions: WorkoutSession[]): WorkoutSession[] {
-	return sessions
-		.filter((s) => s.finishedAt)
-		.sort((a, b) => (b.finishedAt ?? '').localeCompare(a.finishedAt ?? ''))
-		.slice(0, HINT_SESSION_CAP);
-}
-
 function tapLight(): void {
 	void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
 }
@@ -191,20 +184,58 @@ export default function LiveScreen() {
 	const [catalogItems, setCatalogItems] = useState<ExerciseIndexItem[]>([]);
 	const finishOfferedRef = useRef(false);
 
-	const persist = useCallback(async (next: WorkoutSession, nextRest: number | null = restUntil) => {
-		setSession(next);
-		await writeActiveSession(next);
-		await writeRestUntil(nextRest);
-		setRestUntil(nextRest);
-	}, [restUntil]);
+	const persistTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+	const pendingPersistRef = useRef<{
+		session: WorkoutSession;
+		restUntil: number | null;
+	} | null>(null);
+
+	const flushPersist = useCallback(async () => {
+		if (persistTimerRef.current != null) {
+			clearTimeout(persistTimerRef.current);
+			persistTimerRef.current = null;
+		}
+		const pending = pendingPersistRef.current;
+		pendingPersistRef.current = null;
+		if (!pending) return;
+		await writeActiveSession(pending.session);
+		await writeRestUntil(pending.restUntil);
+	}, []);
+
+	const persist = useCallback(
+		async (
+			next: WorkoutSession,
+			nextRest: number | null = restUntil,
+			opts?: { coalesce?: boolean }
+		) => {
+			setSession(next);
+			setRestUntil(nextRest);
+			pendingPersistRef.current = { session: next, restUntil: nextRest };
+			if (opts?.coalesce) {
+				if (persistTimerRef.current != null) clearTimeout(persistTimerRef.current);
+				persistTimerRef.current = setTimeout(() => {
+					persistTimerRef.current = null;
+					void flushPersist().catch(() => undefined);
+				}, 0);
+				return;
+			}
+			await flushPersist();
+		},
+		[flushPersist, restUntil]
+	);
+
+	const hintIndex = useCallback((hist: WorkoutSession[]): SessionHintIndex => {
+		return buildSessionHintIndex(hist);
+	}, []);
 
 	const seedFromHistory = useCallback((next: WorkoutSession, hist: WorkoutSession[]) => {
+		const index = hintIndex(hist);
 		return seedOpenSetsFromLastPerformance(
 			next,
-			(exerciseId) => lastPerformance(hist, exerciseId),
-			(exerciseId, setIndex) => previousSetAtIndex(hist, exerciseId, setIndex)
+			(exerciseId) => lastPerformanceFromHint(index, exerciseId),
+			(exerciseId, setIndex) => previousSetAtIndexFromHint(index, exerciseId, setIndex)
 		);
-	}, []);
+	}, [hintIndex]);
 
 	const beginSession = useCallback(
 		async (plan: WorkoutPlan, hist: WorkoutSession[]) => {
@@ -250,7 +281,7 @@ export default function LiveScreen() {
 			]);
 			if (cancelled) return;
 			setCatalogItems(loadExerciseIndex());
-			const hints = hintSessions(hist);
+			const hints = hintSessionsForLive(hist);
 			setHistory(hints);
 			setRestUntil(rest);
 
@@ -343,8 +374,9 @@ export default function LiveScreen() {
 		void activateKeepAwakeAsync('live-session');
 		return () => {
 			void deactivateKeepAwake('live-session');
+			void flushPersist().catch(() => undefined);
 		};
-	}, []);
+	}, [flushPersist]);
 
 	const visible = useMemo(
 		() => (session ? visibleSessionExerciseIndices(session) : []),
@@ -393,9 +425,10 @@ export default function LiveScreen() {
 			return;
 		}
 		setNoteText(ex.note ?? '');
+		const index = hintIndex(history);
 		setDrafts(
 			ex.sets.map((set, si) => {
-				const prev = suggestedSetPerformance(history, ex.exerciseId, si);
+				const prev = suggestedSetPerformanceFromHint(index, ex.exerciseId, si);
 				return {
 					weight:
 						set.weightKg != null
@@ -412,19 +445,20 @@ export default function LiveScreen() {
 				};
 			})
 		);
-	}, [session, selectedEi, history, needsAlt, ex?.exerciseId, ex?.sets.length]);
+	}, [session, selectedEi, history, needsAlt, ex?.exerciseId, ex?.sets.length, hintIndex]);
 
 	useEffect(() => {
 		if (!session || session.finishedAt || history.length === 0) return;
+		const index = hintIndex(history);
 		const next = fillOpenWeightsFromHistory(session, (id, si) => {
-			const hint = suggestedSetPerformance(history, id, si);
+			const hint = suggestedSetPerformanceFromHint(index, id, si);
 			return hint?.weightKg ?? null;
 		});
 		if (next === session) return;
 		void persist(next, restUntil);
 		// Only when history or session identity changes; persist is stable enough here.
 		// eslint-disable-next-line react-hooks/exhaustive-deps -- avoid refill loops on every rest tick
-	}, [history, session?.id]);
+	}, [history, session?.id, hintIndex]);
 
 	function offerFinish(current: WorkoutSession) {
 		if (finishOfferedRef.current || finishing) return;
@@ -483,7 +517,7 @@ export default function LiveScreen() {
 			if (sec > 0) unlockRestAudioFromGesture();
 			nextRest = sec > 0 ? Date.now() + sec * 1000 : null;
 		}
-		await persist(next, nextRest);
+		await persist(next, nextRest, { coalesce: patch.completed === true });
 		if (opts?.afterComplete) {
 			tapLight();
 			await noteChecklist('setLogged');
@@ -614,7 +648,7 @@ export default function LiveScreen() {
 		const sec = restSecAfterSet(next, ei, lastSi);
 		if (sec > 0) unlockRestAudioFromGesture();
 		const nextRest = sec > 0 ? Date.now() + sec * 1000 : null;
-		await persist(next, nextRest);
+		await persist(next, nextRest, { coalesce: true });
 		tapLight();
 		await noteChecklist('setLogged');
 		setSelectedEi(nextFocusAfterSetComplete(next, ei, lastSi));
@@ -627,6 +661,7 @@ export default function LiveScreen() {
 	async function commitFinish(current: WorkoutSession) {
 		if (finishing) return;
 		setFinishing(true);
+		await flushPersist();
 		const done = finishSession(current);
 		if (completedSetCount(done) === 0) {
 			await writeActiveSession(null);
