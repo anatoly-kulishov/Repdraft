@@ -14,6 +14,21 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.32.16',
+		highlights: {
+			ru: [
+				'Первая страница сайта легче: меньше обрывов сети из РФ',
+				'Если загрузка зависла: подсказка обновить страницу',
+				'Pro оплачивается через Platega'
+			],
+			en: [
+				'First page load is lighter: fewer cut-offs on restricted networks',
+				'If load stalls: a prompt to reload the page',
+				'Pro checkout runs through Platega'
+			]
+		}
+	},
+	{
 		version: '0.32.15',
 		highlights: {
 			ru: [

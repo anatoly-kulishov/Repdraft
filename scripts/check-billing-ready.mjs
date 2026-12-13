@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Ops probe: which Pro billing env keys are present (names only).
- * Does not print secret values. Exit 0 when default provider can checkout.
+ * Does not print secret values. Exit 0 when Platega can checkout.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -32,15 +32,12 @@ function loadEnv(file) {
 const env = loadEnv(envPath);
 const keys = [
 	'BILLING_DEFAULT_PROVIDER',
-	'YOOKASSA_SHOP_ID',
-	'YOOKASSA_SECRET_KEY',
-	'YOOKASSA_AMOUNT_MONTHLY',
-	'YOOKASSA_AMOUNT_YEARLY',
-	'YOOKASSA_CURRENCY',
-	'STRIPE_SECRET_KEY',
-	'STRIPE_WEBHOOK_SECRET',
-	'STRIPE_PRICE_MONTHLY',
-	'STRIPE_PRICE_YEARLY',
+	'PLATEGA_MERCHANT_ID',
+	'PLATEGA_SECRET',
+	'PLATEGA_API_BASE',
+	'PLATEGA_AMOUNT_MONTHLY',
+	'PLATEGA_AMOUNT_YEARLY',
+	'PLATEGA_CURRENCY',
 	'SUPABASE_SERVICE_ROLE_KEY',
 	'AI_VISION_MODEL',
 	'AI_ACCESS_POLICY'
@@ -53,31 +50,26 @@ for (const k of keys) {
 	console.log(`  ${k}: ${state}`);
 }
 
-const yookassa = Boolean(env.YOOKASSA_SHOP_ID?.trim() && env.YOOKASSA_SECRET_KEY?.trim());
-const stripe = Boolean(
-	env.STRIPE_SECRET_KEY?.trim() &&
-		env.STRIPE_PRICE_MONTHLY?.trim() &&
-		env.STRIPE_PRICE_YEARLY?.trim()
-);
-const def = (env.BILLING_DEFAULT_PROVIDER || 'yookassa').trim().toLowerCase();
-const ready =
-	(def === 'stripe' && stripe) || (def !== 'stripe' && yookassa) || yookassa || stripe;
+const platega = Boolean(env.PLATEGA_MERCHANT_ID?.trim() && env.PLATEGA_SECRET?.trim());
+const def = (env.BILLING_DEFAULT_PROVIDER || 'platega').trim().toLowerCase();
+const ready = platega;
 
 const policy = (env.AI_ACCESS_POLICY || 'auth').trim().toLowerCase() || 'auth';
 
-console.log('\n  yookassa checkout:', yookassa ? 'ready' : 'not configured');
-console.log('  stripe checkout:', stripe ? 'ready' : 'not configured');
+console.log('\n  platega checkout:', platega ? 'ready' : 'not configured');
 console.log('  default provider:', def);
 console.log('  AI_ACCESS_POLICY:', policy);
-console.log('  overall:', ready ? 'OK' : 'BLOCKED - set YOOKASSA_* or STRIPE_*');
+console.log('  overall:', ready ? 'OK' : 'BLOCKED - set PLATEGA_MERCHANT_ID + PLATEGA_SECRET');
 if (ready && policy !== 'pro') {
 	console.log(
 		'  note: checkout ready but AI_ACCESS_POLICY is not `pro` (signed-in free users still get AI under `auth`)'
 	);
 }
 console.log('\nProduction also needs the same keys in Vercel env + webhook URL:');
-console.log('  https://www.repdraft.xyz/api/billing/webhook/yookassa');
+console.log('  https://www.repdraft.xyz/api/billing/webhook/platega');
 console.log('SQL (already local): ~/.repdraft-sql/billing-entitlements.sql');
-console.log('Apply keys: YOOKASSA_SHOP_ID=… YOOKASSA_SECRET_KEY=… npm run billing:apply -- --pro');
+console.log(
+	'Apply keys: PLATEGA_MERCHANT_ID=… PLATEGA_SECRET=… npm run billing:apply -- --pro'
+);
 
 process.exit(ready ? 0 : 1);

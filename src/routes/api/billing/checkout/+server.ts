@@ -5,9 +5,7 @@ import {
 	parseCheckoutPlan,
 	resolveCheckoutProvider
 } from '$lib/server/billing/config';
-import { createStripeCheckout } from '$lib/server/billing/stripeBilling';
-import { loadEntitlementRow } from '$lib/server/billing/syncEntitlement';
-import { createYooKassaCheckout } from '$lib/server/billing/yookassa';
+import { createPlategaCheckout } from '$lib/server/billing/platega';
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 
@@ -29,13 +27,13 @@ export const OPTIONS: RequestHandler = async ({ request }) =>
 export const GET: RequestHandler = async ({ request }) => {
 	const avail = billingAvailability();
 	return jsonWithCors(request, {
-		available: avail.yookassa || avail.stripe,
+		available: avail.platega,
 		...avail,
 		prices: billingPrices()
 	});
 };
 
-/** Start YooKassa payment or Stripe Checkout Session. */
+/** Start Platega hosted payment (method picker on their form). */
 export const POST: RequestHandler = async ({ request }) => {
 	const gate = await requireUser(request);
 	if (!gate.ok) {
@@ -61,23 +59,12 @@ export const POST: RequestHandler = async ({ request }) => {
 
 	const email = gate.user.email ?? null;
 	try {
-		if (resolved.provider === 'yookassa') {
-			const { url, paymentId } = await createYooKassaCheckout({
-				userId: gate.user.id,
-				email,
-				plan
-			});
-			return jsonWithCors(request, { url, provider: 'yookassa', id: paymentId });
-		}
-
-		const existing = await loadEntitlementRow(gate.admin, gate.user.id).catch(() => null);
-		const { url, sessionId } = await createStripeCheckout({
+		const { url, paymentId } = await createPlategaCheckout({
 			userId: gate.user.id,
 			email,
-			plan,
-			customerId: existing?.provider === 'stripe' ? existing.providerCustomerId : null
+			plan
 		});
-		return jsonWithCors(request, { url, provider: 'stripe', id: sessionId });
+		return jsonWithCors(request, { url, provider: 'platega', id: paymentId });
 	} catch (err) {
 		console.error('billing checkout', err);
 		return jsonWithCors(request, { error: 'billing.checkoutFail' }, { status: 502 });

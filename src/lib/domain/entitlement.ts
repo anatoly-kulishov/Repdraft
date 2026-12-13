@@ -1,7 +1,8 @@
 /** Pro entitlement: mirror of app_metadata + entitlements table. Pure, no fetch. */
 
 export type ProPlan = 'monthly' | 'yearly';
-export type BillingProvider = 'yookassa' | 'stripe';
+/** Active checkout is Platega; yookassa/stripe kept for legacy entitlement rows. */
+export type BillingProvider = 'platega' | 'yookassa' | 'stripe';
 export type EntitlementStatus = 'none' | 'active' | 'past_due' | 'canceled' | 'expired';
 
 /** app_metadata keys written by billing webhooks. */
@@ -24,7 +25,7 @@ export function isProPlan(value: unknown): value is ProPlan {
 }
 
 export function isBillingProvider(value: unknown): value is BillingProvider {
-	return value === 'yookassa' || value === 'stripe';
+	return value === 'platega' || value === 'yookassa' || value === 'stripe';
 }
 
 export function isEntitlementStatus(value: unknown): value is Exclude<EntitlementStatus, 'none'> {

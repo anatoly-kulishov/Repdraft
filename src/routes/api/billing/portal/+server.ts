@@ -51,6 +51,7 @@ export const POST: RequestHandler = async ({ request }) => {
 			return jsonWithCors(request, { url, provider: 'stripe' });
 		}
 
+		/* Platega / YooKassa: one-shot periods; cancel keeps access until period end. */
 		if (action === 'cancel') {
 			await upsertEntitlement(gate.admin, {
 				userId: gate.user.id,
@@ -63,14 +64,14 @@ export const POST: RequestHandler = async ({ request }) => {
 			});
 			return jsonWithCors(request, {
 				ok: true,
-				provider: 'yookassa',
+				provider: row.provider,
 				currentPeriodEnd: row.currentPeriodEnd
 			});
 		}
 
 		return jsonWithCors(request, {
 			url: `${siteUrl()}/auth/pro`,
-			provider: 'yookassa',
+			provider: row.provider,
 			currentPeriodEnd: row.currentPeriodEnd
 		});
 	} catch (err) {

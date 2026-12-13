@@ -21,9 +21,40 @@ export function billingReturnUrl(result: 'success' | 'cancel'): string {
 
 export function defaultBillingProvider(): BillingProvider {
 	const raw = trim(privateEnv.BILLING_DEFAULT_PROVIDER).toLowerCase();
-	return isBillingProvider(raw) ? raw : 'yookassa';
+	return isBillingProvider(raw) ? raw : 'platega';
 }
 
+export type PlategaConfig = {
+	merchantId: string;
+	secret: string;
+	apiBase: string;
+	amountMonthly: string;
+	amountYearly: string;
+	currency: string;
+};
+
+export function resolvePlategaConfig(): PlategaConfig | null {
+	const merchantId = trim(privateEnv.PLATEGA_MERCHANT_ID);
+	const secret = trim(privateEnv.PLATEGA_SECRET);
+	if (!merchantId || !secret) return null;
+	const apiBase = (
+		trim(privateEnv.PLATEGA_API_BASE) || 'https://api.payplatform.cc'
+	).replace(/\/$/, '');
+	return {
+		merchantId,
+		secret,
+		apiBase,
+		amountMonthly: trim(privateEnv.PLATEGA_AMOUNT_MONTHLY) || '149.00',
+		amountYearly: trim(privateEnv.PLATEGA_AMOUNT_YEARLY) || '1490.00',
+		currency: trim(privateEnv.PLATEGA_CURRENCY) || 'RUB'
+	};
+}
+
+export function plategaAmount(cfg: PlategaConfig, plan: ProPlan): string {
+	return plan === 'monthly' ? cfg.amountMonthly : cfg.amountYearly;
+}
+
+/** Legacy YooKassa config (webhook only; checkout is Platega). */
 export type YooKassaConfig = {
 	shopId: string;
 	secretKey: string;
@@ -45,6 +76,11 @@ export function resolveYooKassaConfig(): YooKassaConfig | null {
 	};
 }
 
+export function yooKassaAmount(cfg: YooKassaConfig, plan: ProPlan): string {
+	return plan === 'monthly' ? cfg.amountMonthly : cfg.amountYearly;
+}
+
+/** Legacy Stripe config (portal/webhook for existing subs). */
 export type StripeConfig = {
 	secretKey: string;
 	webhookSecret: string;
@@ -65,17 +101,13 @@ export function stripePriceId(cfg: StripeConfig, plan: ProPlan): string {
 	return plan === 'monthly' ? cfg.priceMonthly : cfg.priceYearly;
 }
 
-export function yooKassaAmount(cfg: YooKassaConfig, plan: ProPlan): string {
-	return plan === 'monthly' ? cfg.amountMonthly : cfg.amountYearly;
-}
-
-/** Display prices before checkout; Stripe amounts live in Stripe, so only YooKassa is known. */
+/** Display prices before checkout (from Platega amounts). */
 export function billingPrices(): {
 	monthly: string;
 	yearly: string;
 	currency: string;
 } | null {
-	const cfg = resolveYooKassaConfig();
+	const cfg = resolvePlategaConfig();
 	if (!cfg) return null;
 	return {
 		monthly: cfg.amountMonthly,
@@ -85,31 +117,24 @@ export function billingPrices(): {
 }
 
 export function billingAvailability(): {
+	platega: boolean;
 	yookassa: boolean;
 	stripe: boolean;
 	defaultProvider: BillingProvider;
 } {
 	return {
-		yookassa: resolveYooKassaConfig() !== null,
-		stripe: resolveStripeConfig() !== null,
-		defaultProvider: defaultBillingProvider()
+		platega: resolvePlategaConfig() !== null,
+		yookassa: false,
+		stripe: false,
+		defaultProvider: 'platega'
 	};
 }
 
+/** New checkouts always go through Platega when configured. */
 export function resolveCheckoutProvider(
-	requested: unknown
-): { provider: BillingProvider } | { error: 'unavailable' | 'invalid_provider' } {
-	const avail = billingAvailability();
-	const preferred = isBillingProvider(requested)
-		? requested
-		: avail.defaultProvider;
-
-	if (preferred === 'yookassa' && avail.yookassa) return { provider: 'yookassa' };
-	if (preferred === 'stripe' && avail.stripe) return { provider: 'stripe' };
-
-	/* Fallback to the other configured provider. */
-	if (avail.yookassa) return { provider: 'yookassa' };
-	if (avail.stripe) return { provider: 'stripe' };
+	_requested: unknown
+): { provider: 'platega' } | { error: 'unavailable' | 'invalid_provider' } {
+	if (resolvePlategaConfig()) return { provider: 'platega' };
 	return { error: 'unavailable' };
 }
 

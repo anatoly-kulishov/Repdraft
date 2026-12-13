@@ -19,14 +19,22 @@ Private (см. `.env.example`): `SUPABASE_SERVICE_ROLE_KEY` (durable AI quota н
 PUBLIC_SITE_URL=https://www.repdraft.xyz npm run build
 ```
 
-Из РФ ответы через зарубежный edge иногда обрезаются (~16 КБ). Проба: `npm run check:rf`.
+## RF без VPS (бесплатная митигация)
+
+Из РФ ответы через зарубежный edge иногда обрезаются (~16 КБ на документ). Платного RF-зеркала нет.
+
+- Первый HTML ужат: iOS splash и boot-скрипты в `static/boot/*` (не inline в `src/app.html`).
+- Цель: gzip главной стабильно меньше 12 КБ (запас до порога ~16 КБ).
+- При битой загрузке: баннер «Обновить» из `/boot/load-guard.js` (~4 с).
+- Проба из текущей сети: `npm run check:rf`.
+- Следующий платный шаг при необходимости: RF VPS / geo-DNS зеркало.
 
 ## Cutover до 15.12.2026
 
 1. Domains `www.repdraft.xyz` + `repdraft.xyz` на Vercel; DNS `.xyz` по кабинету
 2. Env на Vercel (список выше)
 3. Supabase Auth: Site URL + redirects на `.xyz`
-4. YooKassa webhook: `https://www.repdraft.xyz/api/billing/webhook/yookassa`
+4. Platega callback: `https://www.repdraft.xyz/api/billing/webhook/platega`
 5. GSC / Яндекс: [seo.md](seo.md)
 6. EAS: `EXPO_PUBLIC_WEB_ORIGIN=https://www.repdraft.xyz`
 7. После 15.12: убрать `LEGACY_HOSTS` из `src/hooks.server.ts`

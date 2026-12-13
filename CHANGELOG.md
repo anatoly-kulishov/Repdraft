@@ -3,6 +3,16 @@
 Формат - [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии - [SemVer](https://semver.org/lang/ru/).
 Записи ведутся начиная с `0.23.1`.
 
+## [0.32.16] - 2026-12-13
+
+Бесплатная митигация обрезки HTML из РФ: ужат первый документ. Оплата Pro через Platega.
+
+### Изменено
+
+- **Shell HTML.** iOS splash и boot-скрипты вынесены в `static/boot/*`; в `app.html` остался только FOUC theme.
+- **Load guard.** Баннер «Обновить», если UI не поднялся за ~4 с.
+- **Billing.** Checkout и webhook: Platega для всех; ЮKassa/Stripe только для старых записей.
+
 ## [0.32.15] - 2026-12-13
 
 Хостинг: Vercel + каноникал `www.repdraft.xyz` (зона `.ru` закрывается).
