@@ -20,7 +20,8 @@ A free 429 carries `proUpgrade: true` and the free-specific copy (`aiDraft.rateL
 
 | Surface | Behavior |
 |---------|----------|
-| Web `/auth` | Pro card for signed-in users only; month/year checkout |
+| Web `/auth/pro` | Tariff + price + Pay for guests and signed-in users; guest tap → sign-in; without merchant keys → stub toast |
+| Web `/auth` | Link/hub into Pro; checkout runs on `/auth/pro` |
 | RN Profile | Status + «Оформить на сайте» (`WebBrowser` → `/auth?billing=1#pro`) |
 | Web `/ai`, RN `/ai` | Text draft form for a signed-in account; guest → sign-in card. Under `access=pro` a free user sees the Pro card instead. RN sends the session token, so the gate sees the account, not the IP |
 | Web plan preview, builder | AI tune entry hidden by `aiLocked()` (provider + identity + policy) instead of failing with 401/403 |
@@ -63,6 +64,78 @@ Legacy YooKassa/Stripe webhook routes remain for old rows only; new checkouts al
 6. Smoke: `GET /api/billing/checkout` must return `"available":true` on prod; Profile → Pro shows month/year CTAs (not «Оплата временно недоступна»).
 7. Manual ops grant: Auth `app_metadata` (`pro`, `pro_until`, `pro_status`, `pro_plan`) and/or entitlements row; user must refresh session. Metadata-only grants are **not** cancelable in UI.
 
+## Модерация банка (Platega)
+
+Canonical onboarding for bank / merchant review. Templates (copy text; only name, date, contacts, and terms §2.1 may change):
+
+- Privacy: https://telegra.ph/Politika-konfidencialnosti-08-01-83
+- Terms: https://telegra.ph/Polzovatelskoe-soglashenie-08-01-39
+- API: https://docs.platega.io/
+- Ownership code (temporary): `Agetalp` via `PLATEGA_OWNERSHIP_CODE` in [`privacyOperator.ts`](../../src/lib/legal/privacyOperator.ts) - end of `/privacy` + legal footer
+
+### Order
+
+```text
+Site docs + Pay path → Agetalp visible → Reply to manager → Bank review
+  → Vercel keys + callback → Live checkout → Remove Agetalp
+```
+
+### Done on site (code / main, ~v0.32.18-0.32.20)
+
+| Item | Where |
+|------|--------|
+| Privacy + terms (templates + §2.1 Pro, no balance top-up) | `/privacy`, `/terms` |
+| Support contacts (not a chat group) | email + `/feedback` |
+| Ownership code `Agetalp` | end of `/privacy`, legal footer |
+| Purchase path: tariff, price, Pay | `/auth/pro` (guests see it; stub if keys missing) |
+| Buyer contact in payment metadata | real account email only (`billing.needEmail` if missing) |
+| Platega as sole new checkout | YooKassa/Stripe legacy rows only |
+
+URLs to send the manager:
+
+- https://www.repdraft.xyz/privacy
+- https://www.repdraft.xyz/terms
+- https://www.repdraft.xyz/feedback
+- https://www.repdraft.xyz/auth/pro
+
+If HTML truncates from RF networks, also send screenshots of those pages.
+
+### Blocked on ops (not in git)
+
+| Item | Action |
+|------|--------|
+| Merchant keys | Set `PLATEGA_MERCHANT_ID`, `PLATEGA_SECRET` on Vercel (+ local `.env`) |
+| Support inbox | Set `PUBLIC_PRIVACY_CONTACT_EMAIL` to a monitored mailbox (domain mailbox later: Yandex 360 + Cloudflare MX) |
+| Feedback SMTP | `FEEDBACK_SMTP_*` / `FEEDBACK_EMAIL_TO` so `/feedback` delivers |
+| Legal requisites | `PUBLIC_PRIVACY_OPERATOR_NAME` / `INN` / `OGRN` / `ADDRESS` |
+| Callback | Platega cabinet → `https://www.repdraft.xyz/api/billing/webhook/platega` |
+| Paywall policy | After live Pay: set `AI_ACCESS_POLICY=pro` when ready |
+
+### After bank approval / live Pay
+
+1. Keys + callback live; `npm run check:billing`; `GET /api/billing/checkout` → `"available":true`.
+2. Smoke paid checkout with a real account email.
+3. Remove ownership mark: delete `PLATEGA_OWNERSHIP_CODE` usage from `/privacy` and `LegalFooter` (patch release).
+4. Confirm Platega remains the primary cashier in replies to the provider.
+
+### Manager reply template
+
+```text
+Сделали. Документы в постоянном доступе:
+https://www.repdraft.xyz/privacy
+https://www.repdraft.xyz/terms
+
+Контакты поддержки: {PUBLIC_PRIVACY_CONTACT_EMAIL} и форма https://www.repdraft.xyz/feedback
+
+Кодовое слово Agetalp: в конце политики конфиденциальности и в футере сайта.
+
+В §2.1: доступ к подписке Repdraft Pro на оплаченный период (расширенные лимиты AI и распознавания программ по фото + Pro-функции в веб и приложении). Пополнения баланса нет.
+
+Путь оплаты: https://www.repdraft.xyz/auth/pro — тариф, цена, кнопка «Оплатить». Пока ключи мерчанта не в проде, кнопка кликабельна и показывает заглушку. В платеже пишем email покупателя для споров/возвратов.
+
+Platega планируем как основную кассу.
+```
+
 ## Лимиты GigaChat и стоимость вызова
 
 Провайдер: `GIGACHAT_SCOPE=GIGACHAT_API_PERS` (физлицо), модель `GigaChat-2`, vision `GigaChat-2-Max`.
@@ -71,4 +144,5 @@ Legacy YooKassa/Stripe webhook routes remain for old rows only; new checkouts al
 ## Связанное
 
 - Hosting: [hosting.md](hosting.md)
-- Legal copy: `privacy` / `terms` in [`messages.ts`](../../src/lib/i18n/messages.ts) (Platega named as payment processor)
+- Legal copy: `privacy` / `terms` in [`messages.ts`](../../src/lib/i18n/messages.ts); bank templates and ownership mark - section above
+- Feedback form: [feedback.md](feedback.md)
