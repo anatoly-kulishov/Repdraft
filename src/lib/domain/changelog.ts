@@ -14,6 +14,19 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.32.28',
+		highlights: {
+			ru: [
+				'На Privacy, Terms и в Профиле шапка снова держится у верха и занимает всю ширину',
+				'Убрали лишние отступы сверху и по бокам на этих экранах'
+			],
+			en: [
+				'On Privacy, Terms and Profile the header sticks to the top again and spans the full width',
+				'The extra top and side gaps are gone on those screens'
+			]
+		}
+	},
+	{
 		version: '0.32.27',
 		highlights: {
 			ru: ['Аватар на главной снова круглый, не «голый» квадрат'],

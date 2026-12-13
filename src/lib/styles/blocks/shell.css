@@ -612,7 +612,8 @@ html[data-pwa-standalone] .ios-pwa-top--bg {
 		display: none;
 	}
 
-	.shell-main--subroute {
+	/* Two classes: must beat the later `.shell-main { padding-top }` base rule. */
+	.shell-main.shell-main--subroute {
 		padding-top: 0;
 	}
 }

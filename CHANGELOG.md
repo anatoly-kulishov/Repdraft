@@ -3,6 +3,10 @@
 Формат - [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии - [SemVer](https://semver.org/lang/ru/).
 Записи ведутся начиная с `0.23.1`.
 
+## [0.32.28] - 2026-12-13
+
+Мобильная шапка на `/privacy`, `/terms`, `/auth` и `/auth/*` снова sticky/fixed на всю ширину, без лишних 16px сверху и боковых отступов. Правила шапки вернули в `screen-misc.css` (first paint): раньше они жили только в `catalog.css`, который эти маршруты не грузят.
+
 ## [0.32.27] - 2026-12-13
 
 `.account-avatar` / `.account-chip` перенесены в `shell.css`. На Home гостевой аватар снова круглый.
