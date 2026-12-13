@@ -17,6 +17,15 @@ export const FEEDBACK_PAGE_MAX = 200;
 /** A bot fills every input it can see; humans never see this one. */
 export const FEEDBACK_HONEYPOT_FIELD = 'website';
 
+/** Client clock when the form mounted; bots that POST instantly fail the dwell check. */
+export const FEEDBACK_OPENED_AT_FIELD = 'openedAt';
+
+/** Minimum time (ms) between form open and submit. */
+export const FEEDBACK_MIN_DWELL_MS = 2_500;
+
+/** Cap how many http(s) links a real report usually needs. */
+export const FEEDBACK_MAX_URLS = 2;
+
 export type FeedbackLang = 'ru' | 'en';
 
 export type FeedbackInput = {
@@ -134,6 +143,34 @@ export function feedbackKindLabelKey(kind: FeedbackKind): string {
 	}
 }
 
+const URL_RE = /https?:\/\/[^\s]+/gi;
+const SPAM_PHRASE_RE =
+	/\b(viagra|cialis|casino|crypto\s*invest|double\s*your\s*money|telegram\s*@|whatsapp\s*\+|seo\s*backlinks?|cheap\s*followers)\b/i;
+
+/**
+ * Cheap content filter for inbox spam. Real bug reports rarely need many links
+ * or drug/casino copy. Returns a translation key when the message should drop.
+ */
+export function feedbackSpamReason(message: string): string | null {
+	const urls = message.match(URL_RE) ?? [];
+	if (urls.length > FEEDBACK_MAX_URLS) return 'feedback.errorSpam';
+	if (SPAM_PHRASE_RE.test(message)) return 'feedback.errorSpam';
+	return null;
+}
+
+/**
+ * `openedAt` is client Date.now() at mount. Reject empty, future, stale, or
+ * instant posts (typical bot scripts).
+ */
+export function feedbackDwellOk(openedAt: unknown, nowMs = Date.now()): boolean {
+	const n = typeof openedAt === 'number' ? openedAt : Number(openedAt);
+	if (!Number.isFinite(n)) return false;
+	const age = nowMs - n;
+	if (age < FEEDBACK_MIN_DWELL_MS) return false;
+	if (age > 6 * 60 * 60 * 1000) return false;
+	return true;
+}
+
 /** One-line inbox subject: kind + first words of the message. */
 export function feedbackSubject(kindLabel: string, message: string): string {
 	const firstLine = message
@@ -185,5 +222,17 @@ export function runFeedbackSelfCheck(): void {
 	const subject = feedbackSubject('Баг', 'a'.repeat(200));
 	if (subject.includes('\n') || subject.length > 100) {
 		throw new Error(`feedback: subject ${subject.length}`);
+	}
+
+	if (feedbackSpamReason('Нормальный баг без ссылок') !== null) {
+		throw new Error('feedback: clean message flagged');
+	}
+	if (feedbackSpamReason('Buy viagra now http://a.com http://b.com http://c.com') == null) {
+		throw new Error('feedback: spam message accepted');
+	}
+	const t0 = Date.now();
+	if (feedbackDwellOk(t0, t0 + 500)) throw new Error('feedback: fast dwell accepted');
+	if (!feedbackDwellOk(t0, t0 + FEEDBACK_MIN_DWELL_MS + 10)) {
+		throw new Error('feedback: normal dwell rejected');
 	}
 }

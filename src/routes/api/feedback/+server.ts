@@ -2,7 +2,10 @@ import type { RequestHandler } from './$types';
 import { env as publicEnv } from '$env/dynamic/public';
 import {
 	FEEDBACK_HONEYPOT_FIELD,
+	FEEDBACK_OPENED_AT_FIELD,
+	feedbackDwellOk,
 	feedbackKindLabelKey,
+	feedbackSpamReason,
 	validateFeedback
 } from '$lib/domain/feedback';
 import { createRateLimitWindow } from '$lib/domain/rateLimitWindow';
@@ -11,9 +14,13 @@ import { corsJson, corsPreflight } from '$lib/server/cors';
 import { clientIp } from '$lib/server/clientIp';
 import { feedbackFallbackEmail, feedbackMailConfig } from '$lib/server/feedback/config';
 import { sendFeedbackMail } from '$lib/server/feedback/sendFeedbackMail';
+import {
+	turnstileSecretConfigured,
+	verifyTurnstileToken
+} from '$lib/server/turnstile/verify';
 
-/** 5 messages per hour per IP: a real user never hits it, a loop does. */
-const limiter = createRateLimitWindow({ limit: 5, windowMs: 60 * 60 * 1000 });
+/** 3 messages per hour per IP: a real user never hits it, a spam loop does. */
+const limiter = createRateLimitWindow({ limit: 3, windowMs: 60 * 60 * 1000 });
 const BODY_LIMIT = 32_000;
 
 function noStore(response: Response): Response {
@@ -48,12 +55,27 @@ function originRejected(request: Request): boolean {
 			)
 		);
 		if (allowed.has(parsed.origin)) return false;
-		// Local dev + Expo web; harmless outside development because nothing else matches.
 		if (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1') return false;
 		return true;
 	} catch {
 		return true;
 	}
+}
+
+/**
+ * Modern browsers send Sec-Fetch-Site on navigations/fetches. Require Origin (or
+ * same-site Referer) so scripted POSTs without a browser context are harder.
+ */
+function browserContextRejected(request: Request): boolean {
+	const secFetchSite = (request.headers.get('sec-fetch-site') ?? '').toLowerCase();
+	if (!secFetchSite) return false;
+	if (secFetchSite === 'same-origin' || secFetchSite === 'same-site' || secFetchSite === 'none') {
+		return false;
+	}
+	if (secFetchSite === 'cross-site') {
+		return originRejected(request) || !request.headers.get('origin');
+	}
+	return false;
 }
 
 export const OPTIONS: RequestHandler = async () => corsPreflight();
@@ -63,7 +85,7 @@ export const POST: RequestHandler = async ({ request }) => {
 	if (Number.isFinite(length) && length > BODY_LIMIT) {
 		return noStore(corsJson({ ok: false, error: 'feedback.errorLong' }, { status: 413 }));
 	}
-	if (originRejected(request)) {
+	if (originRejected(request) || browserContextRejected(request)) {
 		return noStore(corsJson({ ok: false, error: 'feedback.sendFail' }, { status: 403 }));
 	}
 
@@ -74,13 +96,18 @@ export const POST: RequestHandler = async ({ request }) => {
 		return noStore(corsJson({ ok: false, error: 'feedback.errorRequired' }, { status: 400 }));
 	}
 
+	const bodyRec =
+		body && typeof body === 'object' ? (body as Record<string, unknown>) : ({} as Record<string, unknown>);
+
 	// Honeypot: a bot fills it, a human cannot see it. Pretend success.
-	const honeypot =
-		body && typeof body === 'object'
-			? (body as Record<string, unknown>)[FEEDBACK_HONEYPOT_FIELD]
-			: null;
+	const honeypot = bodyRec[FEEDBACK_HONEYPOT_FIELD];
 	if (typeof honeypot === 'string' && honeypot.trim()) {
 		console.warn('feedback: honeypot filled, message dropped');
+		return noStore(corsJson({ ok: true }));
+	}
+
+	if (!feedbackDwellOk(bodyRec[FEEDBACK_OPENED_AT_FIELD])) {
+		console.warn('feedback: dwell check failed, message dropped');
 		return noStore(corsJson({ ok: true }));
 	}
 
@@ -95,7 +122,14 @@ export const POST: RequestHandler = async ({ request }) => {
 	}
 	const input = validated.value;
 
-	const gate = limiter.hit(clientIp(request));
+	const spamKey = feedbackSpamReason(input.message);
+	if (spamKey) {
+		console.warn('feedback: spam heuristic, message dropped');
+		return noStore(corsJson({ ok: true }));
+	}
+
+	const ip = clientIp(request);
+	const gate = limiter.hit(ip);
 	if (!gate.ok) {
 		const retryAfter = Math.max(1, Math.ceil(gate.retryAfterMs / 1000));
 		const response = corsJson(
@@ -111,6 +145,21 @@ export const POST: RequestHandler = async ({ request }) => {
 		return noStore(response);
 	}
 
+	if (turnstileSecretConfigured()) {
+		const captcha =
+			typeof bodyRec.captchaToken === 'string'
+				? bodyRec.captchaToken
+				: typeof bodyRec.turnstileToken === 'string'
+					? bodyRec.turnstileToken
+					: null;
+		const ok = await verifyTurnstileToken(captcha, ip);
+		if (!ok) {
+			return noStore(
+				corsJson({ ok: false, error: 'auth.errors.captchaRequired' }, { status: 400 })
+			);
+		}
+	}
+
 	const cfg = feedbackMailConfig();
 	if (!cfg) {
 		return noStore(
@@ -121,7 +170,6 @@ export const POST: RequestHandler = async ({ request }) => {
 		);
 	}
 
-	const bodyRec = (body ?? {}) as Record<string, unknown>;
 	const appVersion =
 		String(bodyRec.appVersion ?? '')
 			.replace(/[^\d.a-zA-Z-]/g, '')
