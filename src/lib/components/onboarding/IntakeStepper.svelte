@@ -681,4 +681,12 @@
 		font-weight: 600;
 	}
 
+	/* Keep accent focus here: lazy CSS order must not let the resting border win. */
+	.intake-stepper__input:focus,
+	.intake-stepper__input:focus-visible {
+		outline: none;
+		border-color: var(--color-accent);
+		box-shadow: var(--shadow-field);
+	}
+
 </style>

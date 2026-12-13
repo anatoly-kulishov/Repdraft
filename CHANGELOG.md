@@ -11,7 +11,7 @@
 
 - **CSS/JS.** `catalog`/`workouts`/`fx` не в первом layout; Inter только latin+cyrillic; `modulepreload` chunks режутся в hooks.
 - **SW.** Thumbs каталога больше не precache на activate (~1300 JPG); cache-first при просмотре.
-- **Phosphor.** Отдельный chunk; sidebar / install hint / intake грузятся лениво вне mobile shell.
+- **Phosphor.** Отдельный chunk; desktop sidebar и install hint грузятся лениво вне mobile shell.
 - **Live.** Таймер отдыха и elapsed clock изолированы от дерева страницы (как в RN).
 - **Hints.** Индекс подсказок веса/повторов по упражнению + coalesce записи active session после Done.
 

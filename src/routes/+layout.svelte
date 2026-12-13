@@ -45,6 +45,7 @@
 	import { browser } from '$app/environment';
 	import { athleteProfile } from '$lib/stores/prefs';
 	import { needsIntakeStepper } from '$lib/domain/athleteProfile';
+	import IntakeStepper from '$lib/components/onboarding/IntakeStepper.svelte';
 
 	type SidebarProps = {
 		path: string;
@@ -52,12 +53,10 @@
 		hasActiveSession?: boolean;
 	};
 	type HintProps = Record<string, never>;
-	type IntakeProps = { open: boolean };
 
-	/** Desktop-only chrome: defer so mobile shell skips its Phosphor set. */
+	/** Desktop / idle chrome: defer so mobile shell skips their Phosphor sets. */
 	let AppSidebar = $state<Component<SidebarProps> | null>(null);
 	let PwaInstallHint = $state<Component<HintProps> | null>(null);
-	let IntakeStepper = $state<Component<IntakeProps> | null>(null);
 
 	if (browser) {
 		onboarding.init(new URLSearchParams(window.location.search));
@@ -258,16 +257,6 @@
 			window.removeEventListener('pageshow', onPageshow);
 			desktopMq.removeEventListener('change', loadDesktopChrome);
 		};
-	});
-
-	$effect(() => {
-		if (!browser) return;
-		if (!$auth.ready || !$auth.sessionKnown || !$auth.user) return;
-		if (!needsIntakeStepper($athleteProfile)) return;
-		if (IntakeStepper) return;
-		void import('$lib/components/onboarding/IntakeStepper.svelte').then((mod) => {
-			IntakeStepper = mod.default;
-		});
 	});
 
 	function isActive(href: string): boolean {
@@ -494,6 +483,6 @@
 <ToastStack items={$toasts} />
 <LocalMergeConflictSheet />
 <DraftDock />
-{#if browser && IntakeStepper && $auth.ready && $auth.sessionKnown && $auth.user && needsIntakeStepper($athleteProfile)}
+{#if browser && $auth.ready && $auth.sessionKnown && $auth.user && needsIntakeStepper($athleteProfile)}
 	<IntakeStepper open={true} />
 {/if}
