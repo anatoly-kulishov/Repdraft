@@ -3,6 +3,10 @@
 Формат - [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии - [SemVer](https://semver.org/lang/ru/).
 Записи ведутся начиная с `0.23.1`.
 
+## [0.32.24] - 2026-12-13
+
+Жёстче границы ИИ: cap брифа на `/api/ai/plan`, rate limit на `/api/ai/feedback`, magic-byte проверка фото на recognize (без GIF).
+
 ## [0.32.23] - 2026-12-13
 
 Удалена интеграция ЮKassa: чекаут и webhook только Platega. Старые entitlement-строки с `provider=yookassa` по-прежнему читаются (отмена до конца периода).

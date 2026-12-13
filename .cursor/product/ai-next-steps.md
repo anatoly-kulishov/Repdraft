@@ -16,6 +16,14 @@ replay без сети), `npm run check:retrieval` (recall@10/nDCG@10/MRR + base
 Каркас «механики» (оркестратор + tools + loop + Ollama specialists + HITL): см. [coach-agent.md](./coach-agent.md).
 Идёт параллельно с оставшимися хвостами; не заменяет eval. Live coach без structural log и без `check:ai-agent` нельзя. Автоотправка клиентам по-прежнему запрещена.
 
+## Hardening (v0.32.24)
+
+- `/api/ai/plan` caps brief with `sanitizeAiBrief` before auth/quota/trace.
+- `/api/ai/feedback`: 30 hits / hour / IP (`createRateLimitWindow`).
+- `/api/ai/recognize-plan`: magic-byte sniff (`imageMagic.ts`); GIF rejected on vision path.
+
+Still ops: durable quota RPC on prod, signup abuse under `AI_ACCESS_POLICY=auth`, live `check:ai:record`.
+
 ## Следующая сессия: первые три задачи
 
 1. Перезаписать replay-фикстуры на живом ключе (`AI_PROVIDER=gigachat npm run check:ai:record`) и зафиксировать реальный pass rate - сейчас в git синтетический bootstrap.

@@ -14,6 +14,19 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.32.24',
+		highlights: {
+			ru: [
+				'ИИ: жёсткий лимит длины запроса до модели',
+				'Защита от спама оценок ИИ и подмены типа фото'
+			],
+			en: [
+				'AI: hard brief length cap before the model',
+				'Spam guard on AI ratings and image type spoofing'
+			]
+		}
+	},
+	{
 		version: '0.32.23',
 		highlights: {
 			ru: [
