@@ -51,7 +51,7 @@ Legal before public: real `PUBLIC_PRIVACY_*` on the web host (fills `/legal/requ
 
 ## Secrets
 
-Keys in `.env` / hosting only. SQL ops out of public git. Billing keys: `YOOKASSA_*` / `STRIPE_*` / `AI_VISION_MODEL` (see `.env.example`). Until shop keys are set, Profile shows «Оплата временно недоступна» and `GET /api/billing/checkout` returns `"available":false`.
+Keys in `.env` / hosting only. SQL ops out of public git. Billing keys: `PLATEGA_*` / legacy `STRIPE_*` / `AI_VISION_MODEL` (see `.env.example`). Until Platega keys are set, Profile shows «Оплата временно недоступна» and `GET /api/billing/checkout` returns `"available":false`.
 
 ## Web hosting
 

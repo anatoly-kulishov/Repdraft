@@ -3,6 +3,10 @@
 Формат - [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии - [SemVer](https://semver.org/lang/ru/).
 Записи ведутся начиная с `0.23.1`.
 
+## [0.32.23] - 2026-12-13
+
+Удалена интеграция ЮKassa: чекаут и webhook только Platega. Старые entitlement-строки с `provider=yookassa` по-прежнему читаются (отмена до конца периода).
+
 ## [0.32.22] - 2026-12-13
 
 Live на слабых телефонах: coalesce записи веса/повторов; секундомер подхода изолирован (web + RN).

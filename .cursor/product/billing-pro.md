@@ -41,7 +41,7 @@ No native IAP in v1 (App Store / Play Billing deferred).
 
 Domain: [`src/lib/domain/entitlement.ts`](../../src/lib/domain/entitlement.ts), [`aiAccess.ts`](../../src/lib/domain/aiAccess.ts), [`recognizeProgram.ts`](../../src/lib/domain/recognizeProgram.ts). Gates: [`userHasPro`](../../src/lib/server/billing/requirePro.ts), [`requireAi`](../../src/lib/server/ai/requireAi.ts). Client: [`platega.ts`](../../src/lib/server/billing/platega.ts).
 
-Legacy YooKassa/Stripe webhook routes remain for old rows only; new checkouts always use Platega.
+YooKassa integration removed. Stripe webhook remains only for old Stripe rows; new checkouts always use Platega.
 
 ## Ops checklist
 
@@ -89,7 +89,7 @@ Site docs + Pay path → Agetalp visible → Reply to manager → Bank review
 | Ownership code `Agetalp` | end of `/privacy`, legal footer |
 | Purchase path: tariff, price, Pay | `/auth/pro` (guests see it; stub if keys missing) |
 | Buyer contact in payment metadata | real account email only (`billing.needEmail` if missing) |
-| Platega as sole new checkout | YooKassa/Stripe legacy rows only |
+| Platega as sole checkout | Stripe webhook only for leftover Stripe rows |
 
 URLs to send the manager:
 

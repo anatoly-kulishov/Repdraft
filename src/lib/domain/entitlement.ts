@@ -1,7 +1,10 @@
 /** Pro entitlement: mirror of app_metadata + entitlements table. Pure, no fetch. */
 
 export type ProPlan = 'monthly' | 'yearly';
-/** Active checkout is Platega; yookassa/stripe kept for legacy entitlement rows. */
+/**
+ * Checkout is Platega only. `yookassa` / `stripe` remain in the union so old
+ * entitlement rows and app_metadata still parse; no new YooKassa integration.
+ */
 export type BillingProvider = 'platega' | 'yookassa' | 'stripe';
 export type EntitlementStatus = 'none' | 'active' | 'past_due' | 'canceled' | 'expired';
 
@@ -46,7 +49,7 @@ export function periodEndIso(plan: ProPlan, from: Date = new Date()): string {
 }
 
 /**
- * Stack a new paid period onto an existing one (renew / second YooKassa payment).
+ * Stack a new paid period onto an existing one (renew / second Platega payment).
  * If current period is still open, extend from its end; otherwise from `from`.
  */
 export function stackPeriodEnd(
@@ -166,11 +169,11 @@ export function runEntitlementSelfCheck(): void {
 			pro_status: 'active',
 			pro_until: '2026-07-01T00:00:00.000Z',
 			pro_plan: 'monthly',
-			pro_provider: 'yookassa'
+			pro_provider: 'platega'
 		},
 		now
 	);
-	if (!snap.pro || snap.plan !== 'monthly' || snap.provider !== 'yookassa') {
+	if (!snap.pro || snap.plan !== 'monthly' || snap.provider !== 'platega') {
 		throw new Error('proFromAppMetadata mismatch');
 	}
 	const end = periodEndIso('monthly', new Date('2026-01-15T00:00:00.000Z'));

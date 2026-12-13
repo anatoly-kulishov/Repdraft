@@ -21,7 +21,7 @@ export const OPTIONS: RequestHandler = async ({ request }) =>
 
 /**
  * Stripe → Billing Portal URL.
- * YooKassa (one-shot) → cancel_at_period_end style: mark canceled, keep access until period end.
+ * Platega (one-shot; also leftover yookassa rows) → cancel_at_period_end style.
  */
 export const POST: RequestHandler = async ({ request }) => {
 	const gate = await requireUser(request);
@@ -51,7 +51,7 @@ export const POST: RequestHandler = async ({ request }) => {
 			return jsonWithCors(request, { url, provider: 'stripe' });
 		}
 
-		/* Platega / YooKassa: one-shot periods; cancel keeps access until period end. */
+		/* Platega one-shot (and leftover yookassa rows): cancel keeps access until period end. */
 		if (action === 'cancel') {
 			await upsertEntitlement(gate.admin, {
 				userId: gate.user.id,

@@ -26,7 +26,7 @@ replay без сети), `npm run check:retrieval` (recall@10/nDCG@10/MRR + base
 
 | Задача | Зачем | Готово, когда |
 |---|---|---|
-| 0.1 Витрина Pro при `access=auth` | Без ИП/ЮKassa нельзя продавать чекаут | Сделано: `auth` + лимиты + ручной Pro; витрина «ранний доступ» / feedback; чекаут только если `available` |
+| 0.1 Витрина Pro при `access=auth` | Без ключей мерчанта нельзя продавать чекаут | Сделано: `auth` + лимиты + ручной Pro; витрина «ранний доступ» / feedback; чекаут только если `available` |
 | 0.2 Durable quota | ~~Квоты в `Map` процесса~~ | Сделано (v0.32.9): `ai_daily_quota` + RPC в `~/.repdraft-sql/ai-daily-quota.sql`; memory fallback без service role; self-check с shared store |
 | 0.3 Workers Builds (Cloudflare) | Чек красный на каждом PR, маскирует реальные падения | Чек либо зелёный, либо удалён из required |
 | 0.4 Free-лимиты на проде | Убедиться, что 429 приходит на 4-м текстовом запросе и на 2-м фото | Ручной прогон на проде под free-аккаунтом; цифры совпали с `billing-pro.md` |

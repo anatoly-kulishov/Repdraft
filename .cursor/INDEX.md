@@ -30,7 +30,7 @@
 | `delivery.md` | RN + web roles, prod URL |
 | `hosting.md` | Vercel prod (`www.repdraft.xyz`), env, DNS/cutover |
 | `seo.md` | Canonical, Webmaster, favicon/logo, `/en/*` mirrors |
-| `billing-pro.md` | Pro: YooKassa/Stripe, entitlements, `AI_ACCESS_POLICY` (`open`/`auth`/`pro`), tiered free/Pro AI quota |
+| `billing-pro.md` | Pro: Platega checkout, entitlements, `AI_ACCESS_POLICY` (`open`/`auth`/`pro`), tiered free/Pro AI quota |
 | `ai-next-steps.md` | План развития ИИ после v0.32.2: `check:ai`, tracing, retrieval eval, статусы клиента, MCP |
 | `coach-agent.md` | Тренерский агент («механика»): loop, tools, specialists Ollama, HITL, `/api/ai/coach` |
 | `exercise-rag.md` | `/ai` catalog RAG: pgvector SQL + `npm run build:embeddings` |
