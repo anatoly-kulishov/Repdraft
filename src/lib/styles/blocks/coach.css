@@ -550,6 +550,12 @@
 	flex-direction: column;
 	gap: 2px;
 }
+/* Queue cards explain the signal; ellipsis would cut the reason mid-sentence. */
+.coach-queue-copy .coach-row-last {
+	white-space: normal;
+	overflow: visible;
+	text-overflow: clip;
+}
 .coach-queue-title {
 	font-size: 0.9375rem;
 	font-weight: 600;

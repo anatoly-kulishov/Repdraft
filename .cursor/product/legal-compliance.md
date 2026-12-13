@@ -10,15 +10,15 @@
 |-----|------|
 | Политика конфиденциальности | `/privacy` → `src/routes/privacy/+page.svelte`, тексты `privacy.*` в `src/lib/i18n/messages.ts` |
 | Оферта / условия | `/terms` → `src/routes/terms/+page.svelte`, тексты `terms.*` |
-| Реквизиты + лицензии | `/legal/requisites` → `src/routes/legal/requisites/+page.svelte` |
+| Реквизиты | `/legal/requisites` → `src/routes/legal/requisites/+page.svelte`: только заполненные поля, пустые - одной строкой |
 | Оператор из env | `src/lib/legal/privacyOperator.ts` (`PUBLIC_PRIVACY_*`) |
 | Cookie-баннер | `src/lib/components/CookieNotice.svelte` (localStorage `repdraft:cookie-notice:v1`) |
 | Ссылки в футере | `src/lib/components/LegalFooter.svelte` (рендерится в `+layout.svelte` только на публичных страницах: `/tools*`, `/programs*`, `/articles*`, `/exercise/:id`, `/legal/*`, `/terms`, `/privacy`) |
 | Ссылки в приложении | Профиль `/auth`: группы «Поддержка» (инструменты, программы, справочник) и «Документы» (условия, конфиденциальность, реквизиты). Экранные табы футер не показывают |
 | Оплата Pro | `src/lib/components/billing/ProBillingPanel.svelte` + `src/routes/api/billing/*` |
 | Удаление аккаунта | `ProfileAccountSettings` → `auth.deleteAccount()` → `POST /api/account/delete` (чистит таблицы + Storage `technique-gifs` / аватары) |
-| Медиа-лицензия | Gym Visual: `src/lib/data/attribution.ts`, раздел 14 политики, `/legal/requisites` |
-| Шрифт | Inter, self-hosted `@fontsource-variable` (SIL OFL 1.1), `src/lib/styles/blocks/fonts.css` |
+| Медиа-лицензия | Gym Visual: `src/lib/data/attribution.ts`, раздел 14 политики, секция Media на `/privacy` |
+| Шрифт | Inter, self-hosted `@fontsource-variable` (SIL OFL 1.1), `src/lib/styles/blocks/fonts.css`, уведомление - секция «Лицензии» на `/privacy` |
 
 ## Статус по 20 пунктам
 
@@ -39,10 +39,10 @@
 | 13 | База в России | ❌ ops | Supabase-проект за рубежом — см. ниже |
 | 14 | Уведомление в РКН | ❌ ops | подать до публичной обработки ПД |
 | 15 | Вход через иностранные сервисы | ✅ | только email (пароль / magic link), OAuth не подключён |
-| 16 | Реквизиты | ⚠️ | страница есть, поля — заглушки «не указан» до заполнения env |
+| 16 | Реквизиты | ⚠️ | страница есть, незаполненные поля свёрнуты в одну строку «не указаны» до заполнения env |
 | 17 | Дети до 14 | ✅ | сервис 18+, заявлено в политике §13 и оферте §9 |
 | 18 | Отписка в рассылках | ✅ | рассылок нет, только транзакционные письма Supabase |
-| 19 | Лицензии шрифтов и картинок | ✅ | Inter OFL self-hosted, Gym Visual — отдельный раздел и футер |
+| 19 | Лицензии шрифтов и картинок | ✅ | Inter OFL self-hosted, Gym Visual - секция Media на `/privacy`, уведомление о шрифте - секция «Лицензии» там же |
 | 20 | Удаление данных | ✅ | удаление аккаунта чистит облако, клипы/аватары в Storage и локальные данные |
 
 ## Ops, без кода
@@ -50,7 +50,7 @@
 1. **Реквизиты.** Заполнить на хосте (и локально для проверки):
    `PUBLIC_PRIVACY_OPERATOR_NAME`, `PUBLIC_PRIVACY_OPERATOR_INN`, `PUBLIC_PRIVACY_OPERATOR_OGRN`,
    `PUBLIC_PRIVACY_OPERATOR_ADDRESS`, `PUBLIC_PRIVACY_CONTACT_EMAIL`.
-   Пока пусто — на `/legal/requisites` видно «не указан».
+   Пока пусто - на `/legal/requisites` одна строка «ИНН, ОГРН / ОГРНИП, Адрес - не указаны».
 2. **РКН.** Уведомление оператора ПД подаётся через pd.rkn.gov.ru. Без него — риск по ст. 13.11 КоАП.
 3. **Локализация (п. 13).** По ч. 5 ст. 18 152-ФЗ персональные данные граждан РФ должны
    записываться и храниться в базах на территории РФ. Сейчас аккаунты и тренировки лежат в

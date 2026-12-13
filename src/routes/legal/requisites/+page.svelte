@@ -1,8 +1,8 @@
 <script lang="ts">
+	import '$lib/styles/blocks/legal.css';
 	import ScreenHeader from '$lib/components/ScreenHeader.svelte';
 	import WhatsNewSheet from '$lib/components/WhatsNewSheet.svelte';
-	import { GYM_VISUAL_TERMS_URL } from '$lib/data/attribution';
-	import { legalIdentity } from '$lib/legal/privacyOperator';
+	import { legalIdentity, REQUISITES_PLACEHOLDER } from '$lib/legal/privacyOperator';
 	import { translate } from '$lib/i18n/messages';
 	import SeoHead from '$lib/seo/SeoHead.svelte';
 	import { resolvedLocale } from '$lib/stores/locale';
@@ -18,6 +18,13 @@
 		[translate(lang, 'legal.addressLabel'), identity.address],
 		[translate(lang, 'legal.emailLabel'), identity.email]
 	]);
+	/** Filled fields stay in the table; missing ones collapse into one quiet line. */
+	let filled = $derived(rows.filter(([, value]) => value !== REQUISITES_PLACEHOLDER));
+	let missing = $derived(
+		rows
+			.filter(([, value]) => value === REQUISITES_PLACEHOLDER)
+			.map(([label]) => label)
+	);
 </script>
 
 <SeoHead
@@ -32,42 +39,24 @@
 	<p class="privacy-page__lead">{translate(lang, 'legal.requisitesLead')}</p>
 
 	<dl class="privacy-page__body panel requisites">
-		{#each rows as [label, value] (label)}
+		{#each filled as [label, value] (label)}
 			<div class="requisites__row">
 				<dt class="requisites__label">{label}</dt>
 				<dd class="requisites__value">{value}</dd>
 			</div>
 		{/each}
+		{#if missing.length > 0}
+			<div class="requisites__missing">
+				{translate(
+					lang,
+					missing.length > 1 ? 'legal.requisitesMissingMany' : 'legal.requisitesMissingOne',
+					{ list: missing.join(', ') }
+				)}
+			</div>
+		{/if}
 	</dl>
 
 	<p class="privacy-page__lead">{translate(lang, 'legal.requisitesNote')}</p>
-
-	<div class="privacy-page__body panel">
-		<section class="privacy-page__section">
-			<h2 class="section-title">{translate(lang, 'legal.licensesTitle')}</h2>
-			<p>{translate(lang, 'legal.licensesBody')}</p>
-			<p class="privacy-page__media-links">
-				<span class="privacy-page__media-link">{translate(lang, 'legal.licensesFont')}</span>
-				<span class="privacy-page__media-sep" aria-hidden="true">·</span>
-				<a
-					class="privacy-page__media-link"
-					href={GYM_VISUAL_TERMS_URL}
-					target="_blank"
-					rel="noreferrer"
-				>
-					{translate(lang, 'legal.licensesMedia')}
-				</a>
-			</p>
-		</section>
-
-		<section class="privacy-page__section">
-			<p class="privacy-page__media-links">
-				<a class="privacy-page__media-link" href="/terms">{translate(lang, 'legal.termsLink')}</a>
-				<span class="privacy-page__media-sep" aria-hidden="true">·</span>
-				<a class="privacy-page__media-link" href="/privacy">{translate(lang, 'legal.privacyLink')}</a>
-			</p>
-		</section>
-	</div>
 
 	<WhatsNewSheet class="privacy-page__version" />
 </div>
@@ -101,5 +90,14 @@
 		line-height: 1.4;
 		color: var(--color-text);
 		overflow-wrap: anywhere;
+	}
+
+	.requisites__missing {
+		margin: 0;
+		padding-top: 0.75rem;
+		border-top: 1px solid color-mix(in srgb, var(--color-border) 82%, transparent);
+		font-size: 0.8125rem;
+		line-height: 1.4;
+		color: var(--color-muted);
 	}
 </style>

@@ -99,7 +99,7 @@ test('coach queue: churn risk leads, draft is ready, nothing is sent automatical
 	await expect(items.nth(0).locator('.coach-queue-title--risk')).toHaveCount(1);
 
 	await expect(items.nth(1)).toContainText('Илья В.');
-	await expect(items.nth(1)).toContainText('Подключился, но не начал');
+	await expect(items.nth(1)).toContainText('Подключение без первой тренировки');
 
 	// A stalled lift becomes a concrete next load inside the draft.
 	await expect(items.nth(2)).toContainText('Марина С.');

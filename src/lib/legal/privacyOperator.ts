@@ -1,7 +1,7 @@
 /**
  * Operator details for /privacy, /terms and /legal/requisites.
  * REQUIRED before public production / store release - set all PUBLIC_PRIVACY_* in the host `.env`.
- * Do not invent fake INN/address in the repo; empty fields render an explicit placeholder.
+ * Do not invent fake INN/address in the repo; `/legal/requisites` lists the filled ones and folds the rest into one explicit "не указаны" line.
  */
 const email = (import.meta.env.PUBLIC_PRIVACY_CONTACT_EMAIL as string | undefined)?.trim();
 const name = (import.meta.env.PUBLIC_PRIVACY_OPERATOR_NAME as string | undefined)?.trim();
@@ -19,7 +19,6 @@ export const PLATEGA_OWNERSHIP_CODE = 'Agetalp';
 
 /** Shown instead of a requisites value until the host env is filled. */
 export const REQUISITES_PLACEHOLDER = 'не указан';
-
 export type LegalIdentity = {
 	name: string;
 	inn: string;

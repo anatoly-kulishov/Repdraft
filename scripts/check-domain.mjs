@@ -35,6 +35,7 @@ function compileDomain() {
 			'src/lib/domain/articles.ts',
 			'src/lib/domain/techniquePreview.ts',
 			'src/lib/domain/markdownHref.ts',
+			'src/lib/domain/legal.ts',
 			'src/lib/domain/sessionLifecycle.ts',
 			'src/lib/domain/sessionLog.ts',
 			'src/lib/domain/sessionPayoff.ts',
@@ -100,6 +101,7 @@ function run() {
 	const articlesDomain = require(join(outDir, 'domain', 'articles.js'));
 	const techniquePreview = require(join(outDir, 'domain', 'techniquePreview.js'));
 	const markdownHref = require(join(outDir, 'domain', 'markdownHref.js'));
+	const legalDomain = require(join(outDir, 'domain', 'legal.js'));
 	const sessionLifecycle = require(join(outDir, 'domain', 'sessionLifecycle.js'));
 	const sessionLog = require(join(outDir, 'domain', 'sessionLog.js'));
 	const sessionPayoff = require(join(outDir, 'domain', 'sessionPayoff.js'));
@@ -154,6 +156,8 @@ function run() {
 	console.log('✓ technique preview self-check');
 	markdownHref.runMarkdownHrefSelfCheck();
 	console.log('✓ markdown href self-check');
+	legalDomain.runLegalSelfCheck();
+	console.log('✓ legal typography self-check');
 	sessionLifecycle.runSessionLifecycleSelfCheck();
 	console.log('✓ session lifecycle self-check');
 	sessionLog.runSessionLogSelfCheck();

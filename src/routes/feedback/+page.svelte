@@ -1,4 +1,5 @@
 <script lang="ts">
+	import '$lib/styles/blocks/legal.css';
 	import { page } from '$app/stores';
 	import AppButton from '$lib/components/AppButton.svelte';
 	import AppChip from '$lib/components/AppChip.svelte';
@@ -43,12 +44,18 @@
 	let turnstileOn = $derived(isTurnstileConfigured());
 
 	let signedInEmail = $derived($auth.user?.email ?? '');
+	/* Signed in: reply address is the account email, not an editable field. */
+	let emailLocked = $derived(Boolean(signedInEmail));
 	let appVersion = import.meta.env.PUBLIC_APP_VERSION as string | undefined;
 	let fallbackEmail = $derived(PRIVACY_CONTACT_EMAIL);
 
-	// Signed-in users do not retype their address; a typed one always wins.
+	// Signed-in users reply to the account address; guests type their own.
 	$effect(() => {
-		if (!emailTouched && !email && signedInEmail) email = signedInEmail;
+		if (signedInEmail) {
+			email = signedInEmail;
+			return;
+		}
+		if (!emailTouched) email = '';
 	});
 
 	function resetErrors() {
@@ -87,7 +94,7 @@
 		const validated = validateFeedback({
 			kind,
 			message,
-			email,
+			email: emailLocked ? signedInEmail : email,
 			page: sourcePage(),
 			lang
 		});
@@ -232,24 +239,28 @@
 				<AppLabel for="feedback-email">
 					{translate(lang, 'feedback.emailLabel')}
 				</AppLabel>
-				<AppInput
-					id="feedback-email"
-					name="email"
-					type="email"
-					inputmode="email"
-					autocomplete="email"
-					spellcheck="false"
-					bind:value={email}
-					placeholder={translate(lang, 'feedback.emailPlaceholder')}
-					aria-invalid={fieldError === 'email' ? 'true' : undefined}
-					aria-describedby="feedback-email-hint"
-					oninput={() => {
-						emailTouched = true;
-						if (fieldError === 'email') resetErrors();
-					}}
-				/>
+				{#if emailLocked}
+					<p id="feedback-email" class="feedback-email-locked" aria-describedby="feedback-email-hint">{signedInEmail}</p>
+				{:else}
+					<AppInput
+						id="feedback-email"
+						name="email"
+						type="email"
+						inputmode="email"
+						autocomplete="email"
+						spellcheck="false"
+						bind:value={email}
+						placeholder={translate(lang, 'feedback.emailPlaceholder')}
+						aria-invalid={fieldError === 'email' ? 'true' : undefined}
+						aria-describedby="feedback-email-hint"
+						oninput={() => {
+							emailTouched = true;
+							if (fieldError === 'email') resetErrors();
+						}}
+					/>
+				{/if}
 				<p id="feedback-email-hint" class="feedback-hint">
-					{translate(lang, 'feedback.emailHint')}
+					{translate(lang, emailLocked ? 'feedback.emailLockedHint' : 'feedback.emailHint')}
 				</p>
 			</div>
 
@@ -334,6 +345,21 @@
 		font-size: 0.75rem;
 		line-height: 1.4;
 		color: var(--color-muted);
+	}
+
+	/* Signed-in reply address: account email, shown but not editable. */
+	.feedback-email-locked {
+		margin: 0;
+		min-height: var(--control-height, 2.75rem);
+		display: flex;
+		align-items: center;
+		padding: 0.45rem 0.75rem;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-control, 0.75rem);
+		background: var(--color-surface-muted);
+		color: var(--color-ink);
+		font-size: 0.9375rem;
+		overflow-wrap: anywhere;
 	}
 
 	/* Off-screen, not `display:none`: bots fill inputs that exist in the layout. */

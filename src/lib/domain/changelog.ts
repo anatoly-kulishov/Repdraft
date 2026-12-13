@@ -14,6 +14,25 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.32.29',
+		highlights: {
+			ru: [
+				'Политика и соглашение читаются легче: нумерованные пункты, списки, спокойные отступы',
+				'В обратной связи почта аккаунта больше не правится вручную',
+				'Тексты в очереди тренера без «тренировался/тренировалась»',
+				'На экране реквизитов только заполненные данные, остальное - одной строкой',
+				'Калькуляторы и программы снова с шапкой и кнопкой назад на телефоне'
+			],
+			en: [
+				'Privacy and Terms are easier to read: numbered clauses, real lists, calmer spacing',
+				'Feedback now uses your account email, no manual edits',
+				'Coach queue wording no longer assumes gender',
+				'Requisites show only filled fields, the rest go in one muted line',
+				'Calculators and programs have a header with a back arrow on phones again'
+			]
+		}
+	},
+	{
 		version: '0.32.28',
 		highlights: {
 			ru: [
