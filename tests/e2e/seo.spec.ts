@@ -68,7 +68,7 @@ test.describe('crawlable URL contract', () => {
 		const response = await request.get('/robots.txt');
 		expect(response.status()).toBe(200);
 		const body = await response.text();
-		expect(body).toMatch(/Sitemap:\s*https:\/\/www\.repdraft\.ru\/sitemap\.xml/i);
+		expect(body).toMatch(/Sitemap:\s*https:\/\/www\.repdraft\.xyz\/sitemap\.xml/i);
 	});
 
 	/*
