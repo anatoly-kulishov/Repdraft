@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import AppButton from '$lib/components/AppButton.svelte';
 	import IconPlate from '$lib/components/IconPlate.svelte';
@@ -194,12 +195,17 @@
 
 	async function startCheckout(plan: ProPlan) {
 		if (!user) {
-			toasts.show(translate(lang, 'billing.needAuth'), 'error');
+			toasts.show(translate(lang, 'billing.needAuth'), 'info');
+			void goto(`/auth?next=${encodeURIComponent('/auth/pro')}`);
 			return;
 		}
 		/* Stub for bank moderation when merchant keys are not live yet. */
 		if (!billingReady) {
 			toasts.show(translate(lang, 'billing.unavailable'), 'info');
+			return;
+		}
+		if (!user.email) {
+			toasts.show(translate(lang, 'billing.needEmail'), 'error');
 			return;
 		}
 		const supabase = getSupabase();
@@ -284,9 +290,9 @@
 	}
 
 	onMount(() => {
-		if (!browser || !user) return;
+		if (!browser) return;
 		void loadAvailability();
-		void refreshStatus();
+		if (user) void refreshStatus();
 
 		const flag = $page.url.searchParams.get('billing');
 		if (flag === 'success' || flag === 'portal') {
@@ -303,132 +309,135 @@
 	});
 </script>
 
-{#if user}
-	<section id="pro" class="billing-card panel text-left" aria-labelledby="billing-pro-title">
-		<header class="billing-card__head">
-			<IconPlate icon={CrownSimple} tone="accent" weight="fill" />
-			<div class="billing-card__head-text">
-				<div class="billing-card__title-row">
-					<h2 id="billing-pro-title" class="billing-card__title">
-						{translate(lang, 'billing.title')}
-					</h2>
-					{#if effectivePro}
-						<span class="billing-card__badge">{translate(lang, 'billing.activeBadge')}</span>
-					{/if}
-				</div>
-				<p class="billing-card__lead">
-					{effectivePro ? periodLabel : translate(lang, 'billing.lead')}
-				</p>
+<section id="pro" class="billing-card panel text-left" aria-labelledby="billing-pro-title">
+	<header class="billing-card__head">
+		<IconPlate icon={CrownSimple} tone="accent" weight="fill" />
+		<div class="billing-card__head-text">
+			<div class="billing-card__title-row">
+				<h2 id="billing-pro-title" class="billing-card__title">
+					{translate(lang, 'billing.title')}
+				</h2>
+				{#if user && effectivePro}
+					<span class="billing-card__badge">{translate(lang, 'billing.activeBadge')}</span>
+				{/if}
 			</div>
-		</header>
-
-		<ul class="billing-card__features">
-			<li class="billing-card__feature">
-				<span class="billing-card__feature-icon" aria-hidden="true">
-					<LucideIcon icon={Sparkle} size={ICON_SMALL} />
-				</span>
-				<p class="billing-card__feature-text">{translate(lang, 'billing.benefitAi')}</p>
-			</li>
-			<li class="billing-card__feature">
-				<span class="billing-card__feature-icon" aria-hidden="true">
-					<LucideIcon icon={ChatCircleDots} size={ICON_SMALL} />
-				</span>
-				<p class="billing-card__feature-text">{translate(lang, 'billing.benefitCoach')}</p>
-			</li>
-			<li class="billing-card__feature">
-				<span class="billing-card__feature-icon" aria-hidden="true">
-					<LucideIcon icon={Camera} size={ICON_SMALL} />
-				</span>
-				<p class="billing-card__feature-text">{translate(lang, 'billing.benefitRecognize')}</p>
-			</li>
-			<li class="billing-card__feature">
-				<span class="billing-card__feature-icon" aria-hidden="true">
-					<LucideIcon icon={Lightning} size={ICON_SMALL} />
-				</span>
-				<p class="billing-card__feature-text">{translate(lang, 'billing.benefitLimits')}</p>
-			</li>
-		</ul>
-
-		{#if effectivePro}
-			{#if manageable}
-				<AppButton
-					variant="secondary"
-					block
-					class="min-h-[48px]"
-					disabled={portalBusy}
-					onclick={() => void openPortal()}
-				>
-					{portalBusy ? '…' : translate(lang, 'billing.manage')}
-				</AppButton>
-			{:else if cancelable}
-				<AppButton
-					variant="ghost"
-					block
-					class="min-h-[48px]"
-					disabled={portalBusy}
-					onclick={() => void openPortal()}
-				>
-					{portalBusy ? '…' : translate(lang, 'billing.cancel')}
-				</AppButton>
-			{:else if remoteStatus === 'canceled'}
-				<p class="billing-card__note" role="status">
-					<LucideIcon icon={Info} size={ICON_SMALL} class="billing-card__note-icon" />
-					<span>{translate(lang, 'billing.cancelDone')}</span>
-				</p>
-			{/if}
-		{:else if billingReady === null}
-			<p class="billing-card__status" aria-live="polite">{translate(lang, 'billing.checking')}</p>
-		{:else}
-			<div class="billing-card__actions">
-				<AppButton
-					variant="primary"
-					block
-					class="min-h-[48px]"
-					disabled={busyPlan !== null}
-					onclick={() => void startCheckout('monthly')}
-				>
-					{busyPlan === 'monthly' ? '…' : monthlyLabel}
-				</AppButton>
-				<AppButton
-					variant="secondary"
-					block
-					class="min-h-[48px]"
-					disabled={busyPlan !== null}
-					onclick={() => void startCheckout('yearly')}
-				>
-					{busyPlan === 'yearly' ? '…' : yearlyLabel}
-				</AppButton>
-			</div>
-			{#if !billingReady}
-				<p class="billing-card__note" role="status">
-					<LucideIcon icon={Info} size={ICON_SMALL} class="billing-card__note-icon" />
-					<span>{translate(lang, 'billing.unavailable')}</span>
-				</p>
-			{/if}
-			<p class="billing-card__legal">
-				{translate(lang, 'billing.renewNote')}
+			<p class="billing-card__lead">
+				{user && effectivePro ? periodLabel : translate(lang, 'billing.lead')}
 			</p>
-			<p class="billing-card__legal">
-				{translate(lang, 'billing.legalNotePre')}
-				<a class="billing-card__legal-link" href="/terms">
-					{translate(lang, 'billing.legalTerms')}
-				</a>
-				{translate(lang, 'billing.legalNoteJoin')}
-				<a class="billing-card__legal-link" href="/privacy">
-					{translate(lang, 'billing.legalPrivacy')}
-				</a>.
-			</p>
-			<p class="billing-card__legal">
-				{translate(lang, 'billing.supportNote')}
-				<a class="billing-card__legal-link" href="/feedback">
-					{translate(lang, 'billing.supportLink')}
-				</a>
-				{translate(lang, 'billing.supportNoteJoin')}
-				<a class="billing-card__legal-link" href={`mailto:${supportEmail}`}>{supportEmail}</a>.
+		</div>
+	</header>
+
+	<ul class="billing-card__features">
+		<li class="billing-card__feature">
+			<span class="billing-card__feature-icon" aria-hidden="true">
+				<LucideIcon icon={Sparkle} size={ICON_SMALL} />
+			</span>
+			<p class="billing-card__feature-text">{translate(lang, 'billing.benefitAi')}</p>
+		</li>
+		<li class="billing-card__feature">
+			<span class="billing-card__feature-icon" aria-hidden="true">
+				<LucideIcon icon={ChatCircleDots} size={ICON_SMALL} />
+			</span>
+			<p class="billing-card__feature-text">{translate(lang, 'billing.benefitCoach')}</p>
+		</li>
+		<li class="billing-card__feature">
+			<span class="billing-card__feature-icon" aria-hidden="true">
+				<LucideIcon icon={Camera} size={ICON_SMALL} />
+			</span>
+			<p class="billing-card__feature-text">{translate(lang, 'billing.benefitRecognize')}</p>
+		</li>
+		<li class="billing-card__feature">
+			<span class="billing-card__feature-icon" aria-hidden="true">
+				<LucideIcon icon={Lightning} size={ICON_SMALL} />
+			</span>
+			<p class="billing-card__feature-text">{translate(lang, 'billing.benefitLimits')}</p>
+		</li>
+	</ul>
+
+	{#if user && effectivePro}
+		{#if manageable}
+			<AppButton
+				variant="secondary"
+				block
+				class="min-h-[48px]"
+				disabled={portalBusy}
+				onclick={() => void openPortal()}
+			>
+				{portalBusy ? '…' : translate(lang, 'billing.manage')}
+			</AppButton>
+		{:else if cancelable}
+			<AppButton
+				variant="ghost"
+				block
+				class="min-h-[48px]"
+				disabled={portalBusy}
+				onclick={() => void openPortal()}
+			>
+				{portalBusy ? '…' : translate(lang, 'billing.cancel')}
+			</AppButton>
+		{:else if remoteStatus === 'canceled'}
+			<p class="billing-card__note" role="status">
+				<LucideIcon icon={Info} size={ICON_SMALL} class="billing-card__note-icon" />
+				<span>{translate(lang, 'billing.cancelDone')}</span>
 			</p>
 		{/if}
-	</section>
-{/if}
+	{:else if billingReady === null}
+		<p class="billing-card__status" aria-live="polite">{translate(lang, 'billing.checking')}</p>
+	{:else}
+		<div class="billing-card__actions">
+			<AppButton
+				variant="primary"
+				block
+				class="min-h-[48px]"
+				disabled={busyPlan !== null}
+				onclick={() => void startCheckout('monthly')}
+			>
+				{busyPlan === 'monthly' ? '…' : monthlyLabel}
+			</AppButton>
+			<AppButton
+				variant="secondary"
+				block
+				class="min-h-[48px]"
+				disabled={busyPlan !== null}
+				onclick={() => void startCheckout('yearly')}
+			>
+				{busyPlan === 'yearly' ? '…' : yearlyLabel}
+			</AppButton>
+		</div>
+		{#if !user}
+			<p class="billing-card__note" role="status">
+				<LucideIcon icon={Info} size={ICON_SMALL} class="billing-card__note-icon" />
+				<span>{translate(lang, 'billing.needAuth')}</span>
+			</p>
+		{:else if !billingReady}
+			<p class="billing-card__note" role="status">
+				<LucideIcon icon={Info} size={ICON_SMALL} class="billing-card__note-icon" />
+				<span>{translate(lang, 'billing.unavailable')}</span>
+			</p>
+		{/if}
+		<p class="billing-card__legal">
+			{translate(lang, 'billing.renewNote')}
+		</p>
+		<p class="billing-card__legal">
+			{translate(lang, 'billing.legalNotePre')}
+			<a class="billing-card__legal-link" href="/terms">
+				{translate(lang, 'billing.legalTerms')}
+			</a>
+			{translate(lang, 'billing.legalNoteJoin')}
+			<a class="billing-card__legal-link" href="/privacy">
+				{translate(lang, 'billing.legalPrivacy')}
+			</a>.
+		</p>
+		<p class="billing-card__legal">
+			{translate(lang, 'billing.supportNote')}
+			<a class="billing-card__legal-link" href="/feedback">
+				{translate(lang, 'billing.supportLink')}
+			</a>
+			{translate(lang, 'billing.supportNoteJoin')}
+			<a class="billing-card__legal-link" href={`mailto:${supportEmail}`}>{supportEmail}</a>.
+		</p>
+	{/if}
+</section>
 
 <style>
 	.billing-card {

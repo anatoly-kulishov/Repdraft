@@ -66,6 +66,13 @@ export const POST: RequestHandler = async ({ request }) => {
 		});
 		return jsonWithCors(request, { url, provider: 'platega', id: paymentId });
 	} catch (err) {
+		const key = err instanceof Error ? err.message : '';
+		if (key === 'billing.needEmail') {
+			return jsonWithCors(request, { error: 'billing.needEmail' }, { status: 400 });
+		}
+		if (key === 'billing.unavailable') {
+			return jsonWithCors(request, { error: 'billing.unavailable' }, { status: 503 });
+		}
 		console.error('billing checkout', err);
 		return jsonWithCors(request, { error: 'billing.checkoutFail' }, { status: 502 });
 	}

@@ -14,6 +14,21 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.32.20',
+		highlights: {
+			ru: [
+				'Соглашение ближе к шаблону банка',
+				'Pro: тариф и оплата видны без входа',
+				'В платеже только реальный email аккаунта'
+			],
+			en: [
+				'Terms closer to the bank template',
+				'Pro tariff and Pay visible without sign-in',
+				'Checkout only with a real account email'
+			]
+		}
+	},
+	{
 		version: '0.32.19',
 		highlights: {
 			ru: ['Служебная метка владельца сайта для проверки оплаты Pro'],

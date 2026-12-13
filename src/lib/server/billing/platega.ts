@@ -58,14 +58,15 @@ async function plategaFetch(
 	return { status: res.status, json };
 }
 
-/** Stable buyer email for Platega metadata (one buyer = one address). */
-export function plategaBuyerEmail(userId: string, email?: string | null): string {
+/**
+ * Real buyer email for Platega metadata (chargebacks / refunds).
+ * No synthetic addresses: bank moderation expects a contactable email.
+ */
+export function plategaBuyerEmail(email?: string | null): string | null {
 	const trimmed = (email ?? '').trim().toLowerCase();
-	if (trimmed && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed) && !trimmed.endsWith('@repdraft.xyz')) {
-		return trimmed;
-	}
-	const id = userId.replace(/-/g, '').slice(0, 16);
-	return `${id}@mail.ru`;
+	if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) return null;
+	if (trimmed.endsWith('@repdraft.xyz')) return null;
+	return trimmed;
 }
 
 export function encodePlategaPayload(userId: string, plan: ProPlan): string {
@@ -124,6 +125,11 @@ export async function createPlategaCheckout(opts: {
 		throw new Error('billing.invalidAmount');
 	}
 
+	const buyerEmail = plategaBuyerEmail(opts.email);
+	if (!buyerEmail) {
+		throw new Error('billing.needEmail');
+	}
+
 	const { status, json } = await plategaFetch(cfg, '/v2/transaction/process', {
 		method: 'POST',
 		body: {
@@ -137,7 +143,7 @@ export async function createPlategaCheckout(opts: {
 			payload: encodePlategaPayload(opts.userId, opts.plan),
 			metadata: {
 				userId: opts.userId,
-				user_email: plategaBuyerEmail(opts.userId, opts.email),
+				user_email: buyerEmail,
 				product: 'repdraft_pro',
 				plan: opts.plan
 			}
