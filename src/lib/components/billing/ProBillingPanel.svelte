@@ -35,12 +35,10 @@
 	let billingReady = $state<boolean | null>(null);
 	let providers = $state<{
 		platega: boolean;
-		yookassa: boolean;
 		stripe: boolean;
 		defaultProvider: BillingProvider;
 	}>({
 		platega: false,
-		yookassa: false,
 		stripe: false,
 		defaultProvider: 'platega'
 	});
@@ -109,7 +107,6 @@
 			manageable?: boolean;
 			billing?: {
 				platega?: boolean;
-				yookassa?: boolean;
 				stripe?: boolean;
 				defaultProvider?: BillingProvider;
 			};
@@ -140,7 +137,6 @@
 		if (body.billing) {
 			providers = {
 				platega: Boolean(body.billing.platega),
-				yookassa: Boolean(body.billing.yookassa),
 				stripe: Boolean(body.billing.stripe),
 				defaultProvider: 'platega'
 			};
@@ -168,14 +164,12 @@
 			const body = (await res.json()) as {
 				available?: boolean;
 				platega?: boolean;
-				yookassa?: boolean;
 				stripe?: boolean;
 				defaultProvider?: BillingProvider;
 				prices?: { monthly?: string; yearly?: string; currency?: string } | null;
 			};
 			providers = {
 				platega: Boolean(body.platega),
-				yookassa: Boolean(body.yookassa),
 				stripe: Boolean(body.stripe),
 				defaultProvider: 'platega'
 			};
@@ -254,8 +248,8 @@
 			if (!token) throw new Error('errors.needAuth');
 
 			const provider = remoteProvider ?? snap.provider;
-			const action =
-				provider === 'platega' || provider === 'yookassa' ? 'cancel' : 'manage';
+			/* One-shot Platega (and any leftover yookassa rows): cancel at period end. */
+			const action = provider === 'stripe' ? 'manage' : 'cancel';
 			const res = await fetch('/api/billing/portal', {
 				method: 'POST',
 				headers: {

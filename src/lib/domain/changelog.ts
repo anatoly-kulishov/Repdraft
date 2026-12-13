@@ -14,6 +14,19 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.32.23',
+		highlights: {
+			ru: [
+				'Оплата Pro только через Platega',
+				'Интеграцию ЮKassa убрали из приложения'
+			],
+			en: [
+				'Pro checkout is Platega only',
+				'YooKassa integration removed from the app'
+			]
+		}
+	},
+	{
 		version: '0.32.22',
 		highlights: {
 			ru: [

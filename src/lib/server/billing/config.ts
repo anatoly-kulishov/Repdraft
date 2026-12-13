@@ -1,7 +1,7 @@
 import { env as privateEnv } from '$env/dynamic/private';
 import { env as publicEnv } from '$env/dynamic/public';
 import type { BillingProvider, ProPlan } from '$lib/domain/entitlement';
-import { isBillingProvider, isProPlan } from '$lib/domain/entitlement';
+import { isProPlan } from '$lib/domain/entitlement';
 
 function trim(v: string | undefined): string {
 	return (v ?? '').trim();
@@ -20,8 +20,7 @@ export function billingReturnUrl(result: 'success' | 'cancel'): string {
 }
 
 export function defaultBillingProvider(): BillingProvider {
-	const raw = trim(privateEnv.BILLING_DEFAULT_PROVIDER).toLowerCase();
-	return isBillingProvider(raw) ? raw : 'platega';
+	return 'platega';
 }
 
 export type PlategaConfig = {
@@ -54,33 +53,7 @@ export function plategaAmount(cfg: PlategaConfig, plan: ProPlan): string {
 	return plan === 'monthly' ? cfg.amountMonthly : cfg.amountYearly;
 }
 
-/** Legacy YooKassa config (webhook only; checkout is Platega). */
-export type YooKassaConfig = {
-	shopId: string;
-	secretKey: string;
-	amountMonthly: string;
-	amountYearly: string;
-	currency: string;
-};
-
-export function resolveYooKassaConfig(): YooKassaConfig | null {
-	const shopId = trim(privateEnv.YOOKASSA_SHOP_ID);
-	const secretKey = trim(privateEnv.YOOKASSA_SECRET_KEY);
-	if (!shopId || !secretKey) return null;
-	return {
-		shopId,
-		secretKey,
-		amountMonthly: trim(privateEnv.YOOKASSA_AMOUNT_MONTHLY) || '149.00',
-		amountYearly: trim(privateEnv.YOOKASSA_AMOUNT_YEARLY) || '1490.00',
-		currency: trim(privateEnv.YOOKASSA_CURRENCY) || 'RUB'
-	};
-}
-
-export function yooKassaAmount(cfg: YooKassaConfig, plan: ProPlan): string {
-	return plan === 'monthly' ? cfg.amountMonthly : cfg.amountYearly;
-}
-
-/** Legacy Stripe config (portal/webhook for existing subs). */
+/** Legacy Stripe config (portal/webhook for existing Stripe subs only). */
 export type StripeConfig = {
 	secretKey: string;
 	webhookSecret: string;
@@ -126,13 +99,11 @@ export function billingPrices(): {
 
 export function billingAvailability(): {
 	platega: boolean;
-	yookassa: boolean;
 	stripe: boolean;
 	defaultProvider: BillingProvider;
 } {
 	return {
 		platega: resolvePlategaConfig() !== null,
-		yookassa: false,
 		stripe: false,
 		defaultProvider: 'platega'
 	};

@@ -95,7 +95,7 @@ export async function loadEntitlementRow(
 	};
 }
 
-/** Grant period from a successful one-shot payment (YooKassa). */
+/** Grant period from a successful one-shot payment (Platega). */
 export function grantPeriodEnd(plan: ProPlan, from: Date = new Date()): string {
 	return periodEndIso(plan, from);
 }
