@@ -1,7 +1,6 @@
 <script lang="ts">
 	import './layout.css';
 	import { appTheme } from '$lib/stores/theme';
-	import AppSidebar from '$lib/components/AppSidebar.svelte';
 	import AttributionFooter from '$lib/components/AttributionFooter.svelte';
 	import CookieNotice from '$lib/components/CookieNotice.svelte';
 	import LegalFooter from '$lib/components/LegalFooter.svelte';
@@ -11,7 +10,6 @@
 	import LocalSaveToasts from '$lib/components/LocalSaveToasts.svelte';
 	import LocalMergeConflictSheet from '$lib/components/LocalMergeConflictSheet.svelte';
 	import ShellHomeGreeting from '$lib/components/ShellHomeGreeting.svelte';
-	import PwaInstallHint from '$lib/components/PwaInstallHint.svelte';
 	import ToastStack from '$lib/components/ToastStack.svelte';
 	import ThemeToggleIcon from '$lib/components/ThemeToggleIcon.svelte';
 	import LucideIcon from '$lib/components/icons/LucideIcon.svelte';
@@ -42,12 +40,24 @@
 	import { clearArmedExerciseMediaViewTransition } from '$lib/dom/exerciseMediaViewTransition';
 	import { clearArmedHierarchyViewTransitions } from '$lib/dom/hierarchyViewTransition';
 	import { shouldUseSharedViewTransition } from '$lib/dom/listDetailViewTransition';
-	import { onMount } from 'svelte';
+	import { onMount, type Component } from 'svelte';
 	import { get } from 'svelte/store';
 	import { browser } from '$app/environment';
 	import { athleteProfile } from '$lib/stores/prefs';
 	import { needsIntakeStepper } from '$lib/domain/athleteProfile';
-	import IntakeStepper from '$lib/components/onboarding/IntakeStepper.svelte';
+
+	type SidebarProps = {
+		path: string;
+		isActive: (href: string) => boolean;
+		hasActiveSession?: boolean;
+	};
+	type HintProps = Record<string, never>;
+	type IntakeProps = { open: boolean };
+
+	/** Desktop-only chrome: defer so mobile shell skips its Phosphor set. */
+	let AppSidebar = $state<Component<SidebarProps> | null>(null);
+	let PwaInstallHint = $state<Component<HintProps> | null>(null);
+	let IntakeStepper = $state<Component<IntakeProps> | null>(null);
 
 	if (browser) {
 		onboarding.init(new URLSearchParams(window.location.search));
@@ -224,13 +234,40 @@
 		};
 		window.addEventListener('pageshow', onPageshow);
 
+		const desktopMq = window.matchMedia('(min-width: 1024px)');
+		const loadDesktopChrome = () => {
+			if (!desktopMq.matches || AppSidebar) return;
+			void import('$lib/components/AppSidebar.svelte').then((mod) => {
+				AppSidebar = mod.default;
+			});
+		};
+		loadDesktopChrome();
+		desktopMq.addEventListener('change', loadDesktopChrome);
+
+		whenIdle(() => {
+			void import('$lib/components/PwaInstallHint.svelte').then((mod) => {
+				PwaInstallHint = mod.default;
+			});
+		});
+
 		return () => {
 			window.removeEventListener('online', onOnline);
 			window.removeEventListener('repdraft:outbox', onOutbox);
 			window.removeEventListener('repdraft:cloud-mode', onCloudMode);
 			document.removeEventListener('visibilitychange', onVisible);
 			window.removeEventListener('pageshow', onPageshow);
+			desktopMq.removeEventListener('change', loadDesktopChrome);
 		};
+	});
+
+	$effect(() => {
+		if (!browser) return;
+		if (!$auth.ready || !$auth.sessionKnown || !$auth.user) return;
+		if (!needsIntakeStepper($athleteProfile)) return;
+		if (IntakeStepper) return;
+		void import('$lib/components/onboarding/IntakeStepper.svelte').then((mod) => {
+			IntakeStepper = mod.default;
+		});
 	});
 
 	function isActive(href: string): boolean {
@@ -282,7 +319,9 @@
 	aria-hidden="true"
 ></div>
 <div class="app-shell" class:app-shell--immersive={hideMobileHeader}>
-	<AppSidebar {path} {isActive} {hasActiveSession} />
+	{#if AppSidebar}
+		<AppSidebar {path} {isActive} {hasActiveSession} />
+	{/if}
 
 	<div class="shell-body flex min-h-dvh min-w-0 flex-1 flex-col">
 		<header
@@ -347,7 +386,7 @@
 			class:shell-main--flow={hideMobileHeader}
 			tabindex="-1"
 		>
-			{#if path === '/'}
+			{#if path === '/' && PwaInstallHint}
 				<!-- Home only: one high-visibility install prompt, not on every tab. -->
 				<PwaInstallHint />
 			{/if}
@@ -455,6 +494,6 @@
 <ToastStack items={$toasts} />
 <LocalMergeConflictSheet />
 <DraftDock />
-{#if browser && $auth.ready && $auth.sessionKnown && $auth.user && needsIntakeStepper($athleteProfile)}
+{#if browser && IntakeStepper && $auth.ready && $auth.sessionKnown && $auth.user && needsIntakeStepper($athleteProfile)}
 	<IntakeStepper open={true} />
 {/if}

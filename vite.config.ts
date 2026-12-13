@@ -31,7 +31,15 @@ export default defineConfig(({ mode }) => {
 		plugins: [tailwindcss(), sveltekit()],
 		build: {
 			target: 'es2020',
-			cssMinify: 'lightningcss'
+			cssMinify: 'lightningcss',
+			rollupOptions: {
+				output: {
+					/** Own chunk so shell does not share a fat Phosphor blob with live/catalog. */
+					manualChunks(id) {
+						if (id.includes('node_modules/phosphor-svelte')) return 'phosphor';
+					}
+				}
+			}
 		},
 		define: {
 			// Keep footer / build in sync with package.json (release tags = v{version}).

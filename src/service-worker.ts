@@ -3,7 +3,8 @@ import { build, files, version } from '$service-worker';
 
 /**
  * App shell + immutable bundles for offline PWA.
- * Exercise JPG thumbs (~11 MB) precached on install; GIFs cache on view (~125 MB total).
+ * Exercise thumbs / GIFs: cache-first on first view (MEDIA_CACHE), not precached
+ * on activate (~1300 JPGs would hammer weak RF and PWA install).
  * Catalog JSON + icons precached with shell.
  *
  * Offline QA: use production build (`npm run preview`), not `npm run dev`;
@@ -50,11 +51,6 @@ const OFFLINE_ESSENTIALS = [OFFLINE_PAGE];
 /** Small static shell brand assets (splash/logo) the app requests before paint. */
 const BRAND_ESSENTIALS = files.filter(
 	(path) => !isHiddenFile(path) && /^\/(brand-|favicon|apple-touch)/.test(path)
-);
-
-/** All catalog list thumbs, small enough to precache for offline browse. */
-const IMAGE_PRECACHE = files.filter(
-	(path) => !isHiddenFile(path) && path.startsWith('/images/')
 );
 
 const PRECACHE = [
@@ -109,26 +105,6 @@ async function precacheAll(cache: Cache, urls: readonly string[]): Promise<void>
 	);
 }
 
-/** ponytail: 1300+ thumbs, batched so install does not open 1300 parallel fetches. */
-async function precacheInBatches(
-	cache: Cache,
-	urls: readonly string[],
-	batchSize = 32
-): Promise<void> {
-	for (let i = 0; i < urls.length; i += batchSize) {
-		const batch = urls.slice(i, i + batchSize);
-		await Promise.all(
-			batch.map(async (path) => {
-				try {
-					await cache.add(path);
-				} catch {
-					// single missing thumb must not fail install
-				}
-			})
-		);
-	}
-}
-
 self.addEventListener('install', (event) => {
 	event.waitUntil(
 		(async () => {
@@ -152,9 +128,6 @@ self.addEventListener('activate', (event) => {
 				if (key !== CACHE && key !== MEDIA_CACHE) await caches.delete(key);
 			}
 			await self.clients.claim();
-			// ponytail: ~1300 thumbs after shell, faster SW install / first paint
-			const mediaCache = await caches.open(MEDIA_CACHE);
-			void precacheInBatches(mediaCache, IMAGE_PRECACHE);
 		})()
 	);
 });

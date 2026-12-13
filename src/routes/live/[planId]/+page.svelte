@@ -6,6 +6,7 @@
 	import LiveAltPicker from '$lib/components/live/LiveAltPicker.svelte';
 	import LiveExerciseNav from '$lib/components/live/LiveExerciseNav.svelte';
 	import LiveExercisePickSheet from '$lib/components/live/LiveExercisePickSheet.svelte';
+	import LiveElapsedClock from '$lib/components/live/LiveElapsedClock.svelte';
 	import LiveSessionActions from '$lib/components/live/LiveSessionActions.svelte';
 	import LiveSetPanel from '$lib/components/live/LiveSetPanel.svelte';
 	import LivePageSkeleton from '$lib/components/live/LivePageSkeleton.svelte';
@@ -29,7 +30,6 @@
 	import type { ExerciseIndexItem, WorkoutPlan, WorkoutSession } from '$lib/domain/types';
 	import { altGroupBounds, groupBounds, groupMemberRole, isCardioBodyPart } from '$lib/domain/workout';
 	import { acquireScreenWakeLock, releaseScreenWakeLock } from '$lib/media/wakeLock';
-	import { formatElapsedClock, formatRestSec } from '$lib/i18n/format';
 	import { bootLivePage } from '$lib/live/livePageBoot';
 	import { startLiveRestTicker, type LiveRestTicker } from '$lib/live/liveRestTicker';
 	import { createLiveSetActions } from '$lib/live/liveSetActions';
@@ -97,7 +97,6 @@
 	let missing = $state(false);
 	/** Start failed because device storage is full (plan exists). */
 	let storageFull = $state(false);
-	let now = $state(Date.now());
 	let selectedExerciseIndex = $state(0);
 	let invalidSetIndex = $state<number | null>(null);
 	let invalidKind = $state<'weight' | 'reps' | null>(null);
@@ -132,12 +131,6 @@
 		return item ? exerciseName(item, lang) : null;
 	});
 
-	let elapsedLabel = $derived(
-		session?.startedAt ? formatElapsedClock(now - new Date(session.startedAt).getTime()) : '0:00'
-	);
-	let restLeft = $derived(
-		restUntil != null ? Math.max(0, Math.ceil((restUntil - now) / 1000)) : 0
-	);
 	let restTotalSec = $state(0);
 	/** New id when rest starts from zero. +/-30 keeps the same id so a collapse sticks. */
 	let restNonce = $state(0);
@@ -146,11 +139,10 @@
 			restTotalSec = 0;
 			return;
 		}
-		const left = Math.max(0, Math.ceil((restUntil - now) / 1000));
+		const left = Math.max(0, Math.ceil((restUntil - Date.now()) / 1000));
 		if (restTotalSec === 0 && left > 0) restNonce += 1;
 		if (left > restTotalSec) restTotalSec = left;
 	});
-	let restPct = $derived(restTotalSec > 0 ? (restLeft / restTotalSec) * 100 : 0);
 	let hasNextExercise = $derived.by(() => {
 		if (!session) return false;
 		if (isSessionFullyLogged(session)) return false;
@@ -237,9 +229,6 @@
 		void acquireScreenWakeLock();
 
 		restTicker = startLiveRestTicker({
-			onNow: (t) => {
-				now = t;
-			},
 			getRestChimeArmed: () => restChimeArmed,
 			setRestChimeArmed: (armed) => {
 				restChimeArmed = armed;
@@ -251,6 +240,7 @@
 
 	onDestroy(() => {
 		restTicker?.stop();
+		live.flushActivePersist();
 		void releaseScreenWakeLock();
 	});
 
@@ -660,7 +650,13 @@
 {#snippet liveHeaderActions()}
 	<HelpButton label={translate(lang, 'live.help')} bind:open={helpOpen} />
 	<LiveLocalSaveCue />
-	<span class="screen-header-timer" aria-live="polite">{elapsedLabel}</span>
+	{#if session?.startedAt}
+		<span class="screen-header-timer">
+			<LiveElapsedClock startedAt={session.startedAt} />
+		</span>
+	{:else}
+		<span class="screen-header-timer" aria-live="polite">0:00</span>
+	{/if}
 {/snippet}
 
 <SeoHead
@@ -790,7 +786,13 @@
 						total: totalSetCount(session)
 					})}
 				</p>
-				<p class="live-timer" aria-live="polite">{elapsedLabel}</p>
+				<p class="live-timer">
+					{#if session.startedAt}
+						<LiveElapsedClock startedAt={session.startedAt} />
+					{:else}
+						0:00
+					{/if}
+				</p>
 			</div>
 		</header>
 
@@ -888,9 +890,8 @@
 					onNext={goNextExercise}
 					onFinish={() => void onFinish()}
 					onDiscard={onDiscard}
-					restLeft={sessionComplete ? 0 : restLeft}
-					restPct={restPct}
-					restLabel={formatRestSec(restLeft)}
+					restUntil={sessionComplete ? null : restUntil}
+					{restTotalSec}
 					onRestMinus={() => {
 						restChimeArmed = true;
 						live.adjustRestSeconds(-30);
@@ -919,9 +920,8 @@
 					onNext={goNextExercise}
 					onFinish={() => void onFinish()}
 					onDiscard={onDiscard}
-					restLeft={sessionComplete ? 0 : restLeft}
-					restPct={restPct}
-					restLabel={formatRestSec(restLeft)}
+					restUntil={sessionComplete ? null : restUntil}
+					{restTotalSec}
 					onRestMinus={() => {
 						restChimeArmed = true;
 						live.adjustRestSeconds(-30);

@@ -3,6 +3,22 @@
 Формат - [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии - [SemVer](https://semver.org/lang/ru/).
 Записи ведутся начиная с `0.23.1`.
 
+## [0.32.17] - 2026-12-13
+
+Бюджет follow-on ответов под RF и меньше jank в live на слабых телефонах.
+
+### Изменено
+
+- **CSS/JS.** `catalog`/`workouts`/`fx` не в первом layout; Inter только latin+cyrillic; `modulepreload` chunks режутся в hooks.
+- **SW.** Thumbs каталога больше не precache на activate (~1300 JPG); cache-first при просмотре.
+- **Phosphor.** Отдельный chunk; sidebar / install hint / intake грузятся лениво вне mobile shell.
+- **Live.** Таймер отдыха и elapsed clock изолированы от дерева страницы (как в RN).
+- **Hints.** Индекс подсказок веса/повторов по упражнению + coalesce записи active session после Done.
+
+### Добавлено
+
+- **`check:rf`.** Assert gzip HTML under 12 KB.
+
 ## [0.32.16] - 2026-12-13
 
 Бесплатная митигация обрезки HTML из РФ: ужат первый документ. Оплата Pro через Platega.

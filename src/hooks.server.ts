@@ -35,6 +35,23 @@ function redirectTarget(url: URL, origin: string): URL {
 }
 
 /**
+ * Drop deep `modulepreload` for `/chunks/*` so RF networks open fewer >16KB
+ * parallel fetches. Entry + route nodes stay; chunks load via the import graph.
+ */
+function trimModulePreloads(html: string): string {
+	return html.replace(
+		/<link\s+rel="modulepreload"[^>]*href="[^"]*\/_app\/immutable\/chunks\/[^"]*"[^>]*>\s*/gi,
+		''
+	);
+}
+
+function transformHtml(html: string, english: boolean): string {
+	let next = trimModulePreloads(html);
+	if (english) next = next.replace('<html lang="ru">', '<html lang="en">');
+	return next;
+}
+
+/**
  * Apex → www for the public domain, plus full cutover of the legacy zone.
  * Favicon Content-Type is set in `src/routes/favicon.ico/+server.ts` (static
  * ICO via mrmime ships empty and Yandex keeps a 1×1 stub).
@@ -49,13 +66,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 		return Response.redirect(redirectTarget(event.url, CANONICAL_SITE_ORIGIN), 308);
 	}
 
-	// `<html lang>` is static in app.html (ru). English pages are prerendered too,
-	// so the chunk rewrite has to happen here, not in a client-only effect.
-	if (isEnglishPath(event.url.pathname)) {
-		return resolve(event, {
-			transformPageChunk: ({ html }) => html.replace('<html lang="ru">', '<html lang="en">')
-		});
-	}
-
-	return resolve(event);
+	const english = isEnglishPath(event.url.pathname);
+	return resolve(event, {
+		transformPageChunk: ({ html }) => transformHtml(html, english)
+	});
 };

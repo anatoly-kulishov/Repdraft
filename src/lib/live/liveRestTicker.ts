@@ -8,9 +8,11 @@ export type LiveRestTicker = {
 	stop: () => void;
 };
 
-/** Clock + rest expiry tick; chime when rest ends if armed and sound enabled. */
+/**
+ * Rest expiry + chime only. Display clocks live in LiveElapsedClock / LiveSessionActions
+ * so the page tree is not re-rendered every 250ms.
+ */
 export function startLiveRestTicker(handlers: {
-	onNow: (now: number) => void;
 	getRestChimeArmed: () => boolean;
 	setRestChimeArmed: (armed: boolean) => void;
 	intervalMs?: number;
@@ -21,7 +23,6 @@ export function startLiveRestTicker(handlers: {
 	const intervalMs = handlers.intervalMs ?? 250;
 	const tick = setInterval(() => {
 		const now = Date.now();
-		handlers.onNow(now);
 		const until = get(live).restUntil;
 		if (until != null && until <= now) {
 			if (handlers.getRestChimeArmed()) {

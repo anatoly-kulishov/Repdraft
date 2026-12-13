@@ -21,10 +21,11 @@ PUBLIC_SITE_URL=https://www.repdraft.xyz npm run build
 
 ## RF без VPS (бесплатная митигация)
 
-Из РФ ответы через зарубежный edge иногда обрезаются (~16 КБ на документ). Платного RF-зеркала нет.
+Из РФ ответы через зарубежный edge иногда обрезаются (~16 КБ на ответ). Платного RF-зеркала нет.
 
 - Первый HTML ужат: iOS splash и boot-скрипты в `static/boot/*` (не inline в `src/app.html`).
-- Цель: gzip главной стабильно меньше 12 КБ (запас до порога ~16 КБ).
+- Цель: gzip главной стабильно меньше 12 КБ (`npm run check:rf` проверяет бюджет).
+- Follow-on: `catalog`/`workouts`/`fx` CSS в nested layouts; `modulepreload` chunks режутся в `hooks.server.ts`; Inter только latin+cyrillic; SW не precache thumbs; Phosphor в отдельном chunk.
 - При битой загрузке: баннер «Обновить» из `/boot/load-guard.js` (~4 с).
 - Проба из текущей сети: `npm run check:rf`.
 - Следующий платный шаг при необходимости: RF VPS / geo-DNS зеркало.

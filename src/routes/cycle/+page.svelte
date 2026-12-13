@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '$lib/styles/blocks/cycle.css';
+	import '$lib/styles/blocks/fx.css';
 	import AppButton from '$lib/components/AppButton.svelte';
 	import AppChip from '$lib/components/AppChip.svelte';
 	import AppInput from '$lib/components/AppInput.svelte';

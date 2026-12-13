@@ -2,6 +2,95 @@ import type { LastPerformance, SessionExercise, SetKind, WorkoutSession } from '
 import { isProgressSet, loggedSetKind } from './sessionSetKind';
 import { visibleSessionExerciseIndices } from './sessionAlts';
 
+/** Finished sessions kept for live weight/reps hints (weak phones / large histories). */
+export const SESSION_HINT_HISTORY_CAP = 30;
+
+export type ExerciseHintEntry = {
+	/** Progress sets from the newest finished session that logged this exercise. */
+	sets: Array<Pick<LastPerformance, 'weightKg' | 'reps'> | null>;
+	last: LastPerformance | null;
+};
+
+export type SessionHintIndex = ReadonlyMap<string, ExerciseHintEntry>;
+
+/** Newest-first finished slice used to build live set hints. */
+export function hintSessionsForLive(
+	sessions: WorkoutSession[],
+	cap = SESSION_HINT_HISTORY_CAP
+): WorkoutSession[] {
+	return sessions
+		.filter((s) => s.finishedAt)
+		.sort((a, b) => (b.finishedAt ?? '').localeCompare(a.finishedAt ?? ''))
+		.slice(0, Math.max(0, cap));
+}
+
+/**
+ * Per-exercise lookup built once on live boot so seed/fill does not re-scan
+ * the full history for every set slot.
+ */
+export function buildSessionHintIndex(
+	sessions: WorkoutSession[],
+	cap = SESSION_HINT_HISTORY_CAP
+): SessionHintIndex {
+	const finished = hintSessionsForLive(sessions, cap);
+	const map = new Map<string, ExerciseHintEntry>();
+
+	for (const session of finished) {
+		for (const ex of session.exercises) {
+			if (map.has(ex.exerciseId)) continue;
+			const progress = ex.sets.filter((s) => s.completed && isProgressSet(s));
+			if (progress.length === 0) continue;
+			const sets: Array<Pick<LastPerformance, 'weightKg' | 'reps'> | null> = ex.sets.map((set) => {
+				if (!set.completed || !isProgressSet(set)) return null;
+				if (set.weightKg == null && set.reps == null) return null;
+				return { weightKg: set.weightKg, reps: set.reps };
+			});
+			const lastSet = progress[progress.length - 1]!;
+			map.set(ex.exerciseId, {
+				sets,
+				last: {
+					weightKg: lastSet.weightKg,
+					reps: lastSet.reps,
+					sets: progress.length,
+					finishedAt: session.finishedAt!
+				}
+			});
+		}
+	}
+
+	return map;
+}
+
+export function previousSetAtIndexFromHint(
+	index: SessionHintIndex,
+	exerciseId: string,
+	setIndex: number
+): Pick<LastPerformance, 'weightKg' | 'reps'> | null {
+	const entry = index.get(exerciseId);
+	if (!entry) return null;
+	if (setIndex >= entry.sets.length) return null;
+	return entry.sets[setIndex] ?? null;
+}
+
+export function lastPerformanceFromHint(
+	index: SessionHintIndex,
+	exerciseId: string
+): LastPerformance | null {
+	return index.get(exerciseId)?.last ?? null;
+}
+
+export function suggestedSetPerformanceFromHint(
+	index: SessionHintIndex,
+	exerciseId: string,
+	setIndex: number
+): Pick<LastPerformance, 'weightKg' | 'reps'> | null {
+	const atIndex = previousSetAtIndexFromHint(index, exerciseId, setIndex);
+	if (atIndex) return atIndex;
+	const last = lastPerformanceFromHint(index, exerciseId);
+	if (!last || (last.weightKg == null && last.reps == null)) return null;
+	return { weightKg: last.weightKg, reps: last.reps };
+}
+
 export function previousSetAtIndex(
 	sessions: WorkoutSession[],
 	exerciseId: string,

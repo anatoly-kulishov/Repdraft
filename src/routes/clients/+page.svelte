@@ -1,5 +1,6 @@
 <script lang="ts">
 	import '$lib/styles/blocks/coach.css';
+	import '$lib/styles/blocks/fx.css';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import AppButton from '$lib/components/AppButton.svelte';
