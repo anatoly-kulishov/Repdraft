@@ -14,6 +14,13 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.32.27',
+		highlights: {
+			ru: ['Аватар на главной снова круглый, не «голый» квадрат'],
+			en: ['Home avatar is a round chip again, not a bare square']
+		}
+	},
+	{
 		version: '0.32.26',
 		highlights: {
 			ru: [

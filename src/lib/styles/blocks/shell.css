@@ -175,6 +175,92 @@ html[data-pwa-standalone] .ios-pwa-top--bg {
 	color: inherit;
 }
 
+/*
+ * Avatar base for Home greeting (+ AccountChip). Must live in shell first-paint:
+ * catalog.css is deferred and Home would show a square unstyled guest glyph.
+ */
+.account-avatar {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.25rem;
+	height: 2.25rem;
+	border-radius: 999px;
+	background: var(--color-accent-fill);
+	color: var(--color-accent-ink);
+	font-size: 0.72rem;
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	flex-shrink: 0;
+}
+
+.account-avatar.is-guest {
+	background: var(--color-surface-muted);
+	color: var(--color-muted);
+	border: 1px solid var(--color-border);
+}
+
+.account-avatar.is-photo {
+	display: block;
+	padding: 0;
+	object-fit: cover;
+	background: var(--color-surface-muted);
+	border: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
+}
+
+@keyframes skeletonShimmer {
+	0% {
+		background-position: 100% 0;
+	}
+	100% {
+		background-position: -100% 0;
+	}
+}
+
+.account-avatar.is-skeleton {
+	color: transparent;
+	background-color: var(--skeleton-base);
+	background-image: linear-gradient(
+		90deg,
+		var(--skeleton-base) 0%,
+		var(--skeleton-shine) 50%,
+		var(--skeleton-base) 100%
+	);
+	background-size: 200% 100%;
+	animation: skeletonShimmer 1.25s ease-in-out infinite;
+}
+
+.account-chip {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--control-min-width);
+	height: var(--control-height);
+	min-height: var(--control-height);
+	min-width: var(--control-min-width);
+	padding: 0;
+	border-radius: 999px;
+	color: var(--color-muted);
+	transition:
+		background 160ms ease,
+		color 160ms ease;
+}
+
+.account-chip:hover {
+	color: var(--color-ink);
+	background: color-mix(in srgb, var(--color-surface-muted) 85%, var(--color-accent));
+}
+
+.account-chip.is-active {
+	color: var(--color-accent-text);
+	background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+}
+
+.account-chip.is-active .account-avatar.is-guest {
+	border-color: color-mix(in srgb, var(--color-accent) 40%, var(--color-border));
+	color: var(--color-accent-text);
+}
+
 .shell-home-greeting__avatar {
 	width: 2.5rem;
 	height: 2.5rem;
