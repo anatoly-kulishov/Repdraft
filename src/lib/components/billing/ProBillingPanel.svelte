@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
-	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import AppButton from '$lib/components/AppButton.svelte';
 	import IconPlate from '$lib/components/IconPlate.svelte';
@@ -14,6 +13,7 @@
 	} from '$lib/domain/entitlement';
 	import { formatShortDate } from '$lib/i18n/format';
 	import { translate, translateError } from '$lib/i18n/messages';
+	import { PRIVACY_CONTACT_EMAIL } from '$lib/legal/privacyOperator';
 	import { auth } from '$lib/stores/auth';
 	import { resolvedLocale } from '$lib/stores/locale';
 	import { toasts } from '$lib/stores/toasts';
@@ -23,6 +23,7 @@
 
 	let lang = $derived($resolvedLocale);
 	let user = $derived($auth.user);
+	let supportEmail = PRIVACY_CONTACT_EMAIL;
 	let snap = $derived(
 		proFromAppMetadata(user?.app_metadata as Record<string, unknown> | undefined)
 	);
@@ -58,17 +59,17 @@
 	}
 	let monthlyLabel = $derived(
 		prices
-			? translate(lang, 'billing.planMonthlyWithPrice', {
+			? translate(lang, 'billing.payMonthlyWithPrice', {
 					amount: formatPrice(prices.monthly, prices.currency)
 				})
-			: translate(lang, 'billing.planMonthly')
+			: translate(lang, 'billing.payMonthly')
 	);
 	let yearlyLabel = $derived(
 		prices
-			? translate(lang, 'billing.planYearlyWithPrice', {
+			? translate(lang, 'billing.payYearlyWithPrice', {
 					amount: formatPrice(prices.yearly, prices.currency)
 				})
-			: translate(lang, 'billing.planYearly')
+			: translate(lang, 'billing.payYearly')
 	);
 	let periodLabel = $derived.by(() => {
 		const until = statusPeriodEnd || snap.proUntil;
@@ -196,9 +197,14 @@
 			toasts.show(translate(lang, 'billing.needAuth'), 'error');
 			return;
 		}
+		/* Stub for bank moderation when merchant keys are not live yet. */
+		if (!billingReady) {
+			toasts.show(translate(lang, 'billing.unavailable'), 'info');
+			return;
+		}
 		const supabase = getSupabase();
 		if (!supabase) {
-			toasts.show(translate(lang, 'billing.unavailable'), 'error');
+			toasts.show(translate(lang, 'billing.unavailable'), 'info');
 			return;
 		}
 		busyPlan = plan;
@@ -311,11 +317,7 @@
 					{/if}
 				</div>
 				<p class="billing-card__lead">
-					{effectivePro
-						? periodLabel
-						: billingReady
-							? translate(lang, 'billing.lead')
-							: translate(lang, 'billing.earlyAccessLead')}
+					{effectivePro ? periodLabel : translate(lang, 'billing.lead')}
 				</p>
 			</div>
 		</header>
@@ -376,19 +378,6 @@
 			{/if}
 		{:else if billingReady === null}
 			<p class="billing-card__status" aria-live="polite">{translate(lang, 'billing.checking')}</p>
-		{:else if !billingReady}
-			<p class="billing-card__note" role="status">
-				<LucideIcon icon={Info} size={ICON_SMALL} class="billing-card__note-icon" />
-				<span>{translate(lang, 'billing.earlyAccessNote')}</span>
-			</p>
-			<AppButton
-				variant="secondary"
-				block
-				class="min-h-[48px]"
-				onclick={() => void goto('/feedback')}
-			>
-				{translate(lang, 'billing.manualProCta')}
-			</AppButton>
 		{:else}
 			<div class="billing-card__actions">
 				<AppButton
@@ -410,6 +399,12 @@
 					{busyPlan === 'yearly' ? '…' : yearlyLabel}
 				</AppButton>
 			</div>
+			{#if !billingReady}
+				<p class="billing-card__note" role="status">
+					<LucideIcon icon={Info} size={ICON_SMALL} class="billing-card__note-icon" />
+					<span>{translate(lang, 'billing.unavailable')}</span>
+				</p>
+			{/if}
 			<p class="billing-card__legal">
 				{translate(lang, 'billing.renewNote')}
 			</p>
@@ -422,6 +417,14 @@
 				<a class="billing-card__legal-link" href="/privacy">
 					{translate(lang, 'billing.legalPrivacy')}
 				</a>.
+			</p>
+			<p class="billing-card__legal">
+				{translate(lang, 'billing.supportNote')}
+				<a class="billing-card__legal-link" href="/feedback">
+					{translate(lang, 'billing.supportLink')}
+				</a>
+				{translate(lang, 'billing.supportNoteJoin')}
+				<a class="billing-card__legal-link" href={`mailto:${supportEmail}`}>{supportEmail}</a>.
 			</p>
 		{/if}
 	</section>

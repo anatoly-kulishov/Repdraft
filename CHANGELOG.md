@@ -3,6 +3,15 @@
 Формат - [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии - [SemVer](https://semver.org/lang/ru/).
 Записи ведутся начиная с `0.23.1`.
 
+## [0.32.18] - 2026-12-13
+
+Документы и путь оплаты Pro под модерацию банка Platega.
+
+### Изменено
+
+- **Legal.** `/privacy` и `/terms` по шаблонам Platega (имя/дата/контакты; в §2.1 описание Repdraft Pro).
+- **Billing.** Цены и кнопки «Оплатить» видны даже без ключей мерчанта (stub toast); поддержка: `/feedback` и email.
+
 ## [0.32.17] - 2026-12-13
 
 Бюджет follow-on ответов под RF и меньше jank в live на слабых телефонах.

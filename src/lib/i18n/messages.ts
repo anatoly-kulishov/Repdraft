@@ -206,6 +206,13 @@ const ru: Dict = {
 	'billing.planYearly': 'На год',
 	'billing.planMonthlyWithPrice': 'На месяц · {amount}',
 	'billing.planYearlyWithPrice': 'На год · {amount}',
+	'billing.payMonthly': 'Оплатить · месяц',
+	'billing.payYearly': 'Оплатить · год',
+	'billing.payMonthlyWithPrice': 'Оплатить · месяц · {amount}',
+	'billing.payYearlyWithPrice': 'Оплатить · год · {amount}',
+	'billing.supportNote': 'Поддержка: ',
+	'billing.supportLink': 'форма обратной связи',
+	'billing.supportNoteJoin': ' или ',
 	'billing.renewNote': 'Продлевается автоматически, пока вы не отмените подписку в профиле.',
 	'billing.legalNotePre': 'Оформляя Pro, вы принимаете',
 	'billing.legalNoteJoin': 'и',
@@ -1502,90 +1509,73 @@ const ru: Dict = {
 	'privacy.back': 'Аккаунт',
 	'privacy.link': 'Конфиденциальность',
 	'privacy.lead':
-		'Настоящая политика описывает, какие данные обрабатывает Repdraft (сайт, PWA и нативное приложение) и на каких условиях.',
-	'privacy.updated': 'Дата публикации: 21 ноября 2026 г.',
+		'Политика конфиденциальности регулирует сбор, использование и защиту информации пользователей сервиса. Собираются идентификаторы аккаунта, техническая информация и история взаимодействий. Данные используются для обеспечения работы сервиса, связи с пользователем и анализа. Передача информации третьим лицам возможна только в законодательно установленных случаях или с согласия пользователя. Хранение данных осуществляется в течение необходимого срока, их защита - в разумных пределах. Пользователь самостоятельно несёт ответственность за риски, связанные с передачей данных. Администрация вправе вносить изменения в Политику без уведомления - согласие считается принятым при дальнейшем использовании сервиса.',
+	'privacy.updated': 'Дата публикации: 13 декабря 2026 г.',
 	'privacy.s0Title': '1. Общие положения',
 	'privacy.s0Body':
-		'Политика действует для сайта, PWA и нативных приложений Repdraft (iOS / Android). Используя сервис, вы соглашаетесь с обработкой данных в объёме, необходимом для его работы, и с условиями использования. Обработка персональных данных выполняется в соответствии с Федеральным законом № 152-ФЗ «О персональных данных».',
-	'privacy.s1Title': '2. Оператор и контакты',
+		'1.1. Настоящая Политика конфиденциальности (далее - «Политика») регулирует порядок обработки и защиты информации, которую Пользователь передаёт при использовании сервиса {service} (далее - «Сервис»).\n\n1.2. Используя Сервис, Пользователь подтверждает своё согласие с условиями Политики. Если Пользователь не согласен с условиями - он обязан прекратить использование Сервиса.',
+	'privacy.s1Title': '2. Сбор информации',
 	'privacy.s1Body':
-		'Оператор персональных данных: {operator}. Запросы по персональным данным, отзыв согласия и обращения субъектов данных направляйте на {email}.',
-	'privacy.s2Title': '3. Какие данные мы обрабатываем',
+		'2.1. Сервис может собирать следующие типы данных:\nидентификаторы аккаунта (логин, ID, никнейм и т.п.);\nтехническую информацию (IP-адрес, данные о браузере, устройстве и операционной системе);\nисторию взаимодействий с Сервисом.\n\n2.2. Сервис не требует от Пользователя предоставления паспортных данных, документов, фотографий или другой личной информации, кроме минимально необходимой для работы.',
+	'privacy.s2Title': '3. Использование информации',
 	'privacy.s2Body':
-		'При регистрации и входе: адрес электронной почты и данные аутентификации. Если вы пишете через форму обратной связи: текст сообщения, необязательный адрес для ответа, экран приложения, версия, язык интерфейса и технические данные браузера. В профиле: имя для приветствия по вашему выбору. В приложении: планы тренировок, личные рекорды, история завершённых тренировок, а также опубликованные вами клипы техники (анимация и подпись). На устройстве локально: черновик тренировки, закладки, тема оформления, язык интерфейса, настройки звука и аналитики, незавершённая активная тренировка. Мы не собираем рекламные идентификаторы и не подключаем рекламные сети.',
-	'privacy.s3Title': '4. Цели и правовые основания',
+		'3.1. Сервис может использовать полученную информацию исключительно для:\nобеспечения работы функционала;\nсвязи с Пользователем (в том числе для уведомлений и поддержки);\nанализа и улучшения работы Сервиса.',
+	'privacy.s3Title': '4. Передача информации третьим лицам',
 	'privacy.s3Body':
-		'Данные обрабатываются для регистрации и входа, синхронизации тренировок и рекордов между устройствами, отображения истории, работы без постоянного подключения к сети, работы нативного приложения и (если вы сами публикуете клип) показа клипа другим пользователям. Правовые основания: исполнение условий использования (п. 5 ч. 1 ст. 6 152-ФЗ) и ваше согласие при регистрации, публикации клипов и отдельных настройках (п. 1 ч. 1 ст. 6 152-ФЗ).',
-	'privacy.s4Title': '5. Хранение данных',
+		'4.1. Администрация не передаёт полученные данные третьим лицам, за исключением случаев:\nесли это требуется по закону;\nесли это необходимо для исполнения обязательств перед Пользователем (например, при работе с платёжными системами);\nесли Пользователь сам дал на это согласие.',
+	'privacy.s4Title': '5. Хранение и защита данных',
 	'privacy.s4Body':
-		'Данные аккаунта размещаются у инфраструктурного провайдера Supabase. Копия данных также хранится на вашем устройстве (браузер или нативное приложение) для быстрого доступа и работы без сети. Незавершённая активная тренировка хранится только на устройстве и не синхронизируется между устройствами.',
-	'privacy.s5Title': '6. Cookie и локальное хранилище',
+		'5.1. Данные хранятся в течение срока, необходимого для достижения целей обработки.\n\n5.2. Администрация принимает разумные меры для защиты данных, но не гарантирует абсолютную безопасность информации при передаче через интернет.',
+	'privacy.s5Title': '6. Отказ от ответственности',
 	'privacy.s5Body':
-		'Для входа и сохранения тренировок, настроек и черновика используются cookie и localStorage (или аналог в нативном приложении). Это технически необходимо для работы сервиса. Рекламные cookie третьих лиц не используются. Отключение хранилища в браузере может ограничить функции приложения.',
-	'privacy.s6Title': '7. Публичные клипы техники',
+		'6.1. Пользователь понимает и соглашается, что передача информации через интернет всегда сопряжена с рисками.\n\n6.2. Администрация не несёт ответственности за утрату, кражу или раскрытие данных, если это произошло по вине третьих лиц или самого Пользователя.',
+	'privacy.s6Title': '7. Изменения в Политике',
 	'privacy.s6Body':
-		'Если вы публикуете клип, GIF и указанная вами подпись становятся доступны другим пользователям сервиса. Пользователи могут пожаловаться на клип; при подтверждении нарушения клип скрывается из общей ленты. Не размещайте персональные данные других людей без их согласия и законного основания.',
-	'privacy.s7Title': '8. Передача третьим лицам',
-	'privacy.s7Body':
-		'Для облачного хранения и входа мы привлекаем Supabase (supabase.com). Вход выполняется по email (пароль или ссылка на почту). Для защиты форм входа может использоваться Cloudflare Turnstile. При регистрации и смене пароля мы проверяем хэш пароля через Have I Been Pwned (k-anonymity: полный пароль на их сервер не отправляется). Для приёма платежей за Pro используется Platega (platega.io); данные карты обрабатывает провайдер, мы их не храним. Для распознавания программы по фото изображение по вашему действию отправляется в GigaChat (Сбер, РФ). Сообщения из формы обратной связи доставляются на почту оператора через Яндекс 360. Сайт размещается на Vercel. Мы не продаём персональные данные и не передаём их рекламным сетям. Передача возможна по требованию закона или для защиты прав пользователей и сервиса.',
-	'privacy.s8Title': '9. Ваши права',
-	'privacy.s8Body':
-		'Вы вправе получить сведения об обработке, потребовать уточнения, блокирования или удаления данных, отозвать согласие, если обработка основана на согласии. В приложении доступны: изменение имени для приветствия, выход из аккаунта, удаление аккаунта (раздел «Опасная зона»), экспорт и восстановление резервной копии тренировок, истории и рекордов. Запросы также можно направить на {email}. Мы ответим в сроки, установленные законом.',
-	'privacy.s9Title': '10. Сроки хранения и удаление',
-	'privacy.s9Body':
-		'Пока аккаунт активен, данные хранятся для синхронизации и отображения истории. При удалении аккаунта приложение удаляет связанные записи в облаке, размещённые вами клипы и учётную запись входа, а также очищает локальные данные на устройстве. Отдельные резервные копии у провайдера могут сохраняться ограниченное время по правилам инфраструктуры и законодательства. Переписка по обращениям из формы обратной связи хранится столько, сколько нужно для ответа и выполнения требований закона.',
-	'privacy.s10Title': '11. Трансграничная передача',
-	'privacy.s10Body':
-		'Supabase, Cloudflare (Turnstile) и Platega при оплате могут обрабатывать данные на серверах за пределами Российской Федерации. Have I Been Pwned получает только префикс хэша пароля. GigaChat работает в РФ. Трансграничная передача выполняется для целей, указанных в политике, с соблюдением требований 152-ФЗ.',
-	'privacy.s11Title': '12. Изменения политики',
-	'privacy.s11Body':
-		'Мы можем обновлять политику при изменении функций сервиса или требований закона. Актуальная версия всегда доступна на этой странице; дата публикации указана выше. Продолжение использования сервиса после обновления означает согласие с новой редакцией, если иное не требуется законом.',
-	'privacy.s12Title': '13. Возраст пользователей',
-	'privacy.s12Body':
-		'Сервис предназначен для пользователей от 18 лет. Мы сознательно не собираем персональные данные лиц младше 18 лет. Если вам стало известно о такой обработке, напишите на {email}.',
-	'privacy.s13Title': '14. Медиа упражнений Gym Visual',
+		'7.1. Администрация вправе изменять условия Политики без предварительного уведомления.\n\n7.2. Продолжение использования Сервиса после внесения изменений означает согласие Пользователя с новой редакцией Политики.',
+	'privacy.supportTitle': 'Контакты поддержки',
+	'privacy.supportBody':
+		'По вопросам персональных данных и поддержке: {email}. Форма обратной связи на сайте: {feedbackUrl}.',
+	'privacy.s13Title': 'Медиа упражнений Gym Visual',
 	'privacy.s13Body':
-		'Иллюстрации и GIF упражнений в каталоге принадлежат Gym Visual и используются в соответствии с их условиями. Мы показываем медиа только на экранах каталога и карточки упражнения, в размере не более 180×180 px. Копирование медиа из Repdraft или репозитория проекта не передаёт вам права на контент Gym Visual.',
+		'Иллюстрации и GIF упражнений в каталоге принадлежат Gym Visual и используются в соответствии с их условиями. Мы показываем медиа только на экранах каталога и карточки упражнения. Копирование медиа из Repdraft не передаёт вам права на контент Gym Visual.',
 	'privacy.s13TermsLink': 'Условия использования Gym Visual',
-	'terms.title': 'Условия использования и оферта',
+	'terms.title': 'Пользовательское соглашение',
 	'terms.link': 'Условия',
 	'terms.lead':
-		'Настоящий документ является публичной офертой об использовании сайта, PWA и нативных приложений Repdraft, включая платную подписку Repdraft Pro.',
-	'terms.updated': 'Дата публикации: 21 ноября 2026 г.',
+		'Пользовательское соглашение регулирует порядок использования онлайн-сервиса Repdraft.',
+	'terms.updated': 'Дата публикации: 13 декабря 2026 г.',
 	'terms.s0Title': '1. Общие положения',
 	'terms.s0Body':
-		'Документ является публичной офертой (ст. 435, 437 ГК РФ). Регистрация аккаунта, вход по email, оформление подписки Pro или иное использование сервиса означает полный акцепт этих условий. Если вы не согласны, не используйте сервис.',
-	'terms.s1Title': '2. Предмет',
+		'1.1. Настоящее Пользовательское соглашение (далее - «Соглашение») регулирует порядок использования онлайн-сервиса {service} (далее - «Сервис»), предоставляемого Администрацией.\n\n1.2. Используя Сервис, включая регистрацию, оплату услуг или получение доступа к материалам, Пользователь подтверждает, что полностью ознакомился с условиями настоящего Соглашения и принимает их в полном объёме.\n\n1.3. В случае несогласия с условиями Соглашения Пользователь обязан прекратить использование Сервиса.',
+	'terms.s1Title': '2. Характер услуг и цифровых товаров',
 	'terms.s1Body':
-		'Repdraft помогает составлять и вести тренировки: каталог упражнений, редактор планов, запись подходов, история, рекорды и (в Pro) распознавание программы с фото или Excel. Сервис предоставляется «как есть». Мы не даём медицинских советов и не гарантируем спортивный результат.',
-	'terms.s2Title': '3. Аккаунт',
+		'2.1. Сервис предоставляет цифровой доступ к подписке Repdraft Pro на оплаченный период: расширенные лимиты AI-подсказок и распознавания программ по фото, а также связанные Pro-функции в веб-приложении и мобильном приложении Repdraft, состав которых указан на экране оплаты до подтверждения платежа. Пополнение внутреннего баланса не предоставляется.\n\n2.2. Материалы, предоставляемые через Сервис, могут включать:\n· информацию из открытых источников;\n· авторские материалы Администрации и/или третьих лиц;\n· аналитические обзоры, подборки, рекомендации, структурированные данные.\n\n2.3. Пользователь осознаёт и соглашается, что ценность цифровых товаров и услуг Сервиса заключается в систематизации, анализе, форме подачи, сопровождении, поддержке и обновлениях, а не в эксклюзивности отдельных фрагментов информации.\n\n2.4. Сервис не заявляет и не гарантирует уникальность, исключительность или недоступность отдельных элементов материалов вне Сервиса.',
+	'terms.s2Title': '3. Отказ от гарантий и ответственности',
 	'terms.s2Body':
-		'Вы отвечаете за сохранность доступа к почте и паролю. Не передавайте аккаунт третьим лицам. Мы можем ограничить доступ при нарушении условий или злоупотреблениях.',
-	'terms.s3Title': '4. Контент пользователя',
+		'3.1. Сервис предоставляется на условиях «AS IS» («как есть»).\n\n3.2. Администрация не гарантирует:\n· соответствие Сервиса ожиданиям Пользователя;\n· достижение каких-либо финансовых, коммерческих, профессиональных или иных результатов;\n· бесперебойную и безошибочную работу Сервиса.\n\n3.3. Администрация не несёт ответственности за:\n· любые прямые или косвенные убытки, включая упущенную выгоду;\n· последствия применения Пользователем полученных материалов;\n· действия или бездействие третьих лиц;\n· временные технические сбои и ограничения доступа.\n\n3.4. Все решения о применении материалов, рекомендаций и услуг принимаются Пользователем самостоятельно и на его риск.',
+	'terms.s3Title': '4. Законность использования',
 	'terms.s3Body':
-		'Планы, рекорды, заметки и клипы принадлежат вам. Публикуя клип, вы разрешаете показывать его другим пользователям сервиса. Запрещены незаконный контент, спам и чужие персональные данные без оснований.',
-	'terms.s4Title': '5. Медиа каталога',
+		'4.1. Сервис не предназначен для поощрения, организации или содействия противоправной деятельности.\n\n4.2. Пользователь обязуется использовать Сервис исключительно в рамках применимого законодательства и правил третьих сторон.\n\n4.3. Ответственность за законность использования материалов и услуг Сервиса полностью возлагается на Пользователя.',
+	'terms.s4Title': '5. Интеллектуальная собственность',
 	'terms.s4Body':
-		'Иллюстрации упражнений предоставлены Gym Visual и подчиняются их лицензии. Их нельзя копировать из Repdraft для других продуктов без отдельного разрешения Gym Visual.',
-	'terms.s5Title': '6. Цена и оплата',
+		'5.1. Все материалы, размещённые в Сервисе, охраняются законодательством об интеллектуальной собственности.\n\n5.2. Пользователю запрещается копировать, распространять, перепродавать, передавать третьим лицам или иным образом использовать материалы Сервиса без разрешения правообладателя.\n\n5.3. Нарушение прав интеллектуальной собственности может повлечь ограничение доступа к Сервису без компенсации.',
+	'terms.s5Title': '6. Ограничение доступа',
 	'terms.s5Body':
-		'Базовые функции бесплатны. Repdraft Pro это платная подписка; актуальная цена, срок и состав функций показываются на странице оформления до оплаты. Оплата проходит через Platega (карты, СБП и другие способы на форме провайдера). Данные банковской карты обрабатывает платёжный провайдер, мы их не получаем и не храним. Моментом оплаты считается подтверждение платежа провайдером.',
-	'terms.s6Title': '7. Автопродление, отмена и возврат',
+		'6.1. Администрация вправе приостановить или ограничить доступ Пользователя к Сервису в случае:\n· нарушения условий настоящего Соглашения;\n· выявления злоупотреблений;\n· требований законодательства или платёжных провайдеров.\n\n6.2. Ограничение доступа не освобождает Пользователя от обязательств, возникших ранее.\n\n6.3. Администрация оставляет за собой право отказывать в обслуживании Пользователям, чьи действия могут создавать повышенные риски для Сервиса, платёжных провайдеров или третьих лиц.',
+	'terms.s6Title': '7. Платежи и возвраты',
 	'terms.s6Body':
-		'Подписка продлевается автоматически на тот же срок, пока вы не отмените её в разделе управления подпиской; доступ сохраняется до конца оплаченного периода. Возврат денежных средств выполняется по правилам платёжного провайдера и законодательства РФ: отправьте запрос на {email} с датой и суммой платежа. Если Pro не был активирован по нашей вине, платёж возвращается полностью.',
-	'terms.s7Title': '8. Доступность и ответственность',
+		'7.1. Оплата услуг и цифровых товаров производится на условиях, указанных в Сервисе до момента оплаты.\n\n7.2. В связи с нематериальным характером цифровых товаров и услуг, возврат денежных средств после предоставления доступа не осуществляется, за исключением случаев, указанных ниже.\n\n7.3. Возврат средств возможен только если:\n· услуга не была оказана по технической вине Сервиса;\n· доступ к цифровому товару фактически не был предоставлен.\n\n7.4. Для рассмотрения вопроса о возврате Пользователь обязан обратиться в службу поддержки в течение 24 часов с момента оплаты.\n\n7.5. Решение о возврате принимается Администрацией индивидуально.\n\n7.6. Пользователь подтверждает, что обязуется не инициировать возврат платежа (chargeback) через платёжные системы без предварительного обращения в службу поддержки Сервиса.',
+	'terms.s7Title': '8. Конфиденциальность',
 	'terms.s7Body':
-		'Мы стремимся поддерживать работу сервиса, но возможны перерывы, ошибки и изменение функций. Ответственность ограничена в пределах, допускаемых законом; мы не отвечаем за травмы, решения о нагрузке и данные, которые вы вводите.',
-	'terms.s8Title': '9. Возраст',
-	'terms.s8Body': 'Сервис рассчитан на пользователей от 18 лет.',
-	'terms.s9Title': '10. Изменения условий',
+		'8.1. Администрация может собирать минимально необходимые технические данные для обеспечения работы Сервиса.\n\n8.2. Администрация принимает разумные меры для защиты данных, однако не гарантирует абсолютную безопасность передаваемой информации.',
+	'terms.s8Title': '9. Изменение условий',
+	'terms.s8Body':
+		'9.1. Администрация вправе вносить изменения в настоящее Соглашение.\n\n9.2. Актуальная версия Соглашения публикуется в Сервисе.\n\n9.3. Продолжение использования Сервиса означает согласие Пользователя с обновлёнными условиями.',
+	'terms.s9Title': '10. Контактная информация',
 	'terms.s9Body':
-		'Мы можем обновлять условия. Актуальная версия публикуется на этой странице с датой. Существенные изменения отражаются здесь; продолжение использования после публикации означает согласие.',
-	'terms.s10Title': '11. Реквизиты и контакты',
-	'terms.s10Body':
-		'Оператор: {operator}. Запросы по условиям, оплате и возвратам: {email}. Полные реквизиты есть на странице «Реквизиты».',
-	'terms.privacyTitle': '12. Конфиденциальность',
-	'terms.privacyBody': 'Обработка персональных данных описана в документе ',
+		'10.1. По всем вопросам Пользователь может обратиться в службу поддержки по адресу {email} или через форму обратной связи на сайте ({feedbackUrl}).\n\nИспользуя Сервис, Пользователь подтверждает, что ознакомлен с настоящим Соглашением и принимает его условия в полном объёме.',
+	'terms.privacyTitle': 'Политика конфиденциальности',
+	'terms.privacyBody': 'Обработка персональных данных также описана в документе ',
 	'legal.requisitesTitle': 'Реквизиты',
 	'legal.requisitesLead': 'Сведения об операторе сервиса Repdraft.',
 	'legal.requisitesNote':
@@ -2377,6 +2367,13 @@ const en: Dict = {
 	'billing.planYearly': 'Yearly',
 	'billing.planMonthlyWithPrice': 'Monthly · {amount}',
 	'billing.planYearlyWithPrice': 'Yearly · {amount}',
+	'billing.payMonthly': 'Pay · monthly',
+	'billing.payYearly': 'Pay · yearly',
+	'billing.payMonthlyWithPrice': 'Pay · monthly · {amount}',
+	'billing.payYearlyWithPrice': 'Pay · yearly · {amount}',
+	'billing.supportNote': 'Support: ',
+	'billing.supportLink': 'feedback form',
+	'billing.supportNoteJoin': ' or ',
 	'billing.renewNote': 'Renews automatically until you cancel it in your profile.',
 	'billing.legalNotePre': 'By getting Pro you accept the',
 	'billing.legalNoteJoin': 'and the',
@@ -3666,90 +3663,73 @@ const en: Dict = {
 	'privacy.back': 'Account',
 	'privacy.link': 'Privacy',
 	'privacy.lead':
-		'This policy explains what data Repdraft processes (website, PWA, and native apps) and on what terms.',
-	'privacy.updated': 'Published: 21 November 2026',
-	'privacy.s0Title': '1. General',
+		'This Privacy Policy governs the collection, use, and protection of user information for the service. We collect account identifiers, technical information, and interaction history. Data is used to operate the service, contact the user, and for analysis. Disclosure to third parties is only where required by law or with user consent. Data is stored for as long as needed and protected with reasonable measures. The user bears risks related to transmitting data. The Administration may change this Policy without notice; continued use means acceptance.',
+	'privacy.updated': 'Published: 13 December 2026.',
+	'privacy.s0Title': '1. General provisions',
 	'privacy.s0Body':
-		'This policy applies to the Repdraft website, PWA, and native apps (iOS / Android). By using the service, you agree to data processing required for the app to work and to the terms of use. Personal data is processed in line with applicable privacy laws, including GDPR where it applies.',
-	'privacy.s1Title': '2. Controller and contact',
+		'1.1. This Privacy Policy (the "Policy") governs how the Administration processes and protects information that the User provides when using the {service} service (the "Service").\n\n1.2. By using the Service, the User accepts this Policy. If the User does not agree, they must stop using the Service.',
+	'privacy.s1Title': '2. Information we collect',
 	'privacy.s1Body':
-		'Data controller: {operator}. For privacy requests, consent withdrawal, and data-subject enquiries, email {email}.',
-	'privacy.s2Title': '3. What we process',
+		'2.1. The Service may collect the following types of data:\naccount identifiers (login, ID, nickname, and similar);\ntechnical information (IP address, browser, device, and operating system);\ninteraction history with the Service.\n\n2.2. The Service does not require passport data, identity documents, photos, or other personal information beyond what is minimally needed to operate.',
+	'privacy.s2Title': '3. How we use information',
 	'privacy.s2Body':
-		'On sign-up and sign-in: email address and authentication data. If you use the feedback form: the message text, an optional reply address, the app screen, version, interface language, and browser technical data. In your profile: a greeting name you choose. In the app: workout plans, personal records, finished session history, and technique clips you publish (GIF and label). On your device locally: workout draft, bookmarks, theme, interface language, sound and analytics preferences, and an unfinished active session. We do not collect ad identifiers or use advertising networks.',
-	'privacy.s3Title': '4. Purposes and legal bases',
+		'3.1. The Service may use the information solely to:\noperate the product features;\ncontact the User (including notices and support);\nanalyze and improve the Service.',
+	'privacy.s3Title': '4. Disclosure to third parties',
 	'privacy.s3Body':
-		'We process data to register and sign you in, sync plans and records across devices, show history, run the app offline, run the native app, and (if you publish a clip) show that clip to other users. Legal bases: performance of the terms of use and, where required, your consent for registration, clip publishing, and specific settings.',
-	'privacy.s4Title': '5. Storage',
+		'4.1. The Administration does not share the data with third parties, except when:\nrequired by law;\nnecessary to perform obligations to the User (for example, payment providers);\nthe User has consented.',
+	'privacy.s4Title': '5. Storage and protection',
 	'privacy.s4Body':
-		'Account data is hosted by Supabase. A copy is also stored on your device (browser or native app) for fast access and offline use. An unfinished active session stays on the device only and is not synced across devices.',
-	'privacy.s5Title': '6. Cookies and local storage',
+		'5.1. Data is stored for as long as needed for the processing purposes.\n\n5.2. The Administration takes reasonable measures to protect data, but does not guarantee absolute security of information transmitted over the internet.',
+	'privacy.s5Title': '6. Limitation of liability',
 	'privacy.s5Body':
-		'Sign-in and saving workouts, settings, and drafts rely on cookies and localStorage (or the native equivalent). This is technically required for the service. We do not use third-party advertising cookies. Disabling browser storage may limit app features.',
-	'privacy.s6Title': '7. Public technique clips',
+		'6.1. The User understands that transmitting information over the internet always involves risk.\n\n6.2. The Administration is not liable for loss, theft, or disclosure of data caused by third parties or by the User.',
+	'privacy.s6Title': '7. Changes to the Policy',
 	'privacy.s6Body':
-		'If you publish a clip, the GIF and label you provide are visible to other users. Users may report a clip; if a violation is confirmed, the clip is hidden from the shared feed. Do not post other people\'s personal data without their consent and a lawful basis.',
-	'privacy.s7Title': '8. Third parties',
-	'privacy.s7Body':
-		'We use Supabase (supabase.com) for cloud storage and authentication. Sign-in is email-based (password or magic link). Cloudflare Turnstile may protect auth forms. On sign-up and password change we check a password hash prefix via Have I Been Pwned (k-anonymity: the full password is never sent). Pro payments go through Platega (platega.io); card data is handled by the provider and never stored by us. For photo program recognition, the image is sent to GigaChat (Sber, Russia) only when you ask for it. Feedback messages are delivered to the operator inbox via Yandex 360. The website is hosted on Vercel. We do not sell personal data or share it with ad networks. Disclosure may occur when required by law or to protect users and the service.',
-	'privacy.s8Title': '9. Your rights',
-	'privacy.s8Body':
-		'You may request access, rectification, erasure, restriction, or portability where applicable, and withdraw consent where processing is consent-based. In the app you can update your greeting name, sign out, delete your account (Danger zone), and export or restore a backup of workouts, history, and records. You may also email {email}. We respond within applicable legal time limits.',
-	'privacy.s9Title': '10. Retention and deletion',
-	'privacy.s9Body':
-		'While your account is active, data is kept for sync and history. When you delete your account, the app removes related cloud records, clips you uploaded, and the sign-in account, and clears local data on the device. Provider backups may be retained for a limited time under infrastructure and legal rules. Feedback correspondence is kept as long as needed to answer it and meet legal requirements.',
-	'privacy.s10Title': '11. International transfers',
-	'privacy.s10Body':
-		'Supabase, Cloudflare (Turnstile), and Platega for payments may process data on servers outside your country. Have I Been Pwned receives only a password hash prefix. GigaChat runs in Russia. Transfers are made for the purposes in this policy with safeguards required by law.',
-	'privacy.s11Title': '12. Policy updates',
-	'privacy.s11Body':
-		'We may update this policy when the service or legal requirements change. The current version is always on this page; the publication date is shown above. Continued use after an update means you accept the new version where the law allows.',
-	'privacy.s12Title': '13. Age',
-	'privacy.s12Body':
-		'The service is intended for users aged 18 and over. We do not knowingly collect personal data from anyone under 18. If you believe we have, contact {email}.',
-	'privacy.s13Title': '14. Exercise media (Gym Visual)',
+		'7.1. The Administration may change this Policy without prior notice.\n\n7.2. Continued use of the Service after changes means the User accepts the updated Policy.',
+	'privacy.supportTitle': 'Support contacts',
+	'privacy.supportBody':
+		'For personal data and support questions: {email}. Feedback form on the site: {feedbackUrl}.',
+	'privacy.s13Title': 'Gym Visual exercise media',
 	'privacy.s13Body':
-		'Exercise illustrations and GIFs in the catalog belong to Gym Visual and are used under their terms. We display them only on catalog and exercise detail screens, at 180×180 px maximum. Copying media from Repdraft or its repository does not grant you rights to Gym Visual content.',
+		'Exercise illustrations and GIFs in the catalog belong to Gym Visual and are used under their terms. We show media only on catalog and exercise card screens. Copying media from Repdraft does not give you rights to Gym Visual content.',
 	'privacy.s13TermsLink': 'Gym Visual terms of use',
-	'terms.title': 'Terms of use and offer',
+	'terms.title': 'Terms of use',
 	'terms.link': 'Terms',
 	'terms.lead':
-		'This document is a public offer covering the Repdraft website, PWA, and native apps, including the paid Repdraft Pro subscription.',
-	'terms.updated': 'Published: 21 November 2026',
-	'terms.s0Title': '1. General',
+		'These Terms of Use govern how you use the Repdraft online service.',
+	'terms.updated': 'Published: 13 December 2026.',
+	'terms.s0Title': '1. General provisions',
 	'terms.s0Body':
-		'This document is a public offer (Articles 435 and 437 of the Civil Code of the Russian Federation). Creating an account, signing in by email, purchasing Pro, or otherwise using the service means full acceptance of these terms. If you disagree, do not use the service.',
-	'terms.s1Title': '2. Subject',
+		'1.1. These Terms of Use (the "Agreement") govern use of the {service} online service (the "Service") provided by the Administration.\n\n1.2. By using the Service, including registration, paying for services, or accessing materials, the User confirms that they have read and accept this Agreement in full.\n\n1.3. If the User does not agree, they must stop using the Service.',
+	'terms.s1Title': '2. Nature of services and digital goods',
 	'terms.s1Body':
-		'Repdraft helps you plan and log workouts: exercise catalog, plan builder, set logging, history, records, and (with Pro) program recognition from a photo or Excel. The service is provided as is. We do not give medical advice and do not guarantee training results.',
-	'terms.s2Title': '3. Account',
+		'2.1. The Service provides digital access to a Repdraft Pro subscription for the paid period: higher AI hint and photo program recognition limits, plus related Pro features in the Repdraft web and mobile apps as shown on the checkout screen before payment. Balance top-up is not offered.\n\n2.2. Materials provided through the Service may include:\n· information from open sources;\n· original materials of the Administration and/or third parties;\n· analytical reviews, collections, recommendations, and structured data.\n\n2.3. The User understands that the value of the Service digital goods and services is systematization, analysis, presentation, support, and updates, not exclusivity of individual information fragments.\n\n2.4. The Service does not claim or guarantee uniqueness, exclusivity, or unavailability of individual material elements outside the Service.',
+	'terms.s2Title': '3. Disclaimer of warranties and liability',
 	'terms.s2Body':
-		'You are responsible for your email and password. Do not share your account. We may restrict access for abuse or breaches of these terms.',
-	'terms.s3Title': '4. Your content',
+		'3.1. The Service is provided "AS IS".\n\n3.2. The Administration does not guarantee:\n· that the Service will meet the User expectations;\n· any financial, commercial, professional, or other results;\n· uninterrupted or error-free operation.\n\n3.3. The Administration is not liable for:\n· any direct or indirect losses, including lost profits;\n· consequences of the User applying the materials;\n· acts or omissions of third parties;\n· temporary technical outages and access limits.\n\n3.4. All decisions about applying materials, recommendations, and services are made by the User at their own risk.',
+	'terms.s3Title': '4. Lawful use',
 	'terms.s3Body':
-		'Plans, records, notes, and clips belong to you. Publishing a clip allows other users to see it in the service. Illegal content, spam, and other people\'s personal data without a lawful basis are not allowed.',
-	'terms.s4Title': '5. Catalog media',
+		'4.1. The Service is not intended to encourage, organize, or assist unlawful activity.\n\n4.2. The User must use the Service only within applicable law and third-party rules.\n\n4.3. Responsibility for lawful use of Service materials and services rests entirely with the User.',
+	'terms.s4Title': '5. Intellectual property',
 	'terms.s4Body':
-		'Exercise illustrations come from Gym Visual under their license. Do not copy them from Repdraft into other products without Gym Visual\'s permission.',
-	'terms.s5Title': '6. Price and payment',
+		'5.1. All materials in the Service are protected by intellectual property law.\n\n5.2. The User may not copy, distribute, resell, transfer to third parties, or otherwise use Service materials without the right holder permission.\n\n5.3. Intellectual property violations may lead to restricted Service access without compensation.',
+	'terms.s5Title': '6. Access restriction',
 	'terms.s5Body':
-		'Core features are free. Repdraft Pro is a paid subscription; the current price, term, and included features are shown on the checkout page before payment. Payments go through Platega (cards, SBP and other methods on the provider form). Card data is handled by the payment provider; we never receive or store it. Payment is deemed made when the provider confirms it.',
-	'terms.s6Title': '7. Renewal, cancellation, and refunds',
+		'6.1. The Administration may suspend or restrict User access to the Service if:\n· this Agreement is breached;\n· abuse is detected;\n· law or payment providers require it.\n\n6.2. Access restriction does not release the User from prior obligations.\n\n6.3. The Administration may refuse service to Users whose actions create elevated risk for the Service, payment providers, or third parties.',
+	'terms.s6Title': '7. Payments and refunds',
 	'terms.s6Body':
-		'The subscription renews automatically for the same term until you cancel it in the subscription section; access remains until the end of the paid period. Refunds follow the payment provider\'s rules and Russian law: email {email} with the payment date and amount. If Pro was not activated because of us, the payment is refunded in full.',
-	'terms.s7Title': '8. Availability and liability',
+		'7.1. Payment for services and digital goods is made on the terms shown in the Service before payment.\n\n7.2. Because digital goods and services are intangible, refunds after access is granted are not provided, except as stated below.\n\n7.3. A refund is possible only if:\n· the service was not delivered due to a Service technical fault;\n· access to the digital good was not actually granted.\n\n7.4. To request a refund, the User must contact support within 24 hours of payment.\n\n7.5. Refund decisions are made by the Administration case by case.\n\n7.6. The User agrees not to initiate a chargeback through payment systems without first contacting Service support.',
+	'terms.s7Title': '8. Confidentiality',
 	'terms.s7Body':
-		'We aim to keep the service available, but outages, bugs, and feature changes may occur. Liability is limited to the extent allowed by law; we are not responsible for injuries, training decisions, or the data you enter.',
-	'terms.s8Title': '9. Age',
-	'terms.s8Body': 'The service is intended for users aged 18 and over.',
-	'terms.s9Title': '10. Changes',
+		'8.1. The Administration may collect minimally necessary technical data to operate the Service.\n\n8.2. The Administration takes reasonable measures to protect data, but does not guarantee absolute security of transmitted information.',
+	'terms.s8Title': '9. Changes to the terms',
+	'terms.s8Body':
+		'9.1. The Administration may change this Agreement.\n\n9.2. The current version is published in the Service.\n\n9.3. Continued use of the Service means the User accepts the updated terms.',
+	'terms.s9Title': '10. Contact information',
 	'terms.s9Body':
-		'We may update these terms. The current version is published on this page with a date. Material changes appear here; continued use after publication means acceptance.',
-	'terms.s10Title': '11. Details and contact',
-	'terms.s10Body':
-		'Controller: {operator}. Questions about these terms, payments, and refunds: {email}. Full company details are on the “Requisites” page.',
-	'terms.privacyTitle': '12. Privacy',
-	'terms.privacyBody': 'Personal data processing is described in ',
+		'10.1. For all questions the User may contact support at {email} or via the feedback form on the site ({feedbackUrl}).\n\nBy using the Service, the User confirms that they have read and accept this Agreement in full.',
+	'terms.privacyTitle': 'Privacy policy',
+	'terms.privacyBody': 'Personal data processing is also described in ',
 	'legal.requisitesTitle': 'Company details',
 	'legal.requisitesLead': 'Operator details for the Repdraft service.',
 	'legal.requisitesNote':
