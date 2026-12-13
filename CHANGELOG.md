@@ -3,6 +3,10 @@
 Формат - [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии - [SemVer](https://semver.org/lang/ru/).
 Записи ведутся начиная с `0.23.1`.
 
+## [0.32.27] - 2026-12-13
+
+`.account-avatar` / `.account-chip` перенесены в `shell.css`. На Home гостевой аватар снова круглый.
+
 ## [0.32.26] - 2026-12-13
 
 Стили skip-link и floating tabbar вернули в `shell.css` (first paint). После выноса `catalog.css` из корня на Home ломались шапка и нижняя навигация.
