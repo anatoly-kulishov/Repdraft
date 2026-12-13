@@ -279,10 +279,10 @@ for (const size of [16, 32, 48, 96, 120, 144]) {
 	if (size <= 48) favPngs.push(await sharp(out).png().toBuffer());
 }
 /*
- * ICO is served by `src/routes/favicon.ico/+server.ts` (not static/): adapter-node
- * uses mrmime, which has no .ico entry, so a static file ships with an empty
- * Content-Type and Yandex keeps a 1×1 stub. Embed bytes so the route always
- * returns `image/x-icon` in e2e (`node build`) and on the VPS.
+ * ICO is served by `src/routes/favicon.ico/+server.ts` (not static/): mrmime has
+ * no .ico entry, so a static file ships with an empty Content-Type and Yandex
+ * keeps a 1×1 stub. Embed bytes so the route always returns `image/x-icon`
+ * in e2e (`node build`) and on Vercel.
  */
 const icoBuf = pngsToIco(favPngs);
 writeFileSync(join(brandDir, 'favicon.ico'), icoBuf);

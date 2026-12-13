@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 
 /** Production origin baked into canonical / hreflang / sitemap. */
-export const SITE = 'https://www.repdraft.ru';
+export const SITE = 'https://www.repdraft.xyz';
 
 /**
  * Seed localStorage before the app boots. Playwright gives every test a fresh

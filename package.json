@@ -1,7 +1,7 @@
 {
   "name": "repdraft",
   "private": true,
-  "version": "0.32.14",
+  "version": "0.32.15",
   "description": "Gym workout log - React Native (mobile/) + SvelteKit web/PWA, shared domain",
   "type": "module",
   "scripts": {
@@ -32,7 +32,6 @@
     "check:catalog-ru": "node scripts/check-catalog-ru.mjs",
     "check:i18n": "node scripts/check-i18n-usage.mjs",
     "check:rf": "node scripts/check-rf-access.mjs",
-    "deploy:vps": "node scripts/deploy-vps.mjs",
     "check:billing": "node scripts/check-billing-ready.mjs",
     "billing:apply": "node scripts/apply-billing-env.mjs",
     "check:feedback": "node scripts/check-feedback-smtp.mjs",
@@ -61,6 +60,7 @@
     "@internationalized/date": "^3.12.3",
     "@playwright/test": "^1.65.1",
     "@sveltejs/adapter-node": "^5.5.8",
+    "@sveltejs/adapter-vercel": "^6.3.5",
     "@sveltejs/kit": "^2.63.0",
     "@sveltejs/vite-plugin-svelte": "^7.1.2",
     "@tailwindcss/vite": "^4.3.0",

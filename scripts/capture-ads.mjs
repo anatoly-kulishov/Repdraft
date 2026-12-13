@@ -560,7 +560,7 @@ async function captureCards(page, cleanDir, dirs) {
 					<header><span class="brand"><img src="${logo}" alt="">Repdraft</span><span class="topic">${card.topic}</span></header>
 					<main><div class="copy"><h1>${card.title}</h1><p>${card.sub}</p></div>
 						<figure><img src="${details[card.detail]}" alt=""></figure></main>
-					<footer><span>Открыть дневник</span><span>repdraft.ru</span></footer>
+					<footer><span>Открыть дневник</span><span>repdraft.xyz</span></footer>
 				</article></html>`);
 			await page.evaluate(() => document.fonts.ready);
 			const file = join(dir, card.file);

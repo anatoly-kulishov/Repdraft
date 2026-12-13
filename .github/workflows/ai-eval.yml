@@ -31,7 +31,7 @@ jobs:
       - name: Eval (replay)
         env:
           CI: 'true'
-          PUBLIC_SITE_URL: https://www.repdraft.ru
+          PUBLIC_SITE_URL: https://www.repdraft.xyz
         run: npm run check:ai
 
       - name: Retrieval eval

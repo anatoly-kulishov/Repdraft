@@ -98,11 +98,13 @@ function evalEnv() {
 	const replayRoot = args.replayDir ? resolve(root, args.replayDir) : replayDir;
 	const env = {
 		...process.env,
+		// Local Node bundle for `node build` (prod adapter is Vercel).
+		ADAPTER: 'node',
 		PORT: String(args.port),
 		HOST: '127.0.0.1',
 		ORIGIN: `http://127.0.0.1:${args.port}`,
 		NODE_ENV: 'production',
-		PUBLIC_SITE_URL: 'https://www.repdraft.ru',
+		PUBLIC_SITE_URL: 'https://www.repdraft.xyz',
 		// Hermetic: the eval never touches Supabase, billing or a real provider
 		// (except explicitly in --live / --record).
 		PUBLIC_SUPABASE_URL: '',

@@ -170,7 +170,7 @@ export function runFeedbackSelfCheck(): void {
 		kind: 'bug',
 		message: 'Не работает кнопка старта\nна экране тренировки',
 		email: 'athlete@example.com',
-		page: 'https://www.repdraft.ru/live/abc?x=1#top',
+		page: 'https://www.repdraft.xyz/live/abc?x=1#top',
 		lang: 'ru'
 	});
 	if (!ok.ok) throw new Error(`feedback: valid input rejected (${ok.errorKey})`);

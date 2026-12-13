@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://www.repdraft.ru">Live (web)</a>
+  <a href="https://www.repdraft.xyz">Live (web)</a>
   ·
   <a href="#quick-start">Quick start</a>
   ·
@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="https://www.repdraft.ru"><img alt="Live" src="https://img.shields.io/badge/live-repdraft.ru-0B0F14?style=flat-square" /></a>
+  <a href="https://www.repdraft.xyz"><img alt="Live" src="https://img.shields.io/badge/live-repdraft.xyz-0B0F14?style=flat-square" /></a>
   <img alt="Version" src="https://img.shields.io/badge/version-0.32.3-0B0F14?style=flat-square" />
   <img alt="Expo" src="https://img.shields.io/badge/Expo-RN-000020?style=flat-square&logo=expo&logoColor=white" />
   <img alt="SvelteKit" src="https://img.shields.io/badge/SvelteKit-5-FF3E00?style=flat-square&logo=svelte&logoColor=white" />
@@ -69,7 +69,7 @@ npm run dev:all               # web + Expo together (Ctrl+C stops both)
 Without env keys, plans/sessions/records stay on device (AsyncStorage / localStorage). With Supabase, the same domain can sync.
 
 ```env
-PUBLIC_SITE_URL=https://www.repdraft.ru
+PUBLIC_SITE_URL=https://www.repdraft.xyz
 PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
 PUBLIC_SUPABASE_ANON_KEY=your_anon_or_publishable_key
 ```
@@ -94,7 +94,7 @@ npm run check:mobile   # RN (tsc)
 | Web | SvelteKit 5 + TypeScript + Tailwind 4 |
 | Domain | Pure TS `src/lib/domain` (shared) |
 | Backend | Supabase (optional auth & sync) |
-| Web host | RF VPS (Node) - [www.repdraft.ru](https://www.repdraft.ru) |
+| Web host | Vercel - [www.repdraft.xyz](https://www.repdraft.xyz) |
 
 Agent context: [`.cursor/INDEX.md`](./.cursor/INDEX.md) (entry: [`AGENTS.md`](./AGENTS.md)).
 
@@ -132,12 +132,13 @@ Docs: [`docs/ai/README.md`](./docs/ai/README.md) · eval contract:
 
 ```text
 mobile/              # Expo sacred-loop client
-src/lib/domain/      # shared workout / session / records logic
-src/lib/storage/     # web local + Supabase
-src/routes/          # SvelteKit pages
+src/                  # SvelteKit app (routes, lib/domain, storage, UI)
 static/              # catalog media, PWA icons, index JSON
 data/                # full catalog source (build scripts)
-scripts/             # catalog translate/build, icons, RAG sync
+scripts/             # catalog, icons, RAG, checks
+tests/               # Playwright e2e
+.cursor/             # agent product docs + rules
+docs/ai/             # AI eval / retrieval notes
 ```
 
 ---
@@ -154,7 +155,7 @@ Prefer `mobile/` for the gym loop. Touch web when changing shared domain, SEO, o
 Yes. Deploy SvelteKit; point env at your Supabase project or stay local-only.
 
 **Where is production web?**  
-https://www.repdraft.ru
+https://www.repdraft.xyz
 
 ---
 
@@ -166,7 +167,7 @@ Exercise thumbnails and GIFs © [Gym visual](https://gymvisual.com/). See [`NOTI
 
 ## Links
 
-- **Web app:** https://www.repdraft.ru  
+- **Web app:** https://www.repdraft.xyz  
 - **Rewrite / north star:** [`.cursor/product/native-rewrite-plan.md`](./.cursor/product/native-rewrite-plan.md)  
 - **Privacy / Terms:** `/privacy` · `/terms` (in the running app)
 

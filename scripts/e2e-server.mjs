@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Playwright webServer entrypoint: build once, then run the adapter-node bundle.
+ * Playwright webServer entrypoint: build once with adapter-node (`E2E=1`),
+ * then run the local Node bundle. Production builds use adapter-vercel.
  *
  * Tests are hermetic: Supabase / AI / billing credentials are blanked so the app
  * boots in local-first guest mode and never calls a real third party. Only
@@ -15,11 +16,12 @@ const skipBuild = process.env.E2E_SKIP_BUILD === '1';
 
 const env = {
 	...process.env,
+	E2E: '1',
 	PORT: String(port),
 	HOST: '127.0.0.1',
 	ORIGIN: origin,
 	NODE_ENV: 'production',
-	PUBLIC_SITE_URL: process.env.PUBLIC_SITE_URL || 'https://www.repdraft.ru',
+	PUBLIC_SITE_URL: process.env.PUBLIC_SITE_URL || 'https://www.repdraft.xyz',
 	// Blank overrides beat the developer's `.env`: Vite does not re-read `.env`
 	// for variables that already exist in process.env.
 	PUBLIC_SUPABASE_URL: '',

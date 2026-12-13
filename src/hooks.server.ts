@@ -10,11 +10,11 @@ if (dev) {
 	runAlternatesSelfCheck();
 }
 
-/** Apex of the public site (Caddy may also redirect apex → www). */
-const CANONICAL_APEX = 'repdraft.ru';
+/** Apex of the public site (Vercel / DNS may also redirect apex → www). */
+const CANONICAL_APEX = 'repdraft.xyz';
 
-/** Previous zone: every host redirects to www.repdraft.ru. */
-const LEGACY_HOSTS = new Set(['repdraft.xyz', 'www.repdraft.xyz']);
+/** Expiring .ru zone: every host redirects to www.repdraft.xyz until DNS is gone. */
+const LEGACY_HOSTS = new Set(['repdraft.ru', 'www.repdraft.ru']);
 
 /**
  * Paths that must return 200 on apex without a 308 (Yandex favicon probe).

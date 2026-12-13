@@ -26,7 +26,7 @@ export function runMarkdownHrefSelfCheck(): void {
 	if (sanitizeMarkdownHref('/catalog/legs') !== '/catalog/legs') {
 		throw new Error('sanitizeMarkdownHref relative failed');
 	}
-	if (sanitizeMarkdownHref('https://www.repdraft.ru/x') == null) {
+	if (sanitizeMarkdownHref('https://www.repdraft.xyz/x') == null) {
 		throw new Error('sanitizeMarkdownHref https failed');
 	}
 	if (sanitizeMarkdownHref('mailto:a@b.c') == null) {
