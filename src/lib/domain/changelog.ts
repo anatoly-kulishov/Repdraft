@@ -14,6 +14,19 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.32.22',
+		highlights: {
+			ru: [
+				'Ввод веса и повторов меньше тормозит слабый телефон',
+				'Секундомер подхода не перерисовывает весь экран тренировки'
+			],
+			en: [
+				'Weight and reps typing is smoother on weak phones',
+				'Set stopwatch no longer re-renders the whole live screen'
+			]
+		}
+	},
+	{
 		version: '0.32.21',
 		highlights: {
 			ru: [

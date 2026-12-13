@@ -5,6 +5,7 @@ import {
 } from 'phosphor-react-native';
 import { memo, useMemo } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { SetStopwatchLabel } from './SetStopwatchLabel';
 import { useLocale } from '../state/locale';
 import { useAppColors } from '../state/theme';
 import { fontFamily, radius, space, touchMin, type ColorPalette } from '../theme';
@@ -22,8 +23,8 @@ type Props = {
 	/** Steady cardio: the timed field counts minutes, not seconds. */
 	minutes: boolean;
 	timerRunning: boolean;
-	/** Elapsed mm:ss while the stopwatch runs. */
-	timerLabel: string;
+	/** Epoch ms when this row's stopwatch started; only read while running. */
+	timerFrom: number;
 	onToggleTimer: () => void;
 	canRemove: boolean;
 	showKindBadge: boolean;
@@ -47,7 +48,7 @@ function LiveSetRowInner({
 	timed,
 	minutes,
 	timerRunning,
-	timerLabel,
+	timerFrom,
 	onToggleTimer,
 	canRemove,
 	showKindBadge,
@@ -120,7 +121,7 @@ function LiveSetRowInner({
 							style={[styles.timer, timerRunning && styles.timerRunning]}
 						>
 							{timerRunning ? (
-								<Text style={styles.timerText}>{timerLabel}</Text>
+								<SetStopwatchLabel from={timerFrom} style={styles.timerText} />
 							) : (
 								<Timer size={22} color={colors.muted} weight="bold" />
 							)}

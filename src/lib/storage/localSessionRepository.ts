@@ -69,18 +69,32 @@ export function syncHomeRecentBootDataset(): void {
 	}
 }
 
-/** Keep html dataset in sync so `/` skeleton top matches before Svelte mounts. */
-export function syncHomeActiveBootDataset(): void {
+/** Last applied home-active flag so writes skip re-parse when unchanged. */
+let homeActiveBootApplied: boolean | null = null;
+
+function applyHomeActiveBootDataset(active: boolean): void {
 	if (typeof document === 'undefined') return;
+	if (homeActiveBootApplied === active) return;
+	homeActiveBootApplied = active;
 	try {
-		const session = readActiveSession();
-		if (session && !session.finishedAt) {
+		if (active) {
 			document.documentElement.dataset.homeActiveSession = '1';
 			document.cookie = 'repdraft_home_active=1; path=/; Max-Age=31536000; SameSite=Lax';
 		} else {
 			delete document.documentElement.dataset.homeActiveSession;
 			document.cookie = 'repdraft_home_active=; path=/; Max-Age=0; SameSite=Lax';
 		}
+	} catch {
+		/* ignore */
+	}
+}
+
+/** Keep html dataset in sync so `/` skeleton top matches before Svelte mounts. */
+export function syncHomeActiveBootDataset(): void {
+	if (typeof document === 'undefined') return;
+	try {
+		const session = readActiveSession();
+		applyHomeActiveBootDataset(Boolean(session && !session.finishedAt));
 	} catch {
 		/* ignore */
 	}
@@ -99,13 +113,15 @@ export function readActiveSession(): WorkoutSession | null {
 
 export function writeActiveSession(session: WorkoutSession | null): void {
 	if (typeof localStorage === 'undefined') return;
+	const active = Boolean(session && !session.finishedAt);
 	if (!session) {
 		localStorage.removeItem(ACTIVE_SESSION_KEY);
-		syncHomeActiveBootDataset();
+		applyHomeActiveBootDataset(false);
 		return;
 	}
 	localStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify(session));
-	syncHomeActiveBootDataset();
+	/* Flag only: avoid JSON.parse of the blob we just wrote on every keystroke. */
+	applyHomeActiveBootDataset(active);
 }
 
 export const localSessionRepository: SessionRepository = {

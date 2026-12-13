@@ -3,6 +3,10 @@
 Формат - [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии - [SemVer](https://semver.org/lang/ru/).
 Записи ведутся начиная с `0.23.1`.
 
+## [0.32.22] - 2026-12-13
+
+Live на слабых телефонах: coalesce записи веса/повторов; секундомер подхода изолирован (web + RN).
+
 ## [0.32.21] - 2026-12-13
 
 Антиспам `/feedback`: dwell, эвристика ссылок, лимит 3/час, Turnstile при `TURNSTILE_SECRET_KEY`.
