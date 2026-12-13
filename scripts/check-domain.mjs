@@ -31,6 +31,7 @@ function compileDomain() {
 			'src/lib/domain/progressOverview.ts',
 			'src/lib/domain/feedback.ts',
 			'src/lib/domain/rateLimitWindow.ts',
+			'src/lib/domain/imageMagic.ts',
 			'src/lib/domain/articles.ts',
 			'src/lib/domain/techniquePreview.ts',
 			'src/lib/domain/markdownHref.ts',
@@ -95,6 +96,7 @@ function run() {
 	const progressOverview = require(join(outDir, 'domain', 'progressOverview.js'));
 	const feedback = require(join(outDir, 'domain', 'feedback.js'));
 	const rateLimitWindow = require(join(outDir, 'domain', 'rateLimitWindow.js'));
+	const imageMagic = require(join(outDir, 'domain', 'imageMagic.js'));
 	const articlesDomain = require(join(outDir, 'domain', 'articles.js'));
 	const techniquePreview = require(join(outDir, 'domain', 'techniquePreview.js'));
 	const markdownHref = require(join(outDir, 'domain', 'markdownHref.js'));
@@ -144,6 +146,8 @@ function run() {
 	console.log('✓ feedback self-check');
 	rateLimitWindow.runRateLimitWindowSelfCheck();
 	console.log('✓ rate limit window self-check');
+	imageMagic.runImageMagicSelfCheck();
+	console.log('✓ image magic self-check');
 	articlesDomain.runArticlesSelfCheck();
 	console.log('✓ articles self-check');
 	techniquePreview.runTechniquePreviewSelfCheck();

@@ -1,3 +1,4 @@
+import { isVisionImageBytes } from '$lib/domain/imageMagic';
 import type { RecognizedProgram } from '$lib/domain/recognizeProgram';
 import { accountCorsHeaders, requireUser } from '$lib/server/auth/requireUser';
 import {
@@ -20,14 +21,14 @@ import type { RequestHandler } from './$types';
 const IMAGE_MAX_BYTES = 8 * 1024 * 1024;
 const TABLE_MAX_BYTES = 2 * 1024 * 1024;
 
+/** Client hint only; vision path re-checks magic bytes after read. */
 const IMAGE_MIME = new Set([
 	'image/jpeg',
 	'image/jpg',
 	'image/png',
 	'image/webp',
 	'image/heic',
-	'image/heif',
-	'image/gif'
+	'image/heif'
 ]);
 
 function corsHeaders(request: Request): HeadersInit {
@@ -59,7 +60,7 @@ function isImageFile(file: File): boolean {
 	const mime = (file.type || '').toLowerCase();
 	if (IMAGE_MIME.has(mime)) return true;
 	const ext = extOf(file.name);
-	return ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif', 'gif'].includes(ext);
+	return ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif'].includes(ext);
 }
 
 function isTableFile(file: File): boolean {
@@ -168,6 +169,18 @@ export const POST: RequestHandler = async ({ request }) => {
 	let recognizeQuota: AiQuotaStatus | null = null;
 
 	if (image) {
+		const sniffed = isVisionImageBytes(bytes);
+		if (!sniffed) {
+			return jsonWithCors(
+				request,
+				{
+					ok: false,
+					code: 'invalid_file',
+					error: 'Unsupported or spoofed image type'
+				},
+				{ status: 400 }
+			);
+		}
 		const vision = aiVisionAvailability();
 		if (!vision.available) {
 			return jsonWithCors(
@@ -203,8 +216,7 @@ export const POST: RequestHandler = async ({ request }) => {
 			);
 		}
 		recognizeQuota = quota;
-		const contentType = entry.type || 'image/jpeg';
-		const result = await recognizeProgramFromImage(bytes, filename, contentType, trace);
+		const result = await recognizeProgramFromImage(bytes, filename, sniffed, trace);
 		if (!result.ok) {
 			/* Never asked the model: give the call back, like the text routes. */
 			if (result.code === 'unavailable') {

@@ -1,4 +1,5 @@
 import type { RequestHandler } from './$types';
+import { sanitizeAiBrief } from '$lib/domain/inputLimits';
 import {
 	aiQuotaKey,
 	aiDailyLimit,
@@ -38,12 +39,13 @@ export const POST: RequestHandler = async ({ request }) => {
 		);
 	}
 
-	const brief =
+	const briefRaw =
 		body && typeof body === 'object' && 'brief' in body
 			? String((body as { brief: unknown }).brief ?? '')
 			: '';
-
-	if (!brief.trim()) {
+	/* Cap before auth/quota so a megabyte brief never reaches the model or the trace hash. */
+	const brief = sanitizeAiBrief(briefRaw);
+	if (!brief) {
 		return corsJson(
 			{ ok: false, code: 'invalid_brief', error: 'Brief is required' },
 			{ status: 400 }
