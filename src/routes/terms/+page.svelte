@@ -29,7 +29,9 @@
 <div class="content-page content-page--narrow privacy-page">
 	<ScreenHeader {title} backHref="/" />
 
-	<p class="privacy-page__lead">{translate(lang, 'terms.lead')}</p>
+	{#if translate(lang, 'terms.lead').trim()}
+		<p class="privacy-page__lead">{translate(lang, 'terms.lead')}</p>
+	{/if}
 	<p class="privacy-page__updated">{translate(lang, 'terms.updated')}</p>
 
 	<div class="privacy-page__body panel">

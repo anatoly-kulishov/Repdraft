@@ -237,6 +237,7 @@ const ru: Dict = {
 	'billing.openOnWebHint':
 		'Оплата подписки пока не подключена. На сайте можно написать нам и узнать про ручной Pro.',
 	'billing.needAuth': 'Войдите в аккаунт, чтобы оформить Pro',
+	'billing.needEmail': 'В аккаунте нужен email для оплаты и связи при возврате',
 	'billing.needPro': 'Нужна подписка Pro',
 	'billing.paywallTitle': 'Доступно в Pro',
 	'billing.paywallLead':
@@ -1541,12 +1542,11 @@ const ru: Dict = {
 	'privacy.s13TermsLink': 'Условия использования Gym Visual',
 	'terms.title': 'Пользовательское соглашение',
 	'terms.link': 'Условия',
-	'terms.lead':
-		'Пользовательское соглашение регулирует порядок использования онлайн-сервиса Repdraft.',
+	'terms.lead': '',
 	'terms.updated': 'Дата публикации: 13 декабря 2026 г.',
 	'terms.s0Title': '1. Общие положения',
 	'terms.s0Body':
-		'1.1. Настоящее Пользовательское соглашение (далее - «Соглашение») регулирует порядок использования онлайн-сервиса {service} (далее - «Сервис»), предоставляемого Администрацией.\n\n1.2. Используя Сервис, включая регистрацию, оплату услуг или получение доступа к материалам, Пользователь подтверждает, что полностью ознакомился с условиями настоящего Соглашения и принимает их в полном объёме.\n\n1.3. В случае несогласия с условиями Соглашения Пользователь обязан прекратить использование Сервиса.',
+		'1.1. Настоящее Пользовательское соглашение (далее - «Соглашение») регулирует порядок использования онлайн-сервиса {service} (далее - «Сервис»), предоставляемого Администрацией.\n\n1.2. Используя Сервис, включая запуск бота, регистрацию, оплату услуг или получение доступа к материалам, Пользователь подтверждает, что полностью ознакомился с условиями настоящего Соглашения и принимает их в полном объёме.\n\n1.3. В случае несогласия с условиями Соглашения Пользователь обязан прекратить использование Сервиса.',
 	'terms.s1Title': '2. Характер услуг и цифровых товаров',
 	'terms.s1Body':
 		'2.1. Сервис предоставляет цифровой доступ к подписке Repdraft Pro на оплаченный период: расширенные лимиты AI-подсказок и распознавания программ по фото, а также связанные Pro-функции в веб-приложении и мобильном приложении Repdraft, состав которых указан на экране оплаты до подтверждения платежа. Пополнение внутреннего баланса не предоставляется.\n\n2.2. Материалы, предоставляемые через Сервис, могут включать:\n· информацию из открытых источников;\n· авторские материалы Администрации и/или третьих лиц;\n· аналитические обзоры, подборки, рекомендации, структурированные данные.\n\n2.3. Пользователь осознаёт и соглашается, что ценность цифровых товаров и услуг Сервиса заключается в систематизации, анализе, форме подачи, сопровождении, поддержке и обновлениях, а не в эксклюзивности отдельных фрагментов информации.\n\n2.4. Сервис не заявляет и не гарантирует уникальность, исключительность или недоступность отдельных элементов материалов вне Сервиса.',
@@ -1573,7 +1573,7 @@ const ru: Dict = {
 		'9.1. Администрация вправе вносить изменения в настоящее Соглашение.\n\n9.2. Актуальная версия Соглашения публикуется в Сервисе.\n\n9.3. Продолжение использования Сервиса означает согласие Пользователя с обновлёнными условиями.',
 	'terms.s9Title': '10. Контактная информация',
 	'terms.s9Body':
-		'10.1. По всем вопросам Пользователь может обратиться в службу поддержки по адресу {email} или через форму обратной связи на сайте ({feedbackUrl}).\n\nИспользуя Сервис, Пользователь подтверждает, что ознакомлен с настоящим Соглашением и принимает его условия в полном объёме.',
+		'10.1. По всем вопросам Пользователь может обратиться в службу поддержки по адресу {email} или через форму обратной связи на сайте ({feedbackUrl}).\n\nИспользуя Сервис (в том числе запуская бота и/или вводя команду /start), Пользователь подтверждает, что ознакомлен с настоящим Соглашением и принимает его условия в полном объёме.',
 	'terms.privacyTitle': 'Политика конфиденциальности',
 	'terms.privacyBody': 'Обработка персональных данных также описана в документе ',
 	'legal.requisitesTitle': 'Реквизиты',
@@ -2398,6 +2398,7 @@ const en: Dict = {
 	'billing.openOnWebHint':
 		'Paid checkout is not connected yet. On the site you can message us about manual Pro.',
 	'billing.needAuth': 'Sign in to get Pro',
+	'billing.needEmail': 'Your account needs an email for payment and refunds',
 	'billing.needPro': 'Pro subscription required',
 	'billing.paywallTitle': 'Available in Pro',
 	'billing.paywallLead':
@@ -3695,12 +3696,11 @@ const en: Dict = {
 	'privacy.s13TermsLink': 'Gym Visual terms of use',
 	'terms.title': 'Terms of use',
 	'terms.link': 'Terms',
-	'terms.lead':
-		'These Terms of Use govern how you use the Repdraft online service.',
+	'terms.lead': '',
 	'terms.updated': 'Published: 13 December 2026.',
 	'terms.s0Title': '1. General provisions',
 	'terms.s0Body':
-		'1.1. These Terms of Use (the "Agreement") govern use of the {service} online service (the "Service") provided by the Administration.\n\n1.2. By using the Service, including registration, paying for services, or accessing materials, the User confirms that they have read and accept this Agreement in full.\n\n1.3. If the User does not agree, they must stop using the Service.',
+		'1.1. These Terms of Use (the "Agreement") govern use of the {service} online service (the "Service") provided by the Administration.\n\n1.2. By using the Service, including launching the bot, registration, paying for services, or accessing materials, the User confirms that they have read and accept this Agreement in full.\n\n1.3. If the User does not agree, they must stop using the Service.',
 	'terms.s1Title': '2. Nature of services and digital goods',
 	'terms.s1Body':
 		'2.1. The Service provides digital access to a Repdraft Pro subscription for the paid period: higher AI hint and photo program recognition limits, plus related Pro features in the Repdraft web and mobile apps as shown on the checkout screen before payment. Balance top-up is not offered.\n\n2.2. Materials provided through the Service may include:\n· information from open sources;\n· original materials of the Administration and/or third parties;\n· analytical reviews, collections, recommendations, and structured data.\n\n2.3. The User understands that the value of the Service digital goods and services is systematization, analysis, presentation, support, and updates, not exclusivity of individual information fragments.\n\n2.4. The Service does not claim or guarantee uniqueness, exclusivity, or unavailability of individual material elements outside the Service.',
@@ -3727,7 +3727,7 @@ const en: Dict = {
 		'9.1. The Administration may change this Agreement.\n\n9.2. The current version is published in the Service.\n\n9.3. Continued use of the Service means the User accepts the updated terms.',
 	'terms.s9Title': '10. Contact information',
 	'terms.s9Body':
-		'10.1. For all questions the User may contact support at {email} or via the feedback form on the site ({feedbackUrl}).\n\nBy using the Service, the User confirms that they have read and accept this Agreement in full.',
+		'10.1. For all questions the User may contact support at {email} or via the feedback form on the site ({feedbackUrl}).\n\nBy using the Service (including launching the bot and/or sending /start), the User confirms that they have read and accept this Agreement in full.',
 	'terms.privacyTitle': 'Privacy policy',
 	'terms.privacyBody': 'Personal data processing is also described in ',
 	'legal.requisitesTitle': 'Company details',
