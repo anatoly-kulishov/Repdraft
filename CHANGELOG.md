@@ -3,6 +3,10 @@
 Формат - [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии - [SemVer](https://semver.org/lang/ru/).
 Записи ведутся начиная с `0.23.1`.
 
+## [0.32.26] - 2026-12-13
+
+Стили skip-link и floating tabbar вернули в `shell.css` (first paint). После выноса `catalog.css` из корня на Home ломались шапка и нижняя навигация.
+
 ## [0.32.25] - 2026-12-13
 
 `vite dev` больше не падает: self-check квот ИИ всегда на in-memory store, ошибка логируется и не роняет процесс.

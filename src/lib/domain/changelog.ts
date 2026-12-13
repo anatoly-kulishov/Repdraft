@@ -14,6 +14,19 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.32.26',
+		highlights: {
+			ru: [
+				'На главной снова нормальная шапка и нижняя навигация',
+				'Ссылка «К содержимому» снова скрыта, пока не нажмёте Tab'
+			],
+			en: [
+				'Home header and bottom nav look right again',
+				'Skip-to-content stays hidden until you press Tab'
+			]
+		}
+	},
+	{
 		version: '0.32.25',
 		highlights: {
 			ru: ['Локальный запуск снова не падает на проверке лимитов ИИ'],

@@ -250,6 +250,287 @@ html[data-pwa-standalone] .ios-pwa-top--bg {
 .shell-nav-tabbar {
 	display: block;
 }
+
+/*
+ * Skip link + floating tabbar chrome live in the root layout.
+ * Must stay in the first-paint shell bundle - not catalog.css (deferred to
+ * exercises/builder/catalog layouts). Without these, Home shows a naked
+ * «К содержимому» link and an unstyled tab strip.
+ */
+.skip-link {
+	position: absolute;
+	left: 0.75rem;
+	top: 0.75rem;
+	z-index: 100;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+	background: var(--color-ink);
+	color: var(--color-bg);
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+	width: auto;
+	height: auto;
+	margin: 0;
+	padding: 0.5rem 0.85rem;
+	overflow: visible;
+	clip: auto;
+	clip-path: none;
+	border-radius: var(--radius-control);
+	outline: none;
+	box-shadow: var(--focus-ring);
+}
+
+.shell-nav-tabbar {
+	/* Own layer; pin to visual viewport bottom (see --vv-fixed-bottom in app.html). */
+	bottom: var(--vv-fixed-bottom, 0px);
+	transform: translateZ(0);
+	-webkit-backface-visibility: hidden;
+	padding-left: max(0.625rem, var(--safe-left));
+	padding-right: max(0.625rem, var(--safe-right));
+	padding-bottom: calc(var(--safe-bottom) + var(--tabbar-float-gap));
+	background: transparent;
+	border-top: none;
+	text-size-adjust: 100%;
+	-webkit-text-size-adjust: 100%;
+}
+
+.shell-nav-tabbar__inner {
+	width: 100%;
+	max-width: min(24rem, calc(100% - 1.25rem));
+	margin-inline: auto;
+	padding: var(--tabbar-inset);
+	border: 1px solid var(--glass-border);
+	border-radius: var(--radius-button);
+	background-color: var(--glass-bg);
+	background-image: var(--glass-sheen);
+	-webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+	backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+	box-shadow: var(--glass-shadow), var(--glass-inset);
+	overflow: hidden;
+}
+
+.shell-nav-tabbar__grid {
+	display: grid;
+	/* Home / Workouts / Exercises / Profile (Progress lives inside Profile). */
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	align-items: stretch;
+	gap: var(--tabbar-inset);
+	height: var(--tabbar-h);
+	padding: 0;
+}
+
+.tab-link {
+	display: flex;
+	align-items: stretch;
+	justify-content: stretch;
+	min-width: 0;
+	min-height: 0;
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	border: none;
+	border-radius: 0.75rem;
+	background: transparent;
+	box-shadow: none;
+	font: inherit;
+	font-size: 0.6875rem;
+	font-weight: 500;
+	line-height: 1.15;
+	letter-spacing: 0.01em;
+	color: var(--color-muted);
+	text-decoration: none;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+	-webkit-user-select: none;
+	user-select: none;
+	transition:
+		color 140ms ease,
+		background 160ms ease,
+		transform 120ms ease;
+}
+
+.tab-link:hover {
+	border-color: transparent;
+	background: transparent;
+	color: var(--color-muted);
+}
+
+.tab-link-icon {
+	position: relative;
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 1.375rem;
+	height: 1.375rem;
+	color: color-mix(in srgb, var(--color-muted) 88%, var(--color-ink));
+	transition: color 160ms ease;
+}
+
+.tab-link-icon svg {
+	display: block;
+	width: 1.375rem;
+	height: 1.375rem;
+}
+
+.tab-link[data-active='true'] .tab-link-icon {
+	color: var(--color-accent-text);
+}
+
+.tab-link__inner {
+	display: flex;
+	min-width: 0;
+	width: 100%;
+	height: 100%;
+	flex: 1 1 auto;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 0.1875rem;
+	padding: 0.1875rem 0.25rem;
+	border-radius: inherit;
+	background: transparent;
+	box-shadow: none;
+	white-space: nowrap;
+}
+
+.tab-link__label {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.tab-link[data-active='true'] {
+	color: var(--color-accent-text);
+	font-weight: 600;
+	background: var(--tab-link-active-bg);
+}
+
+.tab-link[data-active='true'] .tab-link-icon {
+	color: var(--color-accent-text);
+	filter: none;
+}
+
+.tab-link[data-active='true'] .tab-link__inner {
+	background: transparent;
+	box-shadow: none;
+}
+
+.tab-link:active {
+	transform: scale(0.97);
+}
+
+.tab-link:active:not([data-active='true']) {
+	background: color-mix(in srgb, var(--color-surface-muted) 80%, transparent);
+}
+
+.tab-link:active .tab-link__inner {
+	background: transparent;
+}
+
+.tab-link[data-active='true']:active {
+	background: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface));
+}
+
+.tab-link[data-active='true']:active .tab-link__inner {
+	background: transparent;
+}
+
+.shell-nav-tabbar__grid > .tab-link {
+	display: flex;
+	align-items: stretch;
+	justify-content: stretch;
+	width: 100%;
+	max-width: none;
+	min-width: 0;
+	min-height: 0;
+	height: 100%;
+	padding: 0;
+	margin: 0;
+	gap: 0;
+	align-self: stretch;
+	flex-shrink: 1;
+	border: none;
+	box-shadow: none;
+	transform: none;
+	border-radius: var(--tabbar-segment-r);
+}
+
+.shell-nav-tabbar__grid > .tab-link:first-child {
+	border-radius: var(--tabbar-end-r) var(--tabbar-segment-r) var(--tabbar-segment-r)
+		var(--tabbar-end-r);
+}
+
+.shell-nav-tabbar__grid > .tab-link:last-child {
+	border-radius: var(--tabbar-segment-r) var(--tabbar-end-r) var(--tabbar-end-r)
+		var(--tabbar-segment-r);
+}
+
+.shell-nav-tabbar__grid > .tab-link:hover {
+	border-color: transparent;
+	background: transparent;
+	color: var(--color-muted);
+}
+
+.shell-nav-tabbar__grid > .tab-link[data-active='true']:hover {
+	background: var(--tab-link-active-bg);
+	color: var(--color-accent-text);
+}
+
+.shell-nav-tabbar__grid > .tab-link[data-active='true'] .tab-link-icon {
+	color: var(--color-accent-text);
+}
+
+.shell-nav-tabbar__grid > .tab-link:active {
+	transform: scale(0.98);
+}
+
+.shell-nav-tabbar__grid > .tab-link:active:not([data-active='true']) {
+	background: color-mix(in srgb, var(--color-surface-muted) 80%, transparent);
+}
+
+.shell-nav-tabbar__grid > .tab-link[data-active='true']:active {
+	background: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface));
+}
+
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+	.shell-nav-tabbar__inner {
+		background-color: var(--color-surface);
+		background-image: none;
+		box-shadow: var(--shadow-float);
+	}
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+	.shell-nav-tabbar__inner {
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+		background-color: var(--color-surface);
+		background-image: none;
+	}
+}
+
+@media (max-width: 1023px) {
+	.shell-header-mobile-hidden {
+		display: none;
+	}
+
+	.shell-main--subroute {
+		padding-top: 0;
+	}
+}
+
 .shell-main {
 	display: flex;
 	flex-direction: column;
