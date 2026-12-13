@@ -5,6 +5,7 @@
 	import { cn } from '$lib/utils.js';
 	import ExerciseTechniqueSheet from '$lib/components/ExerciseTechniqueSheet.svelte';
 	import LiveExerciseHistorySheet from '$lib/components/live/LiveExerciseHistorySheet.svelte';
+	import LiveSetStopwatchLabel from '$lib/components/live/LiveSetStopwatchLabel.svelte';
 	import LucideIcon from '$lib/components/icons/LucideIcon.svelte';
 	import SwipeToDelete from '$lib/components/SwipeToDelete.svelte';
 	import { ICON_BUTTON, ICON_SMALL } from '$lib/components/icons/sizes';
@@ -19,7 +20,6 @@
 	import type { ExerciseIndexItem, SessionExercise, SetKind, WorkoutSession } from '$lib/domain/types';
 	import { NOTE_MAX, LIVE_REPS, REPS_INPUT_MAX_LEN, WEIGHT_INPUT_MAX_LEN, clampNote } from '$lib/domain/inputLimits';
 	import { isCardioBodyPart, measureOf, usesExtraKgField } from '$lib/domain/workout';
-	import { formatRestSec } from '$lib/i18n/format';
 	import {
 		exerciseWeightByWeek,
 		loadProfileForEquipment,
@@ -289,19 +289,6 @@
 
 	let timingSet = $state<number | null>(null);
 	let timingFrom = $state(0);
-	let timingNow = $state(0);
-	let tickTimer: ReturnType<typeof setInterval> | null = null;
-
-	function stopTicker() {
-		if (tickTimer !== null) {
-			clearInterval(tickTimer);
-			tickTimer = null;
-		}
-	}
-
-	function timerSeconds(): number {
-		return Math.max(0, Math.floor((timingNow - timingFrom) / 1000));
-	}
 
 	/** Stop the stopwatch. `log` writes the measured duration and marks the set done. */
 	function stopSetTimer(log: boolean) {
@@ -312,7 +299,6 @@
 			LIVE_REPS.max,
 			Math.max(1, minutes ? Math.round(elapsedSec / 60) : elapsedSec)
 		);
-		stopTicker();
 		timingSet = null;
 		if (!log) return;
 		onReps(si, String(value));
@@ -327,19 +313,12 @@
 		if (timingSet !== null) stopSetTimer(false);
 		timingSet = si;
 		timingFrom = Date.now();
-		timingNow = timingFrom;
-		stopTicker();
-		tickTimer = setInterval(() => {
-			timingNow = Date.now();
-		}, 250);
 	}
 
 	// A stopwatch belongs to the exercise that started it: switching drops the reading.
 	$effect(() => {
 		exerciseIndex;
 		timingSet = null;
-		stopTicker();
-		return stopTicker;
 	});
 
 	let notePh = $derived(translate(lang, cardio ? 'live.notePhCardio' : 'live.notePh'));
@@ -753,9 +732,7 @@
 									onclick={() => toggleSetTimer(si)}
 								>
 									{#if timingSet === si}
-										<span class="live-set-timer__time tabular-nums">
-											{formatRestSec(timerSeconds())}
-										</span>
+										<LiveSetStopwatchLabel from={timingFrom} />
 									{:else}
 										<LucideIcon icon={TimerIcon} size={ICON_BUTTON} />
 									{/if}

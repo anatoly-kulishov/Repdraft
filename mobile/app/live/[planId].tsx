@@ -28,7 +28,6 @@ import {
 	filterRepsInput,
 	filterWeightInput
 } from '@repdraft/domain/inputLimits';
-import { formatRestSec } from '@repdraft/i18n/format';
 import { RECORDS_STORAGE_KEY } from '@repdraft/domain/repository';
 import {
 	addLoggedSet,
@@ -393,22 +392,11 @@ export default function LiveScreen() {
 	const minutes = measure === 'minutes';
 	const [timingSet, setTimingSet] = useState<number | null>(null);
 	const [timingFrom, setTimingFrom] = useState(0);
-	const [timingNow, setTimingNow] = useState(0);
-
-	useEffect(() => {
-		if (timingSet == null) return;
-		const id = setInterval(() => setTimingNow(Date.now()), 250);
-		return () => clearInterval(id);
-	}, [timingSet]);
 
 	// A stopwatch belongs to one exercise: switching drops the reading.
 	useEffect(() => {
 		setTimingSet(null);
 	}, [selectedEi]);
-
-	function timerSeconds(): number {
-		return Math.max(0, Math.floor((timingNow - timingFrom) / 1000));
-	}
 	const bodyweight = Boolean(
 		ex &&
 			usesExtraKgField({
@@ -604,7 +592,6 @@ export default function LiveScreen() {
 			return;
 		}
 		setTimingFrom(Date.now());
-		setTimingNow(Date.now());
 		setTimingSet(si);
 	}
 
@@ -1149,7 +1136,7 @@ export default function LiveScreen() {
 									timed={timed}
 									minutes={minutes}
 									timerRunning={timingSet === si}
-									timerLabel={formatRestSec(timerSeconds())}
+									timerFrom={timingFrom}
 									onToggleTimer={() => void toggleSetTimer(si)}
 									canRemove={ex.sets.length > 1}
 									showKindBadge={loggedSetKind(set) !== 'work'}

@@ -425,19 +425,13 @@ function createLiveStore() {
 				const sec = restSecAfterSet(session, exerciseIndex, setIndex);
 				restUntil = sec > 0 ? Date.now() + sec * 1000 : null;
 			}
-			// Paint Done/Next first, then write. Quota failures still go through
-			// syncState / LiveLocalSaveCue (coalesce cannot rethrow into onComplete).
+			// Paint first, then coalesce localStorage (weight/reps keystrokes used to
+			// stringify+setItem on every input; weak phones jank). Done also coalesces;
+			// quota / save errors surface via syncState / LiveLocalSaveCue.
 			store.set({ ...prev, session, restUntil });
 			try {
-				persistActive(session, restUntil, {
-					coalesce: patch.completed === true
-				});
+				persistActive(session, restUntil, { coalesce: true });
 			} catch (err) {
-				// Sync path (non-coalesce): keep weight/reps edits; completed must fail loudly.
-				if (patch.completed === true) {
-					store.set(prev);
-					throw err;
-				}
 				console.warn('active session persist failed', err);
 			}
 		},
