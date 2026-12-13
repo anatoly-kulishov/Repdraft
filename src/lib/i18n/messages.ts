@@ -1163,6 +1163,8 @@ const ru: Dict = {
 	'network.syncing': 'Синхронизируем…',
 	'network.syncSuccess': 'Успешно сохранено',
 	'network.syncFailed': 'Не удалось синхронизировать',
+	'network.loadTruncated': 'Страница обрезалась сетью. Обновите или откройте через VPN.',
+	'network.loadTruncatedReload': 'Обновить',
 	'auth.loading': 'Загрузка…',
 	'common.loading': 'Загрузка…',
 	'common.sep': ' • ',
@@ -1525,7 +1527,7 @@ const ru: Dict = {
 		'Если вы публикуете клип, GIF и указанная вами подпись становятся доступны другим пользователям сервиса. Пользователи могут пожаловаться на клип; при подтверждении нарушения клип скрывается из общей ленты. Не размещайте персональные данные других людей без их согласия и законного основания.',
 	'privacy.s7Title': '8. Передача третьим лицам',
 	'privacy.s7Body':
-		'Для облачного хранения и входа мы привлекаем Supabase (supabase.com). Вход выполняется по email (пароль или ссылка на почту). Для защиты форм входа может использоваться Cloudflare Turnstile. При регистрации и смене пароля мы проверяем хэш пароля через Have I Been Pwned (k-anonymity: полный пароль на их сервер не отправляется). Для приёма платежей за Pro используются ЮKassa (РФ) или Stripe; данные карты обрабатывает провайдер, мы их не храним. Для распознавания программы по фото изображение по вашему действию отправляется в GigaChat (Сбер, РФ). Сообщения из формы обратной связи доставляются на почту оператора через Яндекс 360. Сайт размещается на сервере в Российской Федерации. Мы не продаём персональные данные и не передаём их рекламным сетям. Передача возможна по требованию закона или для защиты прав пользователей и сервиса.',
+		'Для облачного хранения и входа мы привлекаем Supabase (supabase.com). Вход выполняется по email (пароль или ссылка на почту). Для защиты форм входа может использоваться Cloudflare Turnstile. При регистрации и смене пароля мы проверяем хэш пароля через Have I Been Pwned (k-anonymity: полный пароль на их сервер не отправляется). Для приёма платежей за Pro используется Platega (platega.io); данные карты обрабатывает провайдер, мы их не храним. Для распознавания программы по фото изображение по вашему действию отправляется в GigaChat (Сбер, РФ). Сообщения из формы обратной связи доставляются на почту оператора через Яндекс 360. Сайт размещается на Vercel. Мы не продаём персональные данные и не передаём их рекламным сетям. Передача возможна по требованию закона или для защиты прав пользователей и сервиса.',
 	'privacy.s8Title': '9. Ваши права',
 	'privacy.s8Body':
 		'Вы вправе получить сведения об обработке, потребовать уточнения, блокирования или удаления данных, отозвать согласие, если обработка основана на согласии. В приложении доступны: изменение имени для приветствия, выход из аккаунта, удаление аккаунта (раздел «Опасная зона»), экспорт и восстановление резервной копии тренировок, истории и рекордов. Запросы также можно направить на {email}. Мы ответим в сроки, установленные законом.',
@@ -1534,7 +1536,7 @@ const ru: Dict = {
 		'Пока аккаунт активен, данные хранятся для синхронизации и отображения истории. При удалении аккаунта приложение удаляет связанные записи в облаке, размещённые вами клипы и учётную запись входа, а также очищает локальные данные на устройстве. Отдельные резервные копии у провайдера могут сохраняться ограниченное время по правилам инфраструктуры и законодательства. Переписка по обращениям из формы обратной связи хранится столько, сколько нужно для ответа и выполнения требований закона.',
 	'privacy.s10Title': '11. Трансграничная передача',
 	'privacy.s10Body':
-		'Supabase, Cloudflare (Turnstile) и Stripe при оплате могут обрабатывать данные на серверах за пределами Российской Федерации. Have I Been Pwned получает только префикс хэша пароля. ЮKassa и GigaChat работают в РФ. Трансграничная передача выполняется для целей, указанных в политике, с соблюдением требований 152-ФЗ.',
+		'Supabase, Cloudflare (Turnstile) и Platega при оплате могут обрабатывать данные на серверах за пределами Российской Федерации. Have I Been Pwned получает только префикс хэша пароля. GigaChat работает в РФ. Трансграничная передача выполняется для целей, указанных в политике, с соблюдением требований 152-ФЗ.',
 	'privacy.s11Title': '12. Изменения политики',
 	'privacy.s11Body':
 		'Мы можем обновлять политику при изменении функций сервиса или требований закона. Актуальная версия всегда доступна на этой странице; дата публикации указана выше. Продолжение использования сервиса после обновления означает согласие с новой редакцией, если иное не требуется законом.',
@@ -1567,7 +1569,7 @@ const ru: Dict = {
 		'Иллюстрации упражнений предоставлены Gym Visual и подчиняются их лицензии. Их нельзя копировать из Repdraft для других продуктов без отдельного разрешения Gym Visual.',
 	'terms.s5Title': '6. Цена и оплата',
 	'terms.s5Body':
-		'Базовые функции бесплатны. Repdraft Pro это платная подписка; актуальная цена, срок и состав функций показываются на странице оформления до оплаты. Оплата проходит через ЮKassa (карты РФ) или Stripe. Данные банковской карты обрабатывает платёжный провайдер, мы их не получаем и не храним. Моментом оплаты считается подтверждение платежа провайдером.',
+		'Базовые функции бесплатны. Repdraft Pro это платная подписка; актуальная цена, срок и состав функций показываются на странице оформления до оплаты. Оплата проходит через Platega (карты, СБП и другие способы на форме провайдера). Данные банковской карты обрабатывает платёжный провайдер, мы их не получаем и не храним. Моментом оплаты считается подтверждение платежа провайдером.',
 	'terms.s6Title': '7. Автопродление, отмена и возврат',
 	'terms.s6Body':
 		'Подписка продлевается автоматически на тот же срок, пока вы не отмените её в разделе управления подпиской; доступ сохраняется до конца оплаченного периода. Возврат денежных средств выполняется по правилам платёжного провайдера и законодательства РФ: отправьте запрос на {email} с датой и суммой платежа. Если Pro не был активирован по нашей вине, платёж возвращается полностью.',
@@ -3325,6 +3327,8 @@ const en: Dict = {
 	'network.syncing': 'Syncing…',
 	'network.syncSuccess': 'Successfully saved',
 	'network.syncFailed': 'Sync failed',
+	'network.loadTruncated': 'The network cut the page short. Reload or try a VPN.',
+	'network.loadTruncatedReload': 'Reload',
 	'auth.loading': 'Loading…',
 	'common.loading': 'Loading…',
 	'common.sep': ' • ',
@@ -3687,7 +3691,7 @@ const en: Dict = {
 		'If you publish a clip, the GIF and label you provide are visible to other users. Users may report a clip; if a violation is confirmed, the clip is hidden from the shared feed. Do not post other people\'s personal data without their consent and a lawful basis.',
 	'privacy.s7Title': '8. Third parties',
 	'privacy.s7Body':
-		'We use Supabase (supabase.com) for cloud storage and authentication. Sign-in is email-based (password or magic link). Cloudflare Turnstile may protect auth forms. On sign-up and password change we check a password hash prefix via Have I Been Pwned (k-anonymity: the full password is never sent). Pro payments go through YooKassa (Russia) or Stripe; card data is handled by the provider and never stored by us. Для photo program recognition, the image is sent to GigaChat (Sber, Russia) only when you ask for it. Feedback messages are delivered to the operator inbox via Yandex 360. The website is hosted on a server in Russia. We do not sell personal data or share it with ad networks. Disclosure may occur when required by law or to protect users and the service.',
+		'We use Supabase (supabase.com) for cloud storage and authentication. Sign-in is email-based (password or magic link). Cloudflare Turnstile may protect auth forms. On sign-up and password change we check a password hash prefix via Have I Been Pwned (k-anonymity: the full password is never sent). Pro payments go through Platega (platega.io); card data is handled by the provider and never stored by us. For photo program recognition, the image is sent to GigaChat (Sber, Russia) only when you ask for it. Feedback messages are delivered to the operator inbox via Yandex 360. The website is hosted on Vercel. We do not sell personal data or share it with ad networks. Disclosure may occur when required by law or to protect users and the service.',
 	'privacy.s8Title': '9. Your rights',
 	'privacy.s8Body':
 		'You may request access, rectification, erasure, restriction, or portability where applicable, and withdraw consent where processing is consent-based. In the app you can update your greeting name, sign out, delete your account (Danger zone), and export or restore a backup of workouts, history, and records. You may also email {email}. We respond within applicable legal time limits.',
@@ -3696,7 +3700,7 @@ const en: Dict = {
 		'While your account is active, data is kept for sync and history. When you delete your account, the app removes related cloud records, clips you uploaded, and the sign-in account, and clears local data on the device. Provider backups may be retained for a limited time under infrastructure and legal rules. Feedback correspondence is kept as long as needed to answer it and meet legal requirements.',
 	'privacy.s10Title': '11. International transfers',
 	'privacy.s10Body':
-		'Supabase, Cloudflare (Turnstile), and Stripe for payments may process data on servers outside your country. Have I Been Pwned receives only a password hash prefix. YooKassa and GigaChat run in Russia. Transfers are made for the purposes in this policy with safeguards required by law.',
+		'Supabase, Cloudflare (Turnstile), and Platega for payments may process data on servers outside your country. Have I Been Pwned receives only a password hash prefix. GigaChat runs in Russia. Transfers are made for the purposes in this policy with safeguards required by law.',
 	'privacy.s11Title': '12. Policy updates',
 	'privacy.s11Body':
 		'We may update this policy when the service or legal requirements change. The current version is always on this page; the publication date is shown above. Continued use after an update means you accept the new version where the law allows.',
@@ -3729,7 +3733,7 @@ const en: Dict = {
 		'Exercise illustrations come from Gym Visual under their license. Do not copy them from Repdraft into other products without Gym Visual\'s permission.',
 	'terms.s5Title': '6. Price and payment',
 	'terms.s5Body':
-		'Core features are free. Repdraft Pro is a paid subscription; the current price, term, and included features are shown on the checkout page before payment. Payments go through YooKassa (Russian cards) or Stripe. Card data is handled by the payment provider; we never receive or store it. Payment is deemed made when the provider confirms it.',
+		'Core features are free. Repdraft Pro is a paid subscription; the current price, term, and included features are shown on the checkout page before payment. Payments go through Platega (cards, SBP and other methods on the provider form). Card data is handled by the payment provider; we never receive or store it. Payment is deemed made when the provider confirms it.',
 	'terms.s6Title': '7. Renewal, cancellation, and refunds',
 	'terms.s6Body':
 		'The subscription renews automatically for the same term until you cancel it in the subscription section; access remains until the end of the paid period. Refunds follow the payment provider\'s rules and Russian law: email {email} with the payment date and amount. If Pro was not activated because of us, the payment is refunded in full.',

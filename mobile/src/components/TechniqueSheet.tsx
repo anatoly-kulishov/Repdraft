@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { labelBodyPart, labelEquipment } from '@repdraft/domain/labels.ru';
 import { techniquePreviewStepsForLocale } from '@repdraft/domain/techniquePreview';
 import {
@@ -101,9 +101,12 @@ export function TechniqueSheet({ exerciseId, onClose }: Props) {
 					<Text style={styles.meta}>{tt('exercise.noSteps')}</Text>
 				) : null}
 				{steps.map((step, i) => (
-					<Text key={i} style={styles.step}>
-						{i + 1}. {step}
-					</Text>
+					<View key={i} style={styles.stepRow}>
+						<Text style={styles.stepN} accessibilityElementsHidden>
+							{i + 1}.
+						</Text>
+						<Text style={styles.step}>{step}</Text>
+					</View>
 				))}
 			</ScrollView>
 		</BottomSheet>
@@ -115,12 +118,30 @@ function makeStyles(colors: ColorPalette) {
 		title: { color: colors.text, fontSize: 20, fontWeight: '800', fontFamily: fontFamily.extrabold },
 		meta: { color: colors.muted, fontSize: 13, fontFamily: fontFamily.regular },
 		scroll: { flexGrow: 0 },
-		body: { gap: space.sm, paddingBottom: space.sm },
+		body: {
+			gap: space.md,
+			paddingBottom: space.sm,
+			paddingHorizontal: 0
+		},
+		stepRow: {
+			flexDirection: 'row',
+			alignItems: 'flex-start',
+			gap: space.sm,
+			minHeight: touchMin / 2
+		},
+		stepN: {
+			color: colors.muted,
+			fontSize: 15,
+			lineHeight: 22,
+			minWidth: 22,
+			fontVariant: ['tabular-nums'],
+			fontFamily: fontFamily.semibold
+		},
 		step: {
+			flex: 1,
 			color: colors.text,
 			fontSize: 15,
 			lineHeight: 22,
-			minHeight: touchMin / 2,
 			fontFamily: fontFamily.regular
 		}
 	});

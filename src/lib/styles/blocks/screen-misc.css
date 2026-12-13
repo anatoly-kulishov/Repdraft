@@ -4362,18 +4362,20 @@ button.clip-composer__pick:hover:not(:disabled),
 
 /*
  * Technique-style chrome: sticky title full-bleed to the card edge.
+ * Pad head / body content / actions separately (no negative-margin sync).
  * Must beat `[data-slot=sheet-content]… .bottom-sheet__card { padding: … }`.
  */
 [data-slot='sheet-content'][data-side='bottom'].bottom-sheet
 	.bottom-sheet__card:has(.bottom-sheet__sticky-head) {
+	--sheet-pad-x: 1.05rem;
 	padding: 0;
 }
 
 [data-slot='sheet-content'][data-side='bottom'].bottom-sheet
 	.bottom-sheet__card:has(.bottom-sheet__sticky-head)
 	.bottom-sheet__body {
-	padding-inline: 1.05rem;
-	padding-bottom: 0;
+	/* Head is full-bleed; media/steps sit in .exercise-technique-sheet__content. */
+	padding: 0;
 }
 
 [data-slot='sheet-content'][data-side='bottom'].bottom-sheet
@@ -4381,7 +4383,7 @@ button.clip-composer__pick:hover:not(:disabled),
 	.bottom-sheet__actions {
 	margin-top: 0;
 	/* Full-bleed footer bar; keep inset around the CTA including bottom. */
-	padding: 0.65rem 1.05rem 0.85rem;
+	padding: 0.65rem var(--sheet-pad-x, 1.05rem) 0.85rem;
 	border-top: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
 	border-radius: 0 0 var(--radius-panel) var(--radius-panel);
 	background: var(--glass-bg-strong);
@@ -4399,8 +4401,8 @@ button.clip-composer__pick:hover:not(:disabled),
 	position: sticky;
 	top: 0;
 	z-index: 2;
-	margin: 0 -1.05rem 0.45rem;
-	padding: 0.85rem 1.05rem 0.5rem;
+	margin: 0 0 0.45rem;
+	padding: 0.85rem var(--sheet-pad-x, 1.05rem) 0.5rem;
 	background-color: var(--glass-bg-strong);
 	background-image: var(--glass-sheen);
 	-webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
@@ -4418,7 +4420,7 @@ button.clip-composer__pick:hover:not(:disabled),
 /* Vertically center the 48px hit target in the sticky chrome. */
 .bottom-sheet__sticky-head .bottom-sheet__close {
 	top: 50%;
-	right: 1.05rem;
+	right: var(--sheet-pad-x, 1.05rem);
 	transform: translateY(-50%);
 }
 
@@ -4674,7 +4676,7 @@ button.clip-composer__pick:hover:not(:disabled),
 	justify-content: center;
 	position: relative;
 	box-sizing: border-box;
-	margin: 0.85rem auto 0;
+	margin: 0.35rem auto 0;
 	width: var(--media-detail);
 	height: var(--media-detail);
 	max-width: 100%;
@@ -4742,16 +4744,46 @@ button.clip-composer__pick:hover:not(:disabled),
 	color: var(--color-muted);
 }
 
+/* Padded column under sticky head (avoids negative-margin body pad). */
+.exercise-technique-sheet__content {
+	box-sizing: border-box;
+	padding-inline: var(--sheet-pad-x, 1.05rem);
+	padding-bottom: 0.35rem;
+	min-width: 0;
+}
+
 .exercise-technique-sheet__steps {
 	margin: 0.85rem 0 0;
-	padding-left: 1.25rem;
+	padding: 0;
+	list-style: none;
 	display: flex;
 	flex-direction: column;
-	gap: 0.45rem;
+	gap: 0.65rem;
 	font-size: 0.8125rem;
 	line-height: 1.45;
 	color: var(--color-ink);
 	text-align: left;
+}
+
+.exercise-technique-sheet__steps > li {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.45rem;
+	margin: 0;
+	min-width: 0;
+}
+
+.exercise-technique-sheet__step-n {
+	flex: 0 0 auto;
+	min-width: 1.15rem;
+	font-variant-numeric: tabular-nums;
+	font-weight: 600;
+	color: var(--color-muted);
+}
+
+.exercise-technique-sheet__step-text {
+	flex: 1 1 auto;
+	min-width: 0;
 }
 
 .exercise-technique-sheet__steps-status {

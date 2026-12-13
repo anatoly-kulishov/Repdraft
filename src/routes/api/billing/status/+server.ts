@@ -35,7 +35,10 @@ export const GET: RequestHandler = async ({ request }) => {
 		const row = await loadEntitlementRow(gate.admin, gate.user.id);
 		if (row) {
 			const pro = isProActive({ status: row.status, proUntil: row.currentPeriodEnd });
-			const cancelable = pro && row.provider === 'yookassa' && row.status === 'active';
+			const cancelable =
+				pro &&
+				(row.provider === 'platega' || row.provider === 'yookassa') &&
+				row.status === 'active';
 			const manageable = Boolean(
 				pro && row.provider === 'stripe' && row.providerCustomerId
 			);

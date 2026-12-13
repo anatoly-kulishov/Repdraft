@@ -67,66 +67,71 @@
 			</div>
 		</div>
 	</div>
-	<div
-		class="exercise-technique-sheet__media media-well"
-		class:is-placeholder={stillFailed}
-		class:is-empty={stillFailed}
-	>
-		{#if stillFailed}
-			<div class="exercise-technique-sheet__fail" role="status">
-				<LucideIcon
-					icon={ImageOff}
-					size={28}
-					class="exercise-technique-sheet__fail-icon"
-				/>
-				<p class="exercise-technique-sheet__fail-text">
-					{translate(lang, 'exercise.mediaUnavailable')}
-				</p>
-			</div>
-		{:else}
-			<img
-				src={stillSrc}
-				alt=""
-				width="180"
-				height="180"
-				decoding="async"
-				class="exercise-technique-sheet__img exercise-technique-sheet__img--still"
-				onerror={() => {
-					stillFailed = true;
-					gifFailed = true;
-				}}
-			/>
-			{#if !gifFailed}
+	<div class="exercise-technique-sheet__content">
+		<div
+			class="exercise-technique-sheet__media media-well"
+			class:is-placeholder={stillFailed}
+			class:is-empty={stillFailed}
+		>
+			{#if stillFailed}
+				<div class="exercise-technique-sheet__fail" role="status">
+					<LucideIcon
+						icon={ImageOff}
+						size={28}
+						class="exercise-technique-sheet__fail-icon"
+					/>
+					<p class="exercise-technique-sheet__fail-text">
+						{translate(lang, 'exercise.mediaUnavailable')}
+					</p>
+				</div>
+			{:else}
 				<img
-					src={gifSrc}
+					src={stillSrc}
 					alt=""
 					width="180"
 					height="180"
 					decoding="async"
-					class="exercise-technique-sheet__img exercise-technique-sheet__img--gif"
-					class:is-ready={gifReady}
-					onload={() => {
-						gifReady = true;
-					}}
+					class="exercise-technique-sheet__img exercise-technique-sheet__img--still"
 					onerror={() => {
+						stillFailed = true;
 						gifFailed = true;
-						gifReady = false;
 					}}
 				/>
+				{#if !gifFailed}
+					<img
+						src={gifSrc}
+						alt=""
+						width="180"
+						height="180"
+						decoding="async"
+						class="exercise-technique-sheet__img exercise-technique-sheet__img--gif"
+						class:is-ready={gifReady}
+						onload={() => {
+							gifReady = true;
+						}}
+						onerror={() => {
+							gifFailed = true;
+							gifReady = false;
+						}}
+					/>
+				{/if}
 			{/if}
+		</div>
+		{#if stepsLoading && visibleSteps.length === 0}
+			<p class="exercise-technique-sheet__steps-status" aria-live="polite">
+				{translate(lang, 'auth.wait')}
+			</p>
+		{:else if visibleSteps.length > 0}
+			<ol class="exercise-technique-sheet__steps">
+				{#each visibleSteps as step, i (i)}
+					<li>
+						<span class="exercise-technique-sheet__step-n" aria-hidden="true">{i + 1}.</span>
+						<span class="exercise-technique-sheet__step-text">{step}</span>
+					</li>
+				{/each}
+			</ol>
 		{/if}
 	</div>
-	{#if stepsLoading && visibleSteps.length === 0}
-		<p class="exercise-technique-sheet__steps-status" aria-live="polite">
-			{translate(lang, 'auth.wait')}
-		</p>
-	{:else if visibleSteps.length > 0}
-		<ol class="exercise-technique-sheet__steps">
-			{#each visibleSteps as step, i (i)}
-				<li>{step}</li>
-			{/each}
-		</ol>
-	{/if}
 {/snippet}
 
 {#snippet actions()}
