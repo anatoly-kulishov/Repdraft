@@ -84,6 +84,11 @@
 		if (pathname.startsWith('/exercise/')) return true;
 		if (pathname.startsWith('/catalog')) return true;
 		if (pathname.startsWith('/articles')) return true;
+		/* Tools / programs: public reading pages own a ScreenHeader (back + title), no app chrome. */
+		if (pathname === '/tools' || pathname.startsWith('/tools/')) return true;
+		if (pathname === '/en/tools' || pathname.startsWith('/en/tools/')) return true;
+		if (pathname === '/programs' || pathname.startsWith('/programs/')) return true;
+		if (pathname === '/en/programs' || pathname.startsWith('/en/programs/')) return true;
 		if (pathname.startsWith('/auth')) return true;
 		if (pathname === '/privacy' || pathname === '/terms' || pathname === '/feedback') return true;
 		if (pathname.startsWith('/legal')) return true;

@@ -729,7 +729,7 @@
 									</AppButton>
 								{/if}
 								<AppButton
-									variant="ghost"
+									variant={item.signal === 'newcomer' ? 'secondary' : 'ghost'}
 									class="coach-queue-action"
 									onclick={() => void openQueueClient(item)}
 								>

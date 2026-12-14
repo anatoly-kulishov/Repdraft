@@ -81,6 +81,7 @@ const ru: Dict = {
 	'feedback.emailPlaceholder': 'you@example.com',
 	'feedback.emailHint':
 		'Необязательно. Оставьте, только если хотите получить ответ. Адрес не сохраняется в приложении.',
+	'feedback.emailLockedHint': 'Ответим на почту аккаунта. Адрес не сохраняется в приложении.',
 	'feedback.submit': 'Отправить',
 	'feedback.sending': 'Отправляем',
 	'feedback.sentTitle': 'Сообщение отправлено',
@@ -415,12 +416,12 @@ const ru: Dict = {
 	'coach.noMatches': 'Никого не найдено',
 	'coach.rowHint': 'Открыть последние тренировки',
 	'coach.weekActive': 'Активны за 7 дней: {n}',
-	'coach.trainedToday': 'Тренировался сегодня',
-	'coach.trainedYesterday': 'Тренировался вчера',
+	'coach.trainedToday': 'Тренировка сегодня',
+	'coach.trainedYesterday': 'Тренировка вчера',
 	'coach.totalsLine': 'Всего: {sessions} тр. · {sets} подх. · {kg} кг',
 	'coach.lastSessionShort': 'Последняя: {name}',
 	'coach.sessionSummary': '{when} · {min} мин · {sets} подх. · {kg} кг',
-	'coach.connectedOn': 'Подключён {when}',
+	'coach.connectedOn': 'Подключение: {when}',
 	'coach.remind': 'Напомнить',
 	'coach.results': 'Результаты',
 	'coach.remindMessage':
@@ -435,8 +436,8 @@ const ru: Dict = {
 	'coach.inviteCopyFail': 'Не удалось скопировать',
 	'coach.clientsTitle': 'Клиенты',
 	'coach.addDemo': 'Добавить демо-клиента',
-	'coach.never': 'Ещё не тренировалась',
-	'coach.activeNow': 'Тренировался недавно',
+	'coach.never': 'Ещё нет тренировок',
+	'coach.activeNow': 'Тренировка недавно',
 	'coach.statSets': 'Подходы',
 	'coach.statVolume': 'Тоннаж, кг',
 	'coach.revoke': 'Отключить',
@@ -459,7 +460,7 @@ const ru: Dict = {
 	'profile.coachesConnected': 'Подключено тренеров: {n}',
 	'profile.coachConnectedHint': 'Тренировки, подходы и рекорды видны тренеру.',
 	'profile.coachFallback': 'Тренер',
-	'coach.tierActive': 'Был(а) {n} дн. назад',
+	'coach.tierActive': 'Последняя тренировка {n} дн. назад',
 	'coach.tierStale': '{n} дн. без тренировки',
 	'coach.sessionMeta': '{when} · {sets} подх. · {volume} кг',
 	'coach.sessionDetailTitle': 'Тренировка',
@@ -1511,7 +1512,7 @@ const ru: Dict = {
 	'privacy.back': 'Аккаунт',
 	'privacy.link': 'Конфиденциальность',
 	'privacy.lead':
-		'Политика конфиденциальности регулирует сбор, использование и защиту информации пользователей сервиса. Собираются идентификаторы аккаунта, техническая информация и история взаимодействий. Данные используются для обеспечения работы сервиса, связи с пользователем и анализа. Передача информации третьим лицам возможна только в законодательно установленных случаях или с согласия пользователя. Хранение данных осуществляется в течение необходимого срока, их защита - в разумных пределах. Пользователь самостоятельно несёт ответственность за риски, связанные с передачей данных. Администрация вправе вносить изменения в Политику без уведомления - согласие считается принятым при дальнейшем использовании сервиса.',
+		'Политика конфиденциальности регулирует сбор, использование и защиту информации пользователей сервиса.\n\nСобираются идентификаторы аккаунта, техническая информация и история взаимодействий. Данные используются для обеспечения работы сервиса, связи с пользователем и анализа. Передача информации третьим лицам возможна только в законодательно установленных случаях или с согласия пользователя.\n\nХранение данных осуществляется в течение необходимого срока, их защита - в разумных пределах. Пользователь самостоятельно несёт ответственность за риски, связанные с передачей данных. Администрация вправе вносить изменения в Политику без уведомления - согласие считается принятым при дальнейшем использовании сервиса.',
 	'privacy.updated': 'Дата публикации: 13 декабря 2026 г.',
 	'privacy.s0Title': '1. Общие положения',
 	'privacy.s0Body':
@@ -1587,12 +1588,11 @@ const ru: Dict = {
 	'legal.addressLabel': 'Адрес',
 	'legal.emailLabel': 'Электронная почта',
 	'legal.licensesTitle': 'Лицензии',
-	'legal.licensesBody':
-		'Шрифт Inter распространяется по лицензии SIL Open Font License 1.1 и размещён на нашем сервере. Иллюстрации и GIF упражнений принадлежат Gym Visual и используются на их условиях.',
+	'legal.licensesFontBody':
+		'Шрифт Inter распространяется по лицензии SIL Open Font License 1.1 и размещён на нашем сервере.',
 	'legal.licensesFont': 'Inter, SIL OFL 1.1',
-	'legal.licensesMedia': 'Gym Visual, условия использования',
-	'legal.termsLink': 'Условия использования',
-	'legal.privacyLink': 'Политика конфиденциальности',
+	'legal.requisitesMissingOne': '{list} - не указан.',
+	'legal.requisitesMissingMany': '{list} - не указаны.',
 	'legal.footerAria': 'Правовая информация',
 	'legal.footerTerms': 'Условия',
 	'legal.footerPrivacy': 'Конфиденциальность',
@@ -1751,7 +1751,7 @@ const ru: Dict = {
 	'coach.queueHide': 'Скрыть до завтра',
 	'coach.queueCopied': 'Текст в буфере — отправь его клиенту',
 	'coach.queueHidden': 'Скрыто до завтра',
-	'coach.queueNewcomerTitle': 'Подключился, но не начал',
+	'coach.queueNewcomerTitle': 'Подключение без первой тренировки',
 	'coach.queueNewcomerWhy': 'Ни одной тренировки: нужен первый план и первый шаг',
 	'coach.queueIdleTitle': 'Тихий {days} дн.',
 	'coach.queueIdleRiskTitle': 'Риск уйти: {days} дн. без тренировок',
@@ -1760,7 +1760,7 @@ const ru: Dict = {
 	'coach.queueThisExercise': 'это упражнение',
 	'coach.queueOtherExercise': 'упражнение на ту же группу',
 	'coach.queueDraftNewcomer':
-		'{name}, привет! Собрал план на первые две недели: три короткие тренировки. Начнём с первой - запиши подходы в Repdraft, я посмотрю и подскажу, что подкрутить.',
+		'{name}, привет! План на первые две недели готов: три короткие тренировки. Начнём с первой - запиши подходы в Repdraft, я посмотрю и подскажу, что подкрутить.',
 	'coach.queueDraftIdle':
 		'{name}, привет! Последняя тренировка была {days} дн. назад. Давай вернёмся мягко: на этой неделе хватит двух коротких сессий. Поставить план на ближайшие дни?',
 	'coach.queueDraftStall':
@@ -2246,6 +2246,7 @@ const en: Dict = {
 	'feedback.emailPlaceholder': 'you@example.com',
 	'feedback.emailHint':
 		'Optional. Leave it only if you want a reply. The address is not stored in the app.',
+	'feedback.emailLockedHint': 'We reply to your account email. The address is not stored in the app.',
 	'feedback.submit': 'Send',
 	'feedback.sending': 'Sending',
 	'feedback.sentTitle': 'Message sent',
@@ -3666,7 +3667,7 @@ const en: Dict = {
 	'privacy.back': 'Account',
 	'privacy.link': 'Privacy',
 	'privacy.lead':
-		'This Privacy Policy governs the collection, use, and protection of user information for the service. We collect account identifiers, technical information, and interaction history. Data is used to operate the service, contact the user, and for analysis. Disclosure to third parties is only where required by law or with user consent. Data is stored for as long as needed and protected with reasonable measures. The user bears risks related to transmitting data. The Administration may change this Policy without notice; continued use means acceptance.',
+		'This Privacy Policy governs the collection, use, and protection of user information for the service.\n\nWe collect account identifiers, technical information, and interaction history. Data is used to operate the service, contact the user, and for analysis. Disclosure to third parties is only where required by law or with user consent.\n\nData is stored for as long as needed and protected with reasonable measures. The user bears risks related to transmitting data. The Administration may change this Policy without notice; continued use means acceptance.',
 	'privacy.updated': 'Published: 13 December 2026.',
 	'privacy.s0Title': '1. General provisions',
 	'privacy.s0Body':
@@ -3742,12 +3743,11 @@ const en: Dict = {
 	'legal.addressLabel': 'Address',
 	'legal.emailLabel': 'Email',
 	'legal.licensesTitle': 'Licenses',
-	'legal.licensesBody':
-		'The Inter typeface is distributed under the SIL Open Font License 1.1 and self-hosted on our server. Exercise illustrations and GIFs belong to Gym Visual and are used under their terms.',
+	'legal.licensesFontBody':
+		'The Inter typeface is distributed under the SIL Open Font License 1.1 and self-hosted on our server.',
 	'legal.licensesFont': 'Inter, SIL OFL 1.1',
-	'legal.licensesMedia': 'Gym Visual terms of use',
-	'legal.termsLink': 'Terms of use',
-	'legal.privacyLink': 'Privacy policy',
+	'legal.requisitesMissingOne': '{list} - not specified.',
+	'legal.requisitesMissingMany': '{list} - not specified.',
 	'legal.footerAria': 'Legal information',
 	'legal.footerTerms': 'Terms',
 	'legal.footerPrivacy': 'Privacy',
@@ -3924,7 +3924,7 @@ const en: Dict = {
 	'coach.queueHide': 'Hide until tomorrow',
 	'coach.queueCopied': 'Copied — send it to your client',
 	'coach.queueHidden': 'Hidden until tomorrow',
-	'coach.queueNewcomerTitle': 'Signed up, never trained',
+	'coach.queueNewcomerTitle': 'Connected, no workouts yet',
 	'coach.queueNewcomerWhy': 'No sessions yet: needs a first plan and a first step',
 	'coach.queueIdleTitle': 'Quiet for {days} d',
 	'coach.queueIdleRiskTitle': 'Churn risk: {days} d without training',
@@ -3933,7 +3933,7 @@ const en: Dict = {
 	'coach.queueThisExercise': 'this exercise',
 	'coach.queueOtherExercise': 'an exercise for the same muscle group',
 	'coach.queueDraftNewcomer':
-		'{name}, hi! I put together a plan for your first two weeks: three short sessions. Let us start with the first one - log the sets in Repdraft, I will look and tell you what to tweak.',
+		'{name}, hi! A plan for your first two weeks is ready: three short sessions. Let us start with the first one - log the sets in Repdraft, I will look and tell you what to tweak.',
 	'coach.queueDraftIdle':
 		'{name}, hi! Your last session was {days} d ago. Let us ease back in: two short sessions this week are enough. Shall I set a plan for the next few days?',
 	'coach.queueDraftStall':

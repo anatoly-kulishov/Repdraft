@@ -1,4 +1,7 @@
 <script lang="ts">
+	import '$lib/styles/blocks/legal.css';
+	import LegalMeta from '$lib/components/LegalMeta.svelte';
+	import LegalSections from '$lib/components/LegalSections.svelte';
 	import ScreenHeader from '$lib/components/ScreenHeader.svelte';
 	import WhatsNewSheet from '$lib/components/WhatsNewSheet.svelte';
 	import { privacyPolicyVars } from '$lib/legal/privacyOperator';
@@ -9,6 +12,12 @@
 	let lang = $derived($resolvedLocale);
 	let title = $derived(translate(lang, 'terms.title'));
 	let policyVars = $derived(privacyPolicyVars());
+	let leadParagraphs = $derived(
+		translate(lang, 'terms.lead')
+			.split(/\n{2,}/)
+			.map((paragraph) => paragraph.trim())
+			.filter(Boolean)
+	);
 
 	const sections = [
 		['terms.s0Title', 'terms.s0Body'],
@@ -29,32 +38,34 @@
 <div class="content-page content-page--narrow privacy-page">
 	<ScreenHeader {title} backHref="/" />
 
-	{#if translate(lang, 'terms.lead').trim()}
-		<p class="privacy-page__lead">{translate(lang, 'terms.lead')}</p>
-	{/if}
-	<p class="privacy-page__updated">{translate(lang, 'terms.updated')}</p>
+	<header class="privacy-page__intro">
+		{#if leadParagraphs.length > 0}
+			<div class="privacy-page__lead">
+				{#each leadParagraphs as paragraph}
+					<p>{paragraph}</p>
+				{/each}
+			</div>
+		{/if}
+		<LegalMeta text={translate(lang, 'terms.updated')} />
+	</header>
 
 	<div class="privacy-page__body panel">
-		{#each sections as [headingKey, bodyKey] (headingKey)}
-			<section class="privacy-page__section">
-				<h2 class="section-title">{translate(lang, headingKey)}</h2>
-				<p class="privacy-page__prose">{translate(lang, bodyKey, policyVars)}</p>
+		<LegalSections {sections} vars={policyVars} {lang}>
+			<section class="legal-doc__section">
+				<h2 class="section-title legal-doc__title">
+					{translate(lang, 'terms.privacyTitle')}
+				</h2>
+				<p class="legal-clause__text">
+					{translate(lang, 'terms.privacyBody')}<a class="privacy-page__media-link" href="/privacy">{translate(lang, 'privacy.link')}</a>.
+				</p>
 			</section>
-		{/each}
 
-		<section class="privacy-page__section">
-			<h2 class="section-title">{translate(lang, 'terms.privacyTitle')}</h2>
-			<p>
-				{translate(lang, 'terms.privacyBody')}
-				<a class="privacy-page__media-link" href="/privacy">{translate(lang, 'privacy.link')}</a>.
+			<p class="privacy-page__media-links">
+				<a class="privacy-page__media-link" href="/legal/requisites">
+					{translate(lang, 'legal.requisitesTitle')}
+				</a>
 			</p>
-		</section>
-
-		<p class="privacy-page__media-links">
-			<a class="privacy-page__media-link" href="/legal/requisites">
-				{translate(lang, 'legal.requisitesTitle')}
-			</a>
-		</p>
+		</LegalSections>
 	</div>
 
 	<WhatsNewSheet class="privacy-page__version" />

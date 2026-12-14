@@ -9,6 +9,12 @@
 	gap: 16px;
 }
 
+/* Flow page: the sticky ScreenHeader is the page's first row; the column gap
+ * already spaces it, so its own margin would double the air under the header. */
+.programs-page > .screen-header:first-child {
+	margin-bottom: 0;
+}
+
 .programs-lead {
 	margin: 0;
 	max-width: 62ch;

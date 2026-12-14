@@ -1,0 +1,237 @@
+.privacy-page {
+	--screen-header-content-gap: 0.5rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	padding-bottom: 1.5rem;
+}
+
+@media (max-width: 1023px) {
+	/* Long legal copy: an opaque header, so clauses never ghost through the frost.
+	   Extra `.shell-main--subroute` keeps this above the shell frost rule. */
+	.shell-main--subroute .privacy-page .screen-header:not(.screen-header--embedded) {
+		background: var(--color-bg);
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+
+	/* Long titles («Конфиденциальность», «Пользовательское соглашение»):
+	   one line at 320px instead of a hyphenated break. */
+	.privacy-page .screen-header-title {
+		font-size: 1.25rem;
+		hyphens: manual;
+	}
+}
+
+.privacy-page__intro {
+	display: flex;
+	flex-direction: column;
+	gap: 0.55rem;
+}
+
+.privacy-page__lead {
+	max-width: 62ch;
+	font-size: 0.9375rem;
+	line-height: 1.6;
+	color: var(--color-muted);
+	text-wrap: pretty;
+}
+
+.privacy-page__lead p {
+	margin: 0;
+}
+
+.privacy-page__lead p + p {
+	margin-top: 0.5rem;
+}
+
+/* First sentence states what the policy is; the rest is context. */
+.privacy-page__lead p:first-child {
+	font-size: 1rem;
+	line-height: 1.55;
+	color: var(--color-ink);
+}
+
+.privacy-page__updated {
+	align-self: flex-start;
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.1rem 0.4rem;
+	max-width: 100%;
+	margin: 0;
+	padding: 0.3rem 0.65rem 0.3rem 0.55rem;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--color-surface-muted) 70%, transparent);
+	font-size: 0.8125rem;
+	line-height: 1.35;
+	color: var(--color-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.privacy-page__updated svg {
+	flex-shrink: 0;
+	opacity: 0.85;
+}
+
+.privacy-page__updated-label {
+	color: var(--color-muted);
+}
+
+.privacy-page__updated-value {
+	color: var(--color-ink);
+	font-weight: 500;
+}
+
+.privacy-page__body.panel {
+	padding: 1.05rem 1.05rem 1.2rem;
+}
+
+.privacy-page__body {
+	display: flex;
+	flex-direction: column;
+	gap: 0;
+}
+
+.legal-doc {
+	display: flex;
+	flex-direction: column;
+	gap: 0;
+}
+
+.legal-doc__section {
+	display: flex;
+	flex-direction: column;
+	gap: 0.55rem;
+}
+
+.legal-doc__section + .legal-doc__section {
+	margin-top: 1rem;
+	padding-top: 1rem;
+	border-top: 1px solid color-mix(in srgb, var(--color-border) 82%, transparent);
+}
+
+.legal-doc__title {
+	margin: 0;
+	font-size: 1.0625rem;
+	font-weight: 650;
+	line-height: 1.35;
+	letter-spacing: -0.015em;
+}
+
+.legal-doc__body {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+}
+
+.legal-clause {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	column-gap: 0.5rem;
+	align-items: start;
+}
+
+.legal-clause__num {
+	padding-top: 0.12em;
+	font-size: 0.8125rem;
+	line-height: 1.6;
+	font-variant-numeric: tabular-nums;
+	color: color-mix(in srgb, var(--color-muted) 88%, transparent);
+}
+
+.legal-clause__text {
+	margin: 0;
+	max-width: 68ch;
+	font-size: 0.9375rem;
+	line-height: 1.6;
+	color: color-mix(in srgb, var(--color-ink) 88%, var(--color-muted));
+	text-wrap: pretty;
+}
+
+.legal-list {
+	display: flex;
+	flex-direction: column;
+	gap: 0.2rem;
+	margin: 0.35rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.legal-list li {
+	position: relative;
+	padding-left: 0.85rem;
+	font-size: 0.9375rem;
+	line-height: 1.55;
+	color: color-mix(in srgb, var(--color-ink) 88%, var(--color-muted));
+}
+
+.legal-list li::before {
+	content: '';
+	position: absolute;
+	left: 0.1rem;
+	top: 0.62em;
+	width: 0.28rem;
+	height: 0.28rem;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--color-muted) 80%, transparent);
+}
+
+.privacy-page__ownership {
+	margin: 1rem 0 0;
+	padding-top: 0.85rem;
+	border-top: 1px solid color-mix(in srgb, var(--color-border) 82%, transparent);
+	font-size: 0.8125rem;
+	line-height: 1.4;
+	color: var(--color-muted);
+}
+
+.privacy-page__media {
+	display: flex;
+	flex-direction: column;
+	gap: 0.55rem;
+}
+
+.privacy-page__media-attribution {
+	margin: 0;
+	font-size: 0.875rem;
+	line-height: 1.5;
+	color: var(--color-muted);
+}
+
+.privacy-page__media-link {
+	color: var(--color-accent);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.privacy-page__media-link:hover {
+	color: var(--color-ink);
+}
+
+.privacy-page__media-links {
+	margin: 0;
+	font-size: 0.875rem;
+	line-height: 1.5;
+}
+
+.privacy-page__media-sep {
+	margin-inline: 0.35rem;
+	color: var(--color-muted);
+}
+
+@media (min-width: 1024px) {
+	.privacy-page .subroute-desktop-head {
+		margin-bottom: 0.35rem;
+	}
+
+	.privacy-page__body.panel {
+		padding: 1rem 1.15rem 1.2rem;
+	}
+}
+
+.privacy-page__version {
+	margin: 0.35rem 0 0;
+	padding-inline: 0;
+}
+
