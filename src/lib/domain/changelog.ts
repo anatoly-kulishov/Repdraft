@@ -14,6 +14,13 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.32.30',
+		highlights: {
+			ru: ['Шапка экрана стала плотнее: при прокрутке текст больше не проступает сквозь неё'],
+			en: ['The screen header is denser: text no longer shows through it while you scroll']
+		}
+	},
+	{
 		version: '0.32.29',
 		highlights: {
 			ru: [

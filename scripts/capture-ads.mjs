@@ -346,16 +346,24 @@ async function shot(page, file, opts = {}) {
 
 const PHONE = { width: 360, height: 800 };
 
+/** Pin the viewport to the end of the document so the floating tabbar rests on the footer pad. */
+async function scrollToBottom(page) {
+	for (let i = 0; i < 2; i += 1) {
+		await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+		await page.waitForTimeout(250);
+	}
+}
+
 async function captureClean(page, phoneDir) {
 	const screens = [
-		{ file: '01-home.png', path: '/' },
+		{ file: '01-home.png', path: '/', hideTabbar: true },
 		{ file: '02-plan-cardio.png', path: '/workouts/plan-cardio' },
 		{ file: '04-cycle.png', path: '/cycle', hideTabbar: true },
 		{ file: '05-progress.png', path: '/progress', hideTabbar: true },
-		{ file: '07-catalog.png', path: '/exercises' },
+		{ file: '07-catalog.png', path: '/exercises', hideTabbar: true },
 		{ file: '08-exercise-treadmill.png', path: '/exercise/0684' },
 		{ file: '09-history.png', path: '/workouts/history/s1' },
-		{ file: '10-workouts.png', path: '/workouts' }
+		{ file: '10-workouts.png', path: '/workouts', hideTabbar: true }
 	];
 
 	for (const screen of screens) {
@@ -385,6 +393,7 @@ async function captureClean(page, phoneDir) {
 
 	await page.clock.setFixedTime(DEMO_TIME);
 	await goto(page, '/workouts/summary?id=s2');
+	await scrollToBottom(page);
 	await shot(page, join(phoneDir, '12-summary.png'));
 
 	// Builder last: opening it fills the draft dock, which would badge every later shot.
@@ -415,7 +424,7 @@ async function mockAiPlan(page) {
 			await route.fulfill({
 				status: 200,
 				contentType: 'application/json',
-				body: JSON.stringify({ available: true, provider: 'GigaChat' })
+				body: JSON.stringify({ available: true, provider: 'GigaChat', access: 'open' })
 			});
 			return;
 		}
@@ -475,13 +484,16 @@ const CARD_CSS = `
 `;
 
 // Rectangles in the original 360×800 CSS viewport. Keep whole rows and chart legends.
+// Re-measure on fresh clean PNGs after UI changes: every rect should end on a panel
+// border or a row separator, otherwise the card shows a card sliced mid-row.
 const DETAILS = {
-	timer:    { file: '11-live-plank.png', x: 18, y: 205, w: 324, h: 240 },
-	wave:     { file: '04-cycle.png', x: 17, y: 400, w: 326, h: 185 },
+	timer:    { file: '11-live-plank.png', x: 17, y: 196, w: 326, h: 251 },
+	live:     { file: '11-live-plank.png', x: 17, y: 78, w: 326, h: 369 },
+	wave:     { file: '04-cycle.png', x: 17, y: 388, w: 326, h: 185 },
 	history:  { file: '01-home.png', x: 17, y: 382, w: 326, h: 237 },
-	draft:    { file: '06-ai-plan.png', x: 18, y: 317, w: 324, h: 197 },
+	draft:    { file: '06-ai-plan.png', x: 17, y: 375, w: 326, h: 210 },
 	progress: { file: '05-progress.png', x: 17, y: 194, w: 326, h: 277 },
-	plan:     { file: '02-plan-cardio.png', x: 17, y: 267, w: 326, h: 338 }
+	plan:     { file: '02-plan-cardio.png', x: 17, y: 203, w: 326, h: 352 }
 };
 
 const POSTS = [
@@ -512,7 +524,11 @@ const POSTS = [
 ];
 
 const STORIES = [
-	{ ...POSTS[0], file: 'story-1-plank-1080x1920.jpg' },
+	{
+		...POSTS[0], file: 'story-1-plank-1080x1920.jpg', detail: 'live',
+		title: 'Сколько ты продержался?',
+		sub: 'В плане 45 секунд. Секундомер записывает реальное время подхода, а не плановое.'
+	},
 	{
 		...POSTS[1], file: 'story-2-cycle-1080x1920.jpg', title: 'Цикл на 8 недель',
 		sub: 'Следи за объёмом и интенсивностью на графике. В третью неделю нагрузка снижается.'
@@ -626,10 +642,11 @@ async function main() {
 		writeFileSync(join(OUT, 'README.md'), `# Repdraft · ${STAMP}
 
 Снимки веб-приложения на русском языке в тёмной теме. На экранах локальные демонстрационные данные.
+Дата в названии папки - это \`ADS_STAMP\`: к ней привязаны демо-даты в данных. Интерфейс снят с текущего build.
 
 | Папка | Размер | Материалы |
 |---|---|---|
-| clean/ | 1080×2400 PNG | 12 экранов приложения |
+| clean/ | 1080×2400 PNG | 12 экранов приложения, на длинных экранах без плавающего таб-бара |
 | posts/ | 1080×1350 JPEG | 4 поста для ленты Telegram и VK |
 | stories/ | 1080×1920 JPEG | 3 сторис, поля сверху и снизу по 274 пикселя |
 | landing/ | 1600×1000 JPEG | Главный баннер и блок о секундомере |
@@ -663,6 +680,9 @@ ADS_ONLY=cards npm run ads
 
 Для быстрой съёмки нужен готовый локальный build с пустыми ключами внешних сервисов.
 Режим cards использует существующие PNG. Фикстуры, подписи и макеты находятся в scripts/capture-ads.mjs.
+
+Кропы карточек заданы в \`DETAILS\` (scripts/capture-ads.mjs) в CSS-пикселях вьюпорта 360×800.
+После правок интерфейса их надо перемерить по свежим clean PNG: границы панелей - тонкие светлые линии.
 `);
 	}
 	console.log('[ads] done →', relative(ROOT, OUT));
