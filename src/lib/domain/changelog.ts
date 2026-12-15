@@ -14,6 +14,13 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.32.31',
+		highlights: {
+			ru: ['«Рекорды» открываются без мигания: сразу видно список или «Рекордов пока нет»'],
+			en: ['Records opens without flicker: you see the list or “no records yet” right away']
+		}
+	},
+	{
 		version: '0.32.30',
 		highlights: {
 			ru: ['Шапка экрана стала плотнее: при прокрутке текст больше не проступает сквозь неё'],

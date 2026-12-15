@@ -59,7 +59,11 @@ export async function refreshLocalCloudList<T>(opts: {
 		return result;
 	}
 
-	emit({ items: local, state: 'stale' });
+	/* Nothing on screen and nothing local: `stale` would only tear down a
+	   known-empty state (and mount the skeleton) while the cloud answers. */
+	if (local.length > 0 || (previous?.length ?? 0) > 0) {
+		emit({ items: local, state: 'stale' });
+	}
 
 	try {
 		const cloud = await withTimeout(opts.cloudList(), CLOUD_REQUEST_MS);

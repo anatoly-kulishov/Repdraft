@@ -28,3 +28,11 @@ alwaysApply: false
 Симптомы «забыли dashboard»: `provider is not enabled`, письмо не приходит, после клика по ссылке белый экран / ошибка redirect, Captcha rejected.
 Симптом без service role: «Удаление аккаунта пока не настроено на сервере».
 PWA caveat: «подтвердил в Safari, в иконке всё ещё гость» - не баг redirect URL; разные storage contexts на iOS.
+
+## RPC grants и storage-политики (проверять после каждого SQL)
+
+Supabase выдаёт `EXECUTE` на новую функцию в `public` **явно** ролям `anon` и `authenticated` (default privileges). Поэтому `revoke all ... from public` ничего не закрывает: функция остаётся вызываемой через PostgREST с публичным ключом. Для service-only RPC перечисляй роли: `revoke all on function ... from public, anon, authenticated;` + `grant execute ... to service_role;`.
+
+То же с бакетами: публичный бакет нужен только для чтения по URL (`getPublicUrl`). Любая SELECT-политика на `storage.objects` для `anon` добавляет листинг, то есть перечисление папок: в `avatars` папка = `user_id`.
+
+Проверка снаружи, публичным ключом: `npm run check:rls` (ждёт `PASS` по всем пунктам). Патчи: `~/.repdraft-sql/ai-quota-rpc-lockdown.sql`, `~/.repdraft-sql/storage-avatars-listing.sql`.
