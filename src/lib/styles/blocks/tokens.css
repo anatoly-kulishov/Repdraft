@@ -193,8 +193,10 @@
 	--skeleton-motion-bg: var(--skeleton-base);
 	/* Component tokens — override in html[data-theme='light'] (P4). */
 	--chrome-header-bg: color-mix(in srgb, var(--color-surface) 74%, transparent);
-	/* Fixed sub-route header scrolls over content — denser so text can't ghost. */
-	--chrome-header-strong: color-mix(in srgb, var(--color-surface) 92%, transparent);
+	/* Fixed sub-route header scrolls over content — denser so text can't ghost.
+	   Below ~97% a white row sliding under the plate still reads as ghost text
+	   (0.08 bleed of #fff on the dark surface is visible in screenshots and at 1x). */
+	--chrome-header-strong: color-mix(in srgb, var(--color-surface) 97%, transparent);
 	--icon-plate-bg: color-mix(in srgb, var(--color-accent) 10%, var(--color-surface));
 	--icon-plate-color: color-mix(in srgb, var(--color-accent-text) 82%, var(--color-ink));
 	--icon-plate-accent-bg: color-mix(in srgb, var(--color-accent) 18%, var(--color-surface));
@@ -457,7 +459,7 @@ html[data-theme='light'] {
 	--skeleton-panel-shadow: var(--glass-panel-shadow), var(--glass-inset);
 	--skeleton-motion-bg: var(--skeleton-base);
 	--chrome-header-bg: color-mix(in srgb, var(--color-surface) 74%, transparent);
-	--chrome-header-strong: color-mix(in srgb, var(--color-surface) 95%, transparent);
+	--chrome-header-strong: color-mix(in srgb, var(--color-surface) 97%, transparent);
 	--icon-plate-bg: color-mix(in srgb, var(--color-accent) 7%, var(--color-surface));
 	--icon-plate-color: color-mix(in srgb, var(--color-accent-text) 88%, var(--color-ink));
 	--icon-plate-accent-bg: color-mix(in srgb, var(--color-accent) 13%, var(--color-surface));

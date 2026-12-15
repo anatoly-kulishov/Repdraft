@@ -19,6 +19,26 @@ Private (см. `.env.example`): `SUPABASE_SERVICE_ROLE_KEY` (durable AI quota н
 PUBLIC_SITE_URL=https://www.repdraft.xyz npm run build
 ```
 
+## Cloudflare proxy
+
+Зона `.xyz` проксируется Cloudflare (оранжевое облако). Vercel в Domains пишет
+«Proxy Detected» - это ожидаемо, не ошибка: WAF/DDoS-митигацию Vercel отдаём
+Cloudflare. Оставляем прокси включённым.
+
+Обязательные настройки, иначе сайт ломается:
+
+- SSL/TLS = **Full (strict)**; Flexible даёт редирект-loop.
+- **Rocket Loader выключен** - ломает гидрацию SvelteKit.
+- Auto Minify не включать (функция устарела).
+- Cache rules: не кешировать HTML, `/api/*`, `/auth*` и ответы с `Set-Cookie`;
+  `/_app/immutable/*` и картинки кешировать можно.
+- `clientIp()` (`src/lib/server/clientIp.ts`) читает первый `X-Forwarded-For`;
+  Cloudflare кладёт туда реальный IP клиента, поэтому квоты AI и лимиты по IP
+  продолжают работать.
+
+После правок в Cloudflare: `npm run check:rf` (gzip главной в бюджете) и вход
+через Turnstile.
+
 ## RF без VPS (бесплатная митигация)
 
 Из РФ ответы через зарубежный edge иногда обрезаются (~16 КБ на ответ). Платного RF-зеркала нет.
