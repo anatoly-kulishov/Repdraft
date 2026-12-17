@@ -36,7 +36,8 @@
 	import { whenIdle } from '$lib/browser/idle';
 	import { readSearchParam } from '$lib/navigation/urlSearchParams';
 	import { page } from '$app/stores';
-	import { onNavigate } from '$app/navigation';
+	import { afterNavigate, onNavigate } from '$app/navigation';
+	import { trackInAppNavigation } from '$lib/navigation/back';
 	import { clearArmedExerciseMediaViewTransition } from '$lib/dom/exerciseMediaViewTransition';
 	import { clearArmedHierarchyViewTransitions } from '$lib/dom/hierarchyViewTransition';
 	import { shouldUseSharedViewTransition } from '$lib/dom/listDetailViewTransition';
@@ -46,6 +47,10 @@
 	import { athleteProfile } from '$lib/stores/prefs';
 	import { needsIntakeStepper } from '$lib/domain/athleteProfile';
 	import IntakeStepper from '$lib/components/onboarding/IntakeStepper.svelte';
+
+	afterNavigate((nav) => {
+		trackInAppNavigation({ type: nav.type, from: nav.from });
+	});
 
 	type SidebarProps = {
 		path: string;

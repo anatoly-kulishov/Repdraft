@@ -1,0 +1,17 @@
+{
+	"$schema": "https://openapi.vercel.sh/vercel.json",
+	"redirects": [
+		{
+			"source": "/",
+			"has": [{ "type": "host", "value": "repdraft.xyz" }],
+			"destination": "https://www.repdraft.xyz/",
+			"statusCode": 308
+		},
+		{
+			"source": "/:path((?!favicon\\.ico$|favicon-\\d+x\\d+\\.png$|apple-touch-icon(?:-precomposed)?-v3\\.png$|robots\\.txt$|sitemap\\.xml$|yandex_[a-f0-9]+\\.html$|icon\\.svg$).+)",
+			"has": [{ "type": "host", "value": "repdraft.xyz" }],
+			"destination": "https://www.repdraft.xyz/:path",
+			"statusCode": 308
+		}
+	]
+}

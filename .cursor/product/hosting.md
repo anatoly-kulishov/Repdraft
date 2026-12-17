@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Deploy | Git integration on `main` |
-| Canonical | `https://www.repdraft.xyz` (apex `repdraft.xyz` → www) |
+| Canonical | `https://www.repdraft.xyz` (apex HTML → www; apex favicon = 200, без 308) |
 | E2E | `E2E=1` → `adapter-node` + `node build` (`scripts/e2e-server.mjs`) |
 | Legacy | `repdraft.ru` / `www.repdraft.ru` → 308 на xyz до ~15.12.2026 |
 
@@ -53,11 +53,12 @@ Cloudflare. Оставляем прокси включённым.
 ## Cutover до 15.12.2026
 
 1. Domains `www.repdraft.xyz` + `repdraft.xyz` на Vercel; DNS `.xyz` по кабинету
-2. Env на Vercel (список выше)
-3. Supabase Auth: Site URL + redirects на `.xyz`
-4. Platega callback: `https://www.repdraft.xyz/api/billing/webhook/platega`
-5. GSC / Яндекс: [seo.md](seo.md)
-6. EAS: `EXPO_PUBLIC_WEB_ORIGIN=https://www.repdraft.xyz`
-7. После 15.12: убрать `LEGACY_HOSTS` из `src/hooks.server.ts`
+2. На apex в Vercel Domains **не** ставить Redirect to www (ломает favicon для Яндекса). HTML-редирект: CF Page Rules + `vercel.json`
+3. Env на Vercel (список выше), включая AI/`GIGACHAT_*`
+4. Supabase Auth: Site URL + redirects на `.xyz`
+5. Platega callback: `https://www.repdraft.xyz/api/billing/webhook/platega`
+6. GSC / Яндекс: [seo.md](seo.md); после смены домена - переобход главной ради favicon
+7. EAS: `EXPO_PUBLIC_WEB_ORIGIN=https://www.repdraft.xyz`
+8. После 15.12: убрать `LEGACY_HOSTS` из `src/hooks.server.ts`
 
 SEO: [seo.md](seo.md). Роли клиентов: [delivery.md](delivery.md).

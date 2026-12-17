@@ -40,9 +40,18 @@ PUBLIC_YANDEX_VERIFICATION=
 ```bash
 curl -sI https://www.repdraft.xyz/favicon.ico | rg -i 'HTTP/|content-type'
 curl -sI https://repdraft.xyz/favicon.ico | rg -i 'HTTP/|content-type|location'
+curl -sI https://repdraft.xyz/ | rg -i 'HTTP/|location'
 ```
 
-Apex для обычных путей → 308 на www; favicon/SEO paths на apex - passthrough (`APEX_PASSTHROUGH` в hooks). `/favicon.ico` отдаёт `+server.ts` с `Content-Type: image/x-icon`.
+Ожидание:
+
+- `www` `/favicon.ico` → **200** `image/x-icon`
+- apex `/favicon.ico` (и `favicon-*.png`) → **200** без редиректа (Яндекс отбрасывает иконку с 3xx)
+- apex `/` и прочие HTML → **301/308** на `www`
+
+**Не включать** в Vercel Domains редирект `repdraft.xyz → www` целиком: он срабатывает до приложения и снова даёт 308 на favicon. Apex→www для HTML: Cloudflare Page Rules (`favicon*` / `apple-touch*` passthrough, иначе `repdraft.xyz/*` → www) + `vercel.json` + `APEX_PASSTHROUGH` в `hooks.server.ts`. `/favicon.ico` отдаёт `+server.ts` с `Content-Type: image/x-icon`.
+
+После фикса: Вебмастер → Индексирование → Переобход главной. В выдаче иконка может появиться за несколько дней (до ~2 недель). Проба кеша Яндекса: `https://favicon.yandex.net/favicon/v2/www.repdraft.xyz` (1×1 PNG = ещё не взяли).
 
 Не ломать:
 
