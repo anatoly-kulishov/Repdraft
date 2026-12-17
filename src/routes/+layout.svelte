@@ -44,9 +44,6 @@
 	import { onMount, type Component } from 'svelte';
 	import { get } from 'svelte/store';
 	import { browser } from '$app/environment';
-	import { athleteProfile } from '$lib/stores/prefs';
-	import { needsIntakeStepper } from '$lib/domain/athleteProfile';
-	import IntakeStepper from '$lib/components/onboarding/IntakeStepper.svelte';
 
 	afterNavigate((nav) => {
 		trackInAppNavigation({ type: nav.type, from: nav.from });
@@ -493,6 +490,3 @@
 <ToastStack items={$toasts} />
 <LocalMergeConflictSheet />
 <DraftDock />
-{#if browser && $auth.ready && $auth.sessionKnown && $auth.user && needsIntakeStepper($athleteProfile)}
-	<IntakeStepper open={true} />
-{/if}

@@ -1,4 +1,9 @@
 import { clampPlanName, sanitizeAiBrief } from '$lib/domain/inputLimits';
+import {
+	filterPlanToTodayShortlist,
+	normalizeTodayCandidateIds,
+	TODAY_CANDIDATE_MIN
+} from '$lib/domain/sessionFreshness';
 import type { ExerciseIndexItem, WorkoutExercise } from '$lib/domain/types';
 import {
 	catalogPromptLines,
@@ -48,6 +53,14 @@ export type GeneratePlanErr = {
 	ok: false;
 	code: 'unavailable' | 'invalid_brief' | 'invalid_plan' | 'upstream';
 	error: string;
+};
+
+export type GeneratePlanMode = 'plan' | 'today';
+
+export type GeneratePlanOptions = {
+	mode?: GeneratePlanMode;
+	/** Client-built shortlist. Required for `mode: 'today'`. */
+	candidateIds?: readonly string[];
 };
 
 const MIN_EXERCISES = PLAN_MIN_EXERCISES;
@@ -366,11 +379,23 @@ export function toWorkoutExercises(plan: AiPlan): WorkoutExercise[] {
 
 export async function generateWorkoutPlan(
 	briefRaw: string,
-	trace?: AiTraceContext
+	trace?: AiTraceContext,
+	options: GeneratePlanOptions = {}
 ): Promise<GeneratePlanOk | GeneratePlanErr> {
 	const brief = sanitizeAiBrief(briefRaw);
 	if (!brief) {
 		return { ok: false, code: 'invalid_brief', error: 'Empty brief' };
+	}
+
+	const mode: GeneratePlanMode = options.mode === 'today' ? 'today' : 'plan';
+	const candidateIds =
+		mode === 'today' ? normalizeTodayCandidateIds(options.candidateIds ?? []) : [];
+	if (mode === 'today' && candidateIds.length < TODAY_CANDIDATE_MIN) {
+		return {
+			ok: false,
+			code: 'invalid_brief',
+			error: 'Today mode needs a recovery shortlist'
+		};
 	}
 
 	const cfg = resolveAiConfig();
@@ -379,17 +404,39 @@ export async function generateWorkoutPlan(
 	}
 
 	const index = loadExerciseIndex();
-	const allowed = catalogWhitelist(index);
-	const retrieved = await retrieve(brief, index);
+	const catalogAllowed = catalogWhitelist(index);
+	const shortlist =
+		mode === 'today' ? new Set(candidateIds.filter((id) => catalogAllowed.has(id))) : null;
+	if (mode === 'today' && shortlist && shortlist.size < TODAY_CANDIDATE_MIN) {
+		return {
+			ok: false,
+			code: 'invalid_plan',
+			error: 'Shortlist has too few known catalog ids'
+		};
+	}
+	const allowed = shortlist ?? catalogAllowed;
+
+	const retrieved =
+		mode === 'today'
+			? {
+					mode: 'regex' as const,
+					exercises: index.filter((ex) => allowed.has(ex.id)),
+					template: null,
+					scores: []
+				}
+			: await retrieve(brief, index);
 	traceMeta(trace, {
 		provider: cfg.provider,
 		model: cfg.model,
-		retrieve_mode: retrieved.mode,
+		retrieve_mode: mode === 'today' ? 'today' : retrieved.mode,
 		retrieved_count: retrieved.exercises.length
 	});
-	const slimRaw = retrieved.exercises.length
-		? retrieved.exercises
-		: slimCatalogForBrief(index, brief);
+	const slimRaw =
+		mode === 'today'
+			? retrieved.exercises
+			: retrieved.exercises.length
+				? retrieved.exercises
+				: slimCatalogForBrief(index, brief);
 	const exclude = exclusionsFromBrief(brief);
 	const { parts: hintedParts } = hintsFromBrief(brief);
 	const parts = hintedParts.filter((part) => !exclude.includes(part));
@@ -402,7 +449,15 @@ export async function generateWorkoutPlan(
 		: slimRaw;
 	const slim = slimBase.filter((ex) => !exclude.includes(ex.body_part));
 	// Retrieval can be biased by excluded words, so fall back to a clean zone slice.
-	const safeSlim = slim.length ? slim : slimCatalogForBrief(index, brief);
+	// Today mode never widens past the client shortlist.
+	const safeSlim =
+		mode === 'today'
+			? slim.length
+				? slim
+				: slimRaw.filter((ex) => !exclude.includes(ex.body_part))
+			: slim.length
+				? slim
+				: slimCatalogForBrief(index, brief);
 	if (parts.length && safeSlim.length === 0) {
 		return {
 			ok: false,
@@ -410,9 +465,19 @@ export async function generateWorkoutPlan(
 			error: 'Нет упражнений каталога в запрошенной зоне'
 		};
 	}
-	const templateBlock = retrieved.template
-		? formatTemplateForPrompt(retrieved.template)
-		: '';
+	if (mode === 'today' && safeSlim.length === 0) {
+		return {
+			ok: false,
+			code: 'invalid_plan',
+			error: 'Empty today shortlist after catalog filter'
+		};
+	}
+	const templateBlock =
+		mode === 'today'
+			? ''
+			: retrieved.template
+				? formatTemplateForPrompt(retrieved.template)
+				: '';
 	const system = buildPlanSystemPrompt({
 		catalog: catalogPromptLines(safeSlim),
 		templateBlock,
@@ -474,19 +539,45 @@ export async function generateWorkoutPlan(
 		let plan = parsedPlan.plan;
 		const beforeKnown = plan.exercises.length;
 		plan = filterKnownIds(plan, allowed);
-		const droppedUnknownIds = beforeKnown - plan.exercises.length;
+		let droppedUnknownIds = beforeKnown - plan.exercises.length;
+		if (shortlist) {
+			const strict = filterPlanToTodayShortlist(plan.exercises, shortlist);
+			droppedUnknownIds += strict.dropped;
+			plan = { name: plan.name, exercises: strict.kept };
+			if (plan.exercises.length === 0) {
+				return {
+					ok: false,
+					code: 'invalid_plan',
+					error: 'Plan had no exercises inside the today shortlist'
+				};
+			}
+		}
 		traceMeta(trace, { dropped_unknown_ids: droppedUnknownIds });
 		plan = filterExcludedParts(plan, index, exclude);
 		plan = filterToBodyHints(plan, index, parts);
-		const fallbackPool = parts.length
-			? []
-			: index.filter((ex) => !exclude.includes(ex.body_part));
+		const fallbackPool =
+			mode === 'today'
+				? []
+				: parts.length
+					? []
+					: index.filter((ex) => !exclude.includes(ex.body_part));
 		const beforePad = plan.exercises.length;
 		plan = padToMinExercises(plan, safeSlim, allowed, fallbackPool, wantCount);
 		traceMeta(trace, { padded: plan.exercises.length > beforePad });
 		plan = ensureHintCoverage(plan, index, parts, safeSlim, allowed, targets);
 		// Coverage may swap a row in; keep the exclusion contract absolute.
 		plan = filterExcludedParts(plan, index, exclude);
+		if (shortlist) {
+			const strict = filterPlanToTodayShortlist(plan.exercises, shortlist);
+			plan = { name: plan.name, exercises: strict.kept };
+			if (plan.exercises.length === 0) {
+				return {
+					ok: false,
+					code: 'invalid_plan',
+					error: 'Today plan empty after shortlist validation'
+				};
+			}
+		}
 		return {
 			ok: true,
 			provider: cfg.provider,

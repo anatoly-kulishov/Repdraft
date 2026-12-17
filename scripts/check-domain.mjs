@@ -28,6 +28,7 @@ function compileDomain() {
 			'src/lib/domain/coachInsights.ts',
 			'src/lib/domain/coachQueue.ts',
 			'src/lib/domain/trainingLoad.ts',
+			'src/lib/domain/sessionFreshness.ts',
 			'src/lib/domain/progressOverview.ts',
 			'src/lib/domain/feedback.ts',
 			'src/lib/domain/rateLimitWindow.ts',
@@ -94,6 +95,7 @@ function run() {
 	const coachInsights = require(join(outDir, 'domain', 'coachInsights.js'));
 	const coachQueue = require(join(outDir, 'domain', 'coachQueue.js'));
 	const trainingLoad = require(join(outDir, 'domain', 'trainingLoad.js'));
+	const sessionFreshness = require(join(outDir, 'domain', 'sessionFreshness.js'));
 	const progressOverview = require(join(outDir, 'domain', 'progressOverview.js'));
 	const feedback = require(join(outDir, 'domain', 'feedback.js'));
 	const rateLimitWindow = require(join(outDir, 'domain', 'rateLimitWindow.js'));
@@ -142,6 +144,8 @@ function run() {
 	console.log('✓ coach queue self-check');
 	trainingLoad.runTrainingLoadSelfCheck();
 	console.log('✓ training load self-check');
+	sessionFreshness.runSessionFreshnessSelfCheck();
+	console.log('✓ session freshness self-check');
 	progressOverview.runProgressOverviewSelfCheck();
 	console.log('✓ progress overview self-check');
 	feedback.runFeedbackSelfCheck();

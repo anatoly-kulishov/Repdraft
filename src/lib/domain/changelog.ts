@@ -14,6 +14,21 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.32.33',
+		highlights: {
+			ru: [
+				'«Собрать на сегодня»: зоны по восстановлению и короткий список под зал или дом',
+				'ИИ выбирает упражнения только из этого списка, сохранение после просмотра',
+				'Анкета больше не всплывает сама: только из настроек тренировки'
+			],
+			en: [
+				'“Build for today”: recovered zones and a shortlist for gym or home',
+				'AI picks only from that list; you save after preview',
+				'Intake no longer pops up on its own: only from training settings'
+			]
+		}
+	},
+	{
 		version: '0.32.32',
 		highlights: {
 			ru: [

@@ -2,7 +2,7 @@
 	import AppButton from '$lib/components/AppButton.svelte';
 	import BackupImportAction from '$lib/components/BackupImportAction.svelte';
 	import RecognizeProgramAction from '$lib/components/program/RecognizeProgramAction.svelte';
-	import { BUILDER_NEW_HREF } from '$lib/domain/catalogLinks';
+	import { AI_TODAY_HREF, BUILDER_NEW_HREF } from '$lib/domain/catalogLinks';
 	import { translate } from '$lib/i18n/messages';
 	import { resolvedLocale } from '$lib/stores/locale';
 
@@ -33,6 +33,9 @@
 		{translate(lang, 'workouts.create')}
 	</AppButton>
 {/if}
+<AppButton href={AI_TODAY_HREF} variant="secondary" block>
+	{translate(lang, 'workouts.todaySession')}
+</AppButton>
 <RecognizeProgramAction variant="ghost" block />
 {#if !preferDemo}
 	<AppButton

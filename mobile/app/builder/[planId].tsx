@@ -527,10 +527,10 @@ export default function BuilderScreen() {
 						<Pressable
 							accessibilityRole="button"
 							style={styles.aiOutline}
-							onPress={() => router.push('/ai')}
+							onPress={() => router.push('/ai?mode=today')}
 						>
 							<Sparkle size={18} color={colors.accentText} weight="bold" />
-							<Text style={styles.aiOutlineText}>{tt('builder.createWithAi')}</Text>
+							<Text style={styles.aiOutlineText}>{tt('builder.createToday')}</Text>
 						</Pressable>
 					</View>
 				}

@@ -1,13 +1,17 @@
 import type { RequestHandler } from './$types';
 import { sanitizeAiBrief } from '$lib/domain/inputLimits';
 import {
+	normalizeTodayCandidateIds,
+	TODAY_CANDIDATE_MIN
+} from '$lib/domain/sessionFreshness';
+import {
 	aiQuotaKey,
 	aiDailyLimit,
 	consumeAiDailyQuota,
 	refundAiDailyQuota
 } from '$lib/server/ai/aiDailyQuota';
 import { aiAvailability } from '$lib/server/ai/config';
-import { generateWorkoutPlan } from '$lib/server/ai/generatePlan';
+import { generateWorkoutPlan, type GeneratePlanMode } from '$lib/server/ai/generatePlan';
 import { PROMPTS } from '$lib/server/ai/prompts/registry';
 import { aiPolicy, requireAi } from '$lib/server/ai/requireAi';
 import { finishAiTrace, startAiTrace, traceMeta } from '$lib/server/ai/trace';
@@ -39,15 +43,26 @@ export const POST: RequestHandler = async ({ request }) => {
 		);
 	}
 
-	const briefRaw =
-		body && typeof body === 'object' && 'brief' in body
-			? String((body as { brief: unknown }).brief ?? '')
-			: '';
+	const rec = body && typeof body === 'object' ? (body as Record<string, unknown>) : {};
+	const briefRaw = 'brief' in rec ? String(rec.brief ?? '') : '';
 	/* Cap before auth/quota so a megabyte brief never reaches the model or the trace hash. */
 	const brief = sanitizeAiBrief(briefRaw);
 	if (!brief) {
 		return corsJson(
 			{ ok: false, code: 'invalid_brief', error: 'Brief is required' },
+			{ status: 400 }
+		);
+	}
+
+	const mode: GeneratePlanMode = rec.mode === 'today' ? 'today' : 'plan';
+	const candidateIds = mode === 'today' ? normalizeTodayCandidateIds(rec.candidateIds) : [];
+	if (mode === 'today' && candidateIds.length < TODAY_CANDIDATE_MIN) {
+		return corsJson(
+			{
+				ok: false,
+				code: 'invalid_brief',
+				error: 'Today mode needs a recovery shortlist'
+			},
 			{ status: 400 }
 		);
 	}
@@ -86,7 +101,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		);
 	}
 
-	const result = await generateWorkoutPlan(brief, trace);
+	const result = await generateWorkoutPlan(brief, trace, { mode, candidateIds });
 	if (!result.ok) {
 		/* No provider configured: the model was never asked, give the call back. */
 		if (result.code === 'unavailable') await refundAiDailyQuota(key, access.tier);
