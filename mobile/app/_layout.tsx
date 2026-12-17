@@ -17,7 +17,6 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { LocaleProvider, useLocale } from '../src/state/locale';
 import { ThemeProvider, useAppColors, useAppTheme } from '../src/state/theme';
 import { BootSplash } from '../src/boot/BootSplash';
-import { IntakeGate } from '../src/components/IntakeGate';
 import { flushOutbox } from '../src/sync/cloudSync';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -98,7 +97,6 @@ export default function RootLayout() {
 					<LocaleProvider>
 						<ThemedStatusBar />
 						<RootStack />
-						{!booting ? <IntakeGate /> : null}
 						{booting ? <BootSplash onDone={() => setBooting(false)} /> : null}
 					</LocaleProvider>
 				</ThemeProvider>

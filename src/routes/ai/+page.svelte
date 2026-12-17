@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/stores';
 	import AppButton from '$lib/components/AppButton.svelte';
 	import AppLabel from '$lib/components/AppLabel.svelte';
 	import AppTextarea from '$lib/components/AppTextarea.svelte';
@@ -45,6 +46,7 @@
 	import SeoHead from '$lib/seo/SeoHead.svelte';
 	import { auth } from '$lib/stores/auth';
 	import { draft } from '$lib/stores/draft';
+	import { live } from '$lib/stores/live';
 	import { resolvedLocale } from '$lib/stores/locale';
 	import { toasts } from '$lib/stores/toasts';
 	import { scrollFieldIntoView } from '$lib/dom/scrollFieldIntoView';
@@ -52,6 +54,10 @@
 	import { appendHomeKitToBrief } from '$lib/domain/homeKit';
 	import { AI_BRIEF_MAX, sanitizeAiBrief } from '$lib/domain/inputLimits';
 	import { withFromParam } from '$lib/domain/navigation';
+	import {
+		prepareTodaySessionRequest,
+		TODAY_CANDIDATE_MIN
+	} from '$lib/domain/sessionFreshness';
 	import { athleteProfile, homeKitSelection } from '$lib/stores/prefs';
 	import { submitAiFeedback } from '$lib/storage/aiFeedbackRepository';
 	import {
@@ -215,7 +221,10 @@
 	}
 
 	let lang = $derived($resolvedLocale);
-	let title = $derived(translate(lang, 'aiDraft.title'));
+	let todayMode = $derived($page.url.searchParams.get('mode') === 'today');
+	let title = $derived(
+		translate(lang, todayMode ? 'aiDraft.todayTitle' : 'aiDraft.title')
+	);
 
 	// Empty on SSR; session/snapshot restore on client (avoids hydration mismatch).
 	let brief = $state('');
@@ -236,6 +245,19 @@
 	let feedbackVerdict = $state<'up' | 'down' | null>(null);
 	let feedbackSent = $state(false);
 	let index = $state<IndexItem[]>([]);
+	/** Full catalog rows for today shortlist (body_part + equipment). */
+	let catalogForToday = $state<
+		{
+			id: string;
+			body_part: string;
+			equipment: string;
+			name?: string;
+			name_ru?: string;
+			globalPopularity?: number;
+		}[]
+	>([]);
+	let todayCandidateIds = $state<string[]>([]);
+	let todayBooted = $state(false);
 	let dictationOk = $state(false);
 	let dictationBlock = $state<'insecure' | 'unsupported' | null>(null);
 	let listening = $state(false);
@@ -492,6 +514,14 @@
 					name_ru: ex.name_ru,
 					target: ex.target
 				}));
+				catalogForToday = idx.map((ex) => ({
+					id: ex.id,
+					body_part: ex.body_part,
+					equipment: ex.equipment,
+					name: ex.name,
+					name_ru: ex.name_ru,
+					globalPopularity: ex.globalPopularity
+				}));
 			})
 			.catch(() => {
 				/* labels optional */
@@ -503,7 +533,26 @@
 		};
 	});
 
-	async function generate() {
+	function prepareTodayPayload(): { brief: string; candidateIds: string[] } | null {
+		const profile = get(athleteProfile);
+		const prepared = prepareTodaySessionRequest({
+			sessions: get(live).history,
+			catalog: catalogForToday,
+			trainingPlace: profile.trainingPlace,
+			homeKitOptional: get(homeKitSelection),
+			sessionMinutes: profile.sessionMinutes,
+			locale: lang
+		});
+		if (prepared.candidateIds.length < TODAY_CANDIDATE_MIN) return null;
+		const withProfile = appendAthleteProfileToBrief(prepared.brief, profile, lang);
+		const requestBrief =
+			profile.trainingPlace === 'home'
+				? appendHomeKitToBrief(withProfile, get(homeKitSelection), lang)
+				: withProfile;
+		return { brief: requestBrief, candidateIds: prepared.candidateIds };
+	}
+
+	async function generate(opts: { forceToday?: boolean } = {}) {
 		stopDictation();
 		fieldError = null;
 		plan = null;
@@ -516,25 +565,47 @@
 			fieldError = translate(lang, 'aiDraft.unavailable');
 			return;
 		}
-		const text = sanitizeAiBrief(brief);
-		if (!text) {
-			fieldError = translate(lang, 'aiDraft.emptyBrief');
-			await tick();
-			focusBrief();
-			return;
+
+		const useToday = opts.forceToday || todayMode;
+		let requestBrief = '';
+		let candidateIds: string[] = [];
+		if (useToday) {
+			const prepared = prepareTodayPayload();
+			if (!prepared) {
+				fieldError = translate(lang, 'aiDraft.todayShortlistEmpty');
+				return;
+			}
+			requestBrief = prepared.brief;
+			candidateIds = prepared.candidateIds;
+			todayCandidateIds = candidateIds;
+			brief = sanitizeAiBrief(prepared.brief);
+		} else {
+			const text = sanitizeAiBrief(brief);
+			if (!text) {
+				fieldError = translate(lang, 'aiDraft.emptyBrief');
+				await tick();
+				focusBrief();
+				return;
+			}
+			brief = text;
+			const withProfile = appendAthleteProfileToBrief(text, get(athleteProfile), lang);
+			requestBrief =
+				get(athleteProfile).trainingPlace === 'home'
+					? appendHomeKitToBrief(withProfile, get(homeKitSelection), lang)
+					: withProfile;
+			todayCandidateIds = [];
 		}
-		brief = text;
-		const withProfile = appendAthleteProfileToBrief(text, get(athleteProfile), lang);
-		const requestBrief =
-			get(athleteProfile).trainingPlace === 'home'
-				? appendHomeKitToBrief(withProfile, get(homeKitSelection), lang)
-				: withProfile;
+
 		busy = true;
 		try {
 			const res = await aiFetch('/api/ai/plan', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ brief: requestBrief })
+				body: JSON.stringify(
+					useToday
+						? { brief: requestBrief, mode: 'today', candidateIds }
+						: { brief: requestBrief }
+				)
 			});
 			const data = (await res.json()) as GenerateOk | GenerateErr;
 			if (!res.ok || !data.ok) {
@@ -647,6 +718,17 @@
 	let locked = $derived(gateSignIn || gatePro);
 	let charCount = $derived(brief.length);
 	let planMinutes = $derived(plan ? estimatePlanMinutes(plan.exercises) : 0);
+
+	/** One auto-run when opened as `/ai?mode=today` (after catalog + availability). */
+	$effect(() => {
+		if (!browser || !todayMode || todayBooted || locked || blocked) return;
+		if (available !== true) return;
+		if (catalogForToday.length === 0) return;
+		if (busy || plan) return;
+		todayBooted = true;
+		aiMode = 'draft';
+		void generate({ forceToday: true });
+	});
 </script>
 
 <SeoHead {title} noindex />
@@ -726,24 +808,30 @@
 			{/if}
 		</div>
 
-		<section class="ai-draft-page__examples" aria-label={translate(lang, 'aiDraft.examplesTitle')}>
-			<LiquidGooey
-				activeIndex={exampleActive}
-				itemsClass="catalog-filter-chips ai-draft-page__chips"
-			>
-				{#each EXAMPLES as ex (ex.key)}
-					<button
-						type="button"
-						data-fx-gooey-item
-						class="catalog-filter-chip ai-draft-page__chip"
-						class:is-active={brief.trim() === exampleBrief(ex, lang)}
-						onclick={() => applyExample(exampleBrief(ex, lang))}
-					>
-						{exampleLabel(ex, lang)}
-					</button>
-				{/each}
-			</LiquidGooey>
-		</section>
+		<p class="page-lead ai-draft-page__lead">
+			{translate(lang, todayMode ? 'aiDraft.todayLead' : 'aiDraft.lead')}
+		</p>
+
+		{#if !todayMode}
+			<section class="ai-draft-page__examples" aria-label={translate(lang, 'aiDraft.examplesTitle')}>
+				<LiquidGooey
+					activeIndex={exampleActive}
+					itemsClass="catalog-filter-chips ai-draft-page__chips"
+				>
+					{#each EXAMPLES as ex (ex.key)}
+						<button
+							type="button"
+							data-fx-gooey-item
+							class="catalog-filter-chip ai-draft-page__chip"
+							class:is-active={brief.trim() === exampleBrief(ex, lang)}
+							onclick={() => applyExample(exampleBrief(ex, lang))}
+						>
+							{exampleLabel(ex, lang)}
+						</button>
+					{/each}
+				</LiquidGooey>
+			</section>
+		{/if}
 
 		<form
 			class="ai-draft-page__form"
@@ -752,6 +840,18 @@
 				void generate();
 			}}
 		>
+			{#if !todayMode}
+				<AppButton
+					type="button"
+					variant="secondary"
+					block
+					class="mb-3"
+					disabled={busy}
+					onclick={() => void generate({ forceToday: true })}
+				>
+					{translate(lang, 'aiDraft.todayCta')}
+				</AppButton>
+			{/if}
 			<div class="ai-draft-page__field">
 				<div class="ai-draft-page__label-row">
 					<AppLabel for="ai-draft-brief">{translate(lang, 'aiDraft.briefLabel')}</AppLabel>

@@ -14,7 +14,11 @@
 	import LucideIcon from '$lib/components/icons/LucideIcon.svelte';
 	import { ICON_BUTTON, ICON_PRIMARY, ICON_SMALL } from '$lib/components/icons/sizes';
 	import { loadExerciseIndexWithCustoms } from '$lib/data/exerciseIndexWithCustoms';
-	import { AI_DRAFT_HREF, BUILDER_ADD_EXERCISE_HREF, WORKOUTS_HREF } from '$lib/domain/catalogLinks';
+	import {
+		AI_TODAY_HREF,
+		BUILDER_ADD_EXERCISE_HREF,
+		WORKOUTS_HREF
+	} from '$lib/domain/catalogLinks';
 	import { PLAN_NAME_MAX, clampPlanName, coerceSets, filterSetsInput, SETS } from '$lib/domain/inputLimits';
 	import type { ExerciseIndexItem, WorkoutExercise } from '$lib/domain/types';
 	import { altGroupMemberRole, groupBounds, groupMemberRole, workoutPlanContentEqual } from '$lib/domain/workout';
@@ -474,9 +478,9 @@
 							<LucideIcon icon={FunnelSimple} size={ICON_SMALL} />
 							{translate(lang, 'builder.pickByEquipment')}
 						</AppButton>
-						<AppButton href={AI_DRAFT_HREF} variant="secondary" block>
+						<AppButton href={AI_TODAY_HREF} variant="secondary" block>
 							<LucideIcon icon={Sparkles} size={ICON_SMALL} />
-							{translate(lang, 'builder.createWithAi')}
+							{translate(lang, 'builder.createToday')}
 						</AppButton>
 					{/snippet}
 				</EmptyState>

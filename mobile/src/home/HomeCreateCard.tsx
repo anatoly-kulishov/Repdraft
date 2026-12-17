@@ -11,13 +11,14 @@ type Props = {
 	/** No plans and no finished sessions: the first-run copy, otherwise "no plans yet". */
 	firstTime: boolean;
 	onCreate: () => void;
+	onToday?: () => void;
 };
 
 /**
  * House without plans used to be a dead end: only the "recent" placeholder text.
  * Web shows a create hero here, so the phone does the same (same copy keys).
  */
-export function HomeCreateCard({ firstTime, onCreate }: Props) {
+export function HomeCreateCard({ firstTime, onCreate, onToday }: Props) {
 	const { tt } = useLocale();
 	const colors = useAppColors();
 	const styles = useMemo(() => makeStyles(colors), [colors]);
@@ -38,6 +39,16 @@ export function HomeCreateCard({ firstTime, onCreate }: Props) {
 				<Plus color={colors.accentInk} size={18} weight="bold" />
 				<Text style={styles.ctaText}>{tt('workouts.create')}</Text>
 			</Pressable>
+			{onToday ? (
+				<Pressable
+					accessibilityRole="button"
+					accessibilityLabel={tt('workouts.todaySession')}
+					onPress={onToday}
+					style={({ pressed }) => [styles.today, pressed && styles.pressed]}
+				>
+					<Text style={styles.todayText}>{tt('workouts.todaySession')}</Text>
+				</Pressable>
+			) : null}
 		</View>
 	);
 }
@@ -87,6 +98,18 @@ function makeStyles(colors: ColorPalette) {
 			fontSize: 16,
 			fontWeight: '700',
 			fontFamily: fontFamily.bold
+		},
+		today: {
+			alignItems: 'center',
+			justifyContent: 'center',
+			minHeight: touchMin,
+			paddingHorizontal: space.md
+		},
+		todayText: {
+			color: colors.muted,
+			fontSize: 15,
+			fontWeight: '600',
+			fontFamily: fontFamily.semibold
 		},
 		pressed: { opacity: 0.85 }
 	});

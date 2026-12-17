@@ -1,6 +1,6 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
 	Keyboard,
 	KeyboardAvoidingView,
@@ -17,6 +17,10 @@ import { proFromAppMetadata } from '@repdraft/domain/entitlement';
 import { appendHomeKitToBrief } from '@repdraft/domain/homeKit';
 import { AI_BRIEF_MAX, sanitizeAiBrief } from '@repdraft/domain/inputLimits';
 import { labelTarget } from '@repdraft/domain/labels.ru';
+import {
+	prepareTodaySessionRequest,
+	TODAY_CANDIDATE_MIN
+} from '@repdraft/domain/sessionFreshness';
 import { addExercise, createEmptyDraft, updateExercise } from '@repdraft/domain/workout';
 import {
 	aiAuthHeaders,
@@ -109,6 +113,9 @@ export default function AiDraftScreen() {
 	const colors = useAppColors();
 	const styles = useMemo(() => makeStyles(colors), [colors]);
 	const router = useRouter();
+	const params = useLocalSearchParams<{ mode?: string }>();
+	const todayMode = params.mode === 'today';
+	const todayBooted = useRef(false);
 	const bottomPad = useBottomChromePad(space.md);
 	const headerOffset = useStackHeaderOffset();
 	const [brief, setBrief] = useState('');
@@ -183,26 +190,53 @@ export default function AiDraftScreen() {
 		}
 	}
 
-	async function generate() {
+	async function generate(opts: { forceToday?: boolean } = {}) {
 		Keyboard.dismiss();
 		setError(null);
-		const cleaned = sanitizeAiBrief(brief);
-		if (!cleaned) {
-			setError(tt('aiDraft.emptyBrief'));
-			return;
-		}
-		setBusy(true);
 		setPlanTraceId(null);
 		setFeedbackVerdict(null);
 		setFeedbackSent(false);
+		const useToday = opts.forceToday || todayMode;
+		setBusy(true);
 		try {
 			const kit = await getHomeKitSelection();
 			const profile = await getAthleteProfile();
-			const withProfile = appendAthleteProfileToBrief(cleaned, profile, locale);
-			const requestBrief =
-				profile.trainingPlace === 'home'
-					? appendHomeKitToBrief(withProfile, kit, locale)
-					: withProfile;
+			let requestBrief = '';
+			let candidateIds: string[] = [];
+			if (useToday) {
+				const catalog = loadExerciseIndex();
+				const sessions = (await sessionsRepo.list()).filter((s) => Boolean(s.finishedAt));
+				const prepared = prepareTodaySessionRequest({
+					sessions,
+					catalog,
+					trainingPlace: profile.trainingPlace,
+					homeKitOptional: kit,
+					sessionMinutes: profile.sessionMinutes,
+					locale
+				});
+				if (prepared.candidateIds.length < TODAY_CANDIDATE_MIN) {
+					setError(tt('aiDraft.todayShortlistEmpty'));
+					return;
+				}
+				const withProfile = appendAthleteProfileToBrief(prepared.brief, profile, locale);
+				requestBrief =
+					profile.trainingPlace === 'home'
+						? appendHomeKitToBrief(withProfile, kit, locale)
+						: withProfile;
+				candidateIds = prepared.candidateIds;
+				setBrief(sanitizeAiBrief(prepared.brief));
+			} else {
+				const cleaned = sanitizeAiBrief(brief);
+				if (!cleaned) {
+					setError(tt('aiDraft.emptyBrief'));
+					return;
+				}
+				const withProfile = appendAthleteProfileToBrief(cleaned, profile, locale);
+				requestBrief =
+					profile.trainingPlace === 'home'
+						? appendHomeKitToBrief(withProfile, kit, locale)
+						: withProfile;
+			}
 			const res = await fetch(aiPlanEndpoint(), {
 				method: 'POST',
 				headers: {
@@ -210,7 +244,11 @@ export default function AiDraftScreen() {
 					Accept: 'application/json',
 					...(await aiAuthHeaders())
 				},
-				body: JSON.stringify({ brief: requestBrief })
+				body: JSON.stringify(
+					useToday
+						? { brief: requestBrief, mode: 'today', candidateIds }
+						: { brief: requestBrief }
+				)
 			});
 			const data = (await res.json()) as AiOk | AiErr;
 			if (!res.ok || !data || !('ok' in data) || !data.ok) {
@@ -228,6 +266,16 @@ export default function AiDraftScreen() {
 			setBusy(false);
 		}
 	}
+
+	useEffect(() => {
+		if (!todayMode || todayBooted.current || !accessKnown || busy || plan) return;
+		const needsAuth = access !== 'open' && !signedIn;
+		const needsPro = access === 'pro' && signedIn && !isPro;
+		if (needsAuth || needsPro) return;
+		todayBooted.current = true;
+		setAiMode('draft');
+		void generate({ forceToday: true });
+	}, [todayMode, accessKnown, access, signedIn, isPro, busy, plan]);
 
 	async function applyPlanPayload(payload: AiPlanPayload, opts?: { traceId?: string | null }) {
 		let draft = createEmptyDraft(payload.name);
@@ -599,28 +647,40 @@ export default function AiDraftScreen() {
 					</>
 				) : (
 				<>
-				<View style={styles.chips}>
-					{EXAMPLES.map((ex) => (
-						<Pressable
-							key={ex.key}
-							style={({ pressed }) => [
-								styles.chip,
-								brief.trim() === exampleBrief(ex, locale) && styles.chipActive,
-								pressed && styles.pressed
-							]}
-							onPress={() => setBrief(exampleBrief(ex, locale))}
-						>
-							<Text
-								style={[
-									styles.chipText,
-									brief.trim() === exampleBrief(ex, locale) && styles.chipTextActive
+				<Text style={styles.lead}>
+					{tt(todayMode ? 'aiDraft.todayLead' : 'aiDraft.lead')}
+				</Text>
+				{!todayMode ? (
+					<View style={styles.chips}>
+						{EXAMPLES.map((ex) => (
+							<Pressable
+								key={ex.key}
+								style={({ pressed }) => [
+									styles.chip,
+									brief.trim() === exampleBrief(ex, locale) && styles.chipActive,
+									pressed && styles.pressed
 								]}
+								onPress={() => setBrief(exampleBrief(ex, locale))}
 							>
-								{exampleLabel(ex, locale)}
-							</Text>
-						</Pressable>
-					))}
-				</View>
+								<Text
+									style={[
+										styles.chipText,
+										brief.trim() === exampleBrief(ex, locale) && styles.chipTextActive
+									]}
+								>
+									{exampleLabel(ex, locale)}
+								</Text>
+							</Pressable>
+						))}
+					</View>
+				) : null}
+				{!todayMode ? (
+					<PrimaryButton
+						label={tt('aiDraft.todayCta')}
+						onPress={() => void generate({ forceToday: true })}
+						disabled={busy}
+					/>
+				) : null}
 
 				<View style={styles.field}>
 					<View style={styles.labelRow}>
@@ -836,6 +896,7 @@ function makeStyles(colors: ColorPalette) {
 			flexGrow: 1
 		},
 		title: { ...type.title, color: colors.text },
+		lead: { ...type.lead, color: colors.muted, marginBottom: space.xs },
 		lockTitle: { ...type.section, color: colors.text },
 		lockLead: { ...type.lead, color: colors.muted },
 		modeSeg: {

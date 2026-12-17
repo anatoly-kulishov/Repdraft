@@ -26,7 +26,7 @@
 	import type { ProgressPeriod } from '$lib/domain/progressOverview';
 	import type { ExerciseIndexItem, WorkoutSession } from '$lib/domain/types';
 	import { loadExerciseIndexWithCustoms, peekExerciseIndexWithCustoms } from '$lib/data/exerciseIndexWithCustoms';
-	import { BUILDER_NEW_HREF } from '$lib/domain/catalogLinks';
+	import { AI_TODAY_HREF, BUILDER_NEW_HREF } from '$lib/domain/catalogLinks';
 	import { dayGreetingPeriod, homeGreetingMessageKey } from '$lib/domain/greeting';
 	import { cycleProgressNow } from '$lib/domain/cycle';
 	import { cycle } from '$lib/stores/cycle';
@@ -601,6 +601,11 @@
 					<span class="home-header__cta-text home-header__cta-text--full">{mockupCtaLabel}</span>
 				</span>
 			</a>
+			{#if !isGuest}
+				<a class="home-header__today-link min-h-[48px]" href={AI_TODAY_HREF}>
+					{translate(lang, 'aiDraft.todayCta')}
+				</a>
+			{/if}
 		</header>
 	{:else if showReadyHeader && hasActive}
 		<h1 id="home-heading" class="sr-only">{translate(lang, 'home.title')}</h1>

@@ -290,6 +290,25 @@ a.home-header__row--link {
 	-webkit-tap-highlight-color: transparent;
 }
 
+a.home-header__today-link {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	margin-top: 0.5rem;
+	padding: 0.25rem 0.5rem;
+	font-size: 0.9rem;
+	font-weight: 600;
+	line-height: 1.3;
+	color: var(--color-muted);
+	text-decoration: none;
+	-webkit-tap-highlight-color: transparent;
+}
+
+a.home-header__today-link:hover,
+a.home-header__today-link:focus-visible {
+	color: var(--color-ink);
+}
+
 .home-header--mockup:has(a.home-header__row--link:hover),
 .home-header--mockup:has(a.home-header__row--link:active) {
 	border-color: color-mix(in srgb, var(--color-border) 70%, var(--color-ink));
