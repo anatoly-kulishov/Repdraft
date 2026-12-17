@@ -32,7 +32,7 @@
 		backLabel?: string | null;
 		/** Show destination text next to the back arrow (e.g. «Тренировки»). */
 		backLabelVisible?: boolean;
-		/** Match iOS swipe-back: history first, then backHref. */
+		/** In-app history when we navigated inside Repdraft; else backHref (no bounce to Google). */
 		preferHistoryBack?: boolean;
 		class?: string;
 		/** Pin to viewport top on mobile sub-routes (long scroll lists). */

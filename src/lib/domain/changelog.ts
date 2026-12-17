@@ -14,6 +14,21 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.32.32',
+		highlights: {
+			ru: [
+				'На главной снова круглая кнопка черновика справа, а не широкая «К редактору» поверх таббара',
+				'«Назад» после захода из поиска ведёт внутрь приложения, а не обратно в Google',
+				'Иконка сайта снова отдаётся с apex без редиректа: Яндекс сможет взять favicon'
+			],
+			en: [
+				'Home shows the round draft button on the right again, not a wide “To editor” over the tab bar',
+				'Back after landing from search stays in the app instead of returning to Google',
+				'Site icon is served on the apex without a redirect so Yandex can pick up the favicon'
+			]
+		}
+	},
+	{
 		version: '0.32.31',
 		highlights: {
 			ru: ['«Рекорды» открываются без мигания: сразу видно список или «Рекордов пока нет»'],
