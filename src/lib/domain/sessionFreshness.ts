@@ -15,6 +15,9 @@ export const TODAY_RECOVERY_HOURS = 72;
 /** Soft floor: one light session is mostly recovered by ~48h. */
 export const TODAY_SOFT_RECOVERY_HOURS = 48;
 
+/** Zones trained in this longer window but not in recovery stay at freshness 100. */
+export const TODAY_KNOWN_DAYS = 30;
+
 export const TODAY_CANDIDATE_MIN = 6;
 export const TODAY_CANDIDATE_MAX = 40;
 export const TODAY_SHORTLIST_PER_ZONE = 8;
@@ -22,6 +25,8 @@ export const TODAY_FOCUS_ZONE_COUNT = 2;
 
 /** Cold-start focus when history is empty or all zones are equally fresh. */
 export const TODAY_DEFAULT_ZONES = ['chest', 'back', 'upper legs'] as const;
+
+const MS_DAY = 86_400_000;
 
 export type ZoneFreshness = {
 	/** Catalog zone slug (`legs`, `chest`, …). */
@@ -60,6 +65,13 @@ export type PrepareTodaySessionInput = {
 	now?: Date;
 	/** Override body_part lookup; defaults to catalog id map. */
 	bodyPartFor?: (exerciseId: string) => string | null;
+	/**
+	 * Prefer these catalog zones (usually the next saved plan). Fresh ones win;
+	 * recently hammered prefer zones are skipped.
+	 */
+	preferZones?: readonly string[];
+	/** Exercise ids from the next plan; used when preferZones is empty. */
+	nextPlanExerciseIds?: readonly string[];
 };
 
 export type PrepareTodaySessionResult = {
@@ -103,32 +115,38 @@ export function freshnessForZoneActivity(
 
 /**
  * Aggregate per-zone freshness from finished sessions (catalog zones, not raw
- * dataset parts). Zones never hit in the window stay at 100.
+ * dataset parts). Zones seen in `knownDays` but not in the recovery window
+ * stay at 100 so shoulders (etc.) can win over a recovered back.
  */
 export function zoneFreshnessFromSessions(
 	sessions: readonly WorkoutSession[],
 	bodyPartFor: (exerciseId: string) => string | null,
 	now: Date = new Date(),
-	windowHours: number = TODAY_RECOVERY_HOURS
+	windowHours: number = TODAY_RECOVERY_HOURS,
+	knownDays: number = TODAY_KNOWN_DAYS
 ): ZoneFreshness[] {
 	const cutoff = now.getTime() - windowHours * 3_600_000;
+	const knownCutoff = now.getTime() - Math.max(knownDays, 1) * MS_DAY;
 	const setsByZone = new Map<string, number>();
 	const lastByZone = new Map<string, number>();
+	const knownZones = new Set<string>();
 
 	for (const session of sessions) {
 		if (!session.finishedAt) continue;
 		const finishedMs = Date.parse(session.finishedAt);
-		if (!Number.isFinite(finishedMs) || finishedMs < cutoff) continue;
+		if (!Number.isFinite(finishedMs) || finishedMs < knownCutoff) continue;
 		const partSets = sessionSetsByBodyPart(session, bodyPartFor);
 		for (const [zone, sets] of partSets) {
 			if (sets <= 0) continue;
+			knownZones.add(zone);
+			if (finishedMs < cutoff) continue;
 			setsByZone.set(zone, (setsByZone.get(zone) ?? 0) + sets);
 			const prev = lastByZone.get(zone) ?? 0;
 			if (finishedMs > prev) lastByZone.set(zone, finishedMs);
 		}
 	}
 
-	const zones = new Set([...setsByZone.keys(), ...lastByZone.keys()]);
+	const zones = new Set([...knownZones, ...setsByZone.keys(), ...lastByZone.keys()]);
 	const rows: ZoneFreshness[] = [];
 	for (const zone of zones) {
 		const setsInWindow = setsByZone.get(zone) ?? 0;
@@ -152,22 +170,80 @@ export function zoneFreshnessFromSessions(
 	return rows;
 }
 
+/** Unique catalog zones from plan exercise ids (order preserved). */
+export function planFocusZones(
+	exerciseIds: readonly string[],
+	bodyPartFor: (exerciseId: string) => string | null
+): string[] {
+	const out: string[] = [];
+	const seen = new Set<string>();
+	for (const id of exerciseIds) {
+		const part = bodyPartFor(id);
+		if (!part) continue;
+		const zone = catalogZoneForBodyPart(part);
+		if (!zone || seen.has(zone)) continue;
+		seen.add(zone);
+		out.push(zone);
+	}
+	return out;
+}
+
 /**
- * Freshest zones for today's focus. Cold start / all-fresh → default push pull legs.
+ * Freshest zones for today's focus. Prefer next-plan zones when they are
+ * recovered. Cold start / all-fresh → default push pull legs.
  */
 export function pickFreshZones(
 	rows: readonly ZoneFreshness[],
-	opts: { topN?: number; minFreshness?: number } = {}
+	opts: {
+		topN?: number;
+		minFreshness?: number;
+		preferZones?: readonly string[];
+	} = {}
 ): string[] {
-	const topN = opts.topN ?? TODAY_FOCUS_ZONE_COUNT;
+	const topN = Math.max(1, opts.topN ?? TODAY_FOCUS_ZONE_COUNT);
 	const minFreshness = opts.minFreshness ?? 40;
+	const byZone = new Map(rows.map((row) => [row.zone, row]));
+	const prefer = (opts.preferZones ?? []).filter(Boolean);
+
+	if (prefer.length > 0) {
+		const picked: string[] = [];
+		const seen = new Set<string>();
+		for (const zone of prefer) {
+			if (picked.length >= topN) break;
+			if (seen.has(zone)) continue;
+			const row = byZone.get(zone);
+			const freshness = row?.freshness ?? 100;
+			if (freshness < minFreshness) continue;
+			seen.add(zone);
+			picked.push(zone);
+		}
+		if (picked.length > 0) {
+			if (picked.length < topN) {
+				const eligible = rows
+					.filter((row) => row.freshness >= minFreshness && !seen.has(row.zone))
+					.sort(
+						(a, b) =>
+							b.freshness - a.freshness ||
+							a.setsInWindow - b.setsInWindow ||
+							a.zone.localeCompare(b.zone)
+					);
+				for (const row of eligible) {
+					if (picked.length >= topN) break;
+					seen.add(row.zone);
+					picked.push(row.zone);
+				}
+			}
+			return picked;
+		}
+	}
+
 	const eligible = rows.filter((row) => row.freshness >= minFreshness);
 	const picked = (eligible.length ? eligible : [...rows])
-		.slice(0, Math.max(1, topN))
+		.slice(0, topN)
 		.map((row) => row.zone)
 		.filter(Boolean);
 	if (picked.length > 0) return picked;
-	return [...TODAY_DEFAULT_ZONES].slice(0, Math.max(1, topN));
+	return [...TODAY_DEFAULT_ZONES].slice(0, topN);
 }
 
 function popularityOf(item: TodayCatalogItem): number {
@@ -343,8 +419,16 @@ export function prepareTodaySessionRequest(
 		input.bodyPartFor ??
 		((exerciseId: string) => byId.get(exerciseId)?.body_part ?? null);
 
+	const preferZones =
+		input.preferZones && input.preferZones.length > 0
+			? [...input.preferZones]
+			: planFocusZones(input.nextPlanExerciseIds ?? [], bodyPartFor);
+
 	const freshness = zoneFreshnessFromSessions(input.sessions, bodyPartFor, now);
-	const focusZones = pickFreshZones(freshness, { topN: TODAY_FOCUS_ZONE_COUNT });
+	const focusZones = pickFreshZones(freshness, {
+		topN: TODAY_FOCUS_ZONE_COUNT,
+		preferZones
+	});
 	const candidateIds = buildTodayShortlist({
 		catalog: input.catalog,
 		focusZones,
@@ -366,6 +450,7 @@ export function runSessionFreshnessSelfCheck(): void {
 		if (id.startsWith('chest')) return 'chest';
 		if (id.startsWith('back')) return 'back';
 		if (id.startsWith('leg')) return 'upper legs';
+		if (id.startsWith('shoulder')) return 'shoulders';
 		return null;
 	};
 
@@ -431,6 +516,27 @@ export function runSessionFreshnessSelfCheck(): void {
 	const cold = pickFreshZones([]);
 	if (cold.length < 1 || cold[0] !== 'chest') {
 		throw new Error('sessionFreshness: cold start defaults');
+	}
+
+	/* Shoulders last hit 10 days ago: outside 72h, still in known window → 100. */
+	const withShoulders = [
+		...sessions,
+		makeSession('s3', '2026-02-28T18:00:00.000Z', 'shoulder-1', 6)
+	];
+	const rowsKnown = zoneFreshnessFromSessions(withShoulders, bodyPartFor, now);
+	const shoulders = rowsKnown.find((r) => r.zone === 'shoulders');
+	if (!shoulders || shoulders.freshness !== 100) {
+		throw new Error('sessionFreshness: known-window shoulders must be 100');
+	}
+	const preferPick = pickFreshZones(rowsKnown, {
+		topN: 2,
+		preferZones: ['shoulders', 'chest']
+	});
+	if (preferPick[0] !== 'shoulders') {
+		throw new Error('sessionFreshness: preferZones must win when fresh');
+	}
+	if (preferPick.includes('chest')) {
+		throw new Error('sessionFreshness: recent chest must stay out of prefer fill');
 	}
 
 	const catalog: TodayCatalogItem[] = [
@@ -543,6 +649,57 @@ export function runSessionFreshnessSelfCheck(): void {
 	}
 	if (prepared.focusZones[0] !== 'back') {
 		throw new Error('sessionFreshness: prepare focus');
+	}
+
+	const preparedPrefer = prepareTodaySessionRequest({
+		sessions: withShoulders,
+		catalog: [
+			...catalog,
+			{
+				id: 'chest-1',
+				body_part: 'chest',
+				equipment: 'barbell',
+				name: 'Chest History',
+				globalPopularity: 10
+			},
+			{
+				id: 'back-1',
+				body_part: 'back',
+				equipment: 'barbell',
+				name: 'Back History',
+				globalPopularity: 10
+			},
+			{
+				id: 'shoulder-1',
+				body_part: 'shoulders',
+				equipment: 'dumbbell',
+				name: 'Shoulder Press',
+				globalPopularity: 70
+			},
+			{
+				id: 'sh2',
+				body_part: 'shoulders',
+				equipment: 'dumbbell',
+				name: 'Lateral Raise',
+				globalPopularity: 50
+			}
+		],
+		trainingPlace: 'gym',
+		sessionMinutes: 45,
+		locale: 'ru',
+		now,
+		nextPlanExerciseIds: ['shoulder-1', 'sh2']
+	});
+	if (!preparedPrefer.focusZones.includes('shoulders')) {
+		throw new Error('sessionFreshness: next plan shoulders must be in focus');
+	}
+	if (preparedPrefer.focusZones[0] !== 'shoulders') {
+		throw new Error('sessionFreshness: prepare prefer order');
+	}
+
+	const planZones = planFocusZones(['shoulder-1', 'chest-1', 'shoulder-1'], bodyPartFor);
+	if (planZones.join(',') !== 'shoulders,chest') {
+		throw new Error('sessionFreshness: planFocusZones order');
 	}
 
 	const filtered = filterPlanToTodayShortlist(

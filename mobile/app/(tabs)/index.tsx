@@ -61,7 +61,6 @@ export default function WorkoutsScreen() {
 					<HomeCreateCard
 						firstTime={home.plans.length === 0 && home.recent.length === 0}
 						onCreate={() => void home.createBlank()}
-						onToday={() => router.push('/ai?mode=today')}
 					/>
 				) : null}
 

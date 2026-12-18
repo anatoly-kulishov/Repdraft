@@ -14,6 +14,21 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.32.34',
+		highlights: {
+			ru: [
+				'«Собрать на сегодня» смотрит на зоны следующего плана и свежие мышцы за ~30 дней',
+				'С главной убрана лишняя ссылка: вход через тренировки, редактор и /ai',
+				'Экран «на сегодня» без дубля кнопки поверх автосборки'
+			],
+			en: [
+				'“Build for today” uses next-plan zones and ~30-day freshness',
+				'Home no longer shows a second today link; use Workouts, builder, or /ai',
+				'Today mode skips the duplicate CTA while auto-building'
+			]
+		}
+	},
+	{
 		version: '0.32.33',
 		highlights: {
 			ru: [

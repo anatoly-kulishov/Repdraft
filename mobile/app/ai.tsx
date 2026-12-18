@@ -21,7 +21,7 @@ import {
 	prepareTodaySessionRequest,
 	TODAY_CANDIDATE_MIN
 } from '@repdraft/domain/sessionFreshness';
-import { addExercise, createEmptyDraft, updateExercise } from '@repdraft/domain/workout';
+import { addExercise, createEmptyDraft, resolveHomeNextPlan, updateExercise } from '@repdraft/domain/workout';
 import {
 	aiAuthHeaders,
 	billingSubscribeUrl,
@@ -38,6 +38,7 @@ import { useBottomChromePad, useStackHeaderOffset } from '../src/layout/safe';
 import { RecognizeProgramSheet } from '../src/program/RecognizeProgramSheet';
 import { useLocale } from '../src/state/locale';
 import { getAthleteProfile, getHomeKitSelection } from '../src/state/prefs';
+import { readHomeNextPlanId } from '../src/live/homeNext';
 import { plansRepo } from '../src/storage/plansRepo';
 import { sessionsRepo } from '../src/storage/sessionsRepo';
 import { aiFeedbackRepo } from '../src/storage/aiFeedbackRepo';
@@ -206,13 +207,21 @@ export default function AiDraftScreen() {
 			if (useToday) {
 				const catalog = loadExerciseIndex();
 				const sessions = (await sessionsRepo.list()).filter((s) => Boolean(s.finishedAt));
+				const planList = await plansRepo.list();
+				const pinnedNext = await readHomeNextPlanId();
+				const next = resolveHomeNextPlan(
+					planList,
+					sessions[0]?.planId ?? null,
+					pinnedNext
+				);
 				const prepared = prepareTodaySessionRequest({
 					sessions,
 					catalog,
 					trainingPlace: profile.trainingPlace,
 					homeKitOptional: kit,
 					sessionMinutes: profile.sessionMinutes,
-					locale
+					locale,
+					nextPlanExerciseIds: next?.exercises.map((ex) => ex.exerciseId) ?? []
 				});
 				if (prepared.candidateIds.length < TODAY_CANDIDATE_MIN) {
 					setError(tt('aiDraft.todayShortlistEmpty'));
@@ -650,6 +659,11 @@ export default function AiDraftScreen() {
 				<Text style={styles.lead}>
 					{tt(todayMode ? 'aiDraft.todayLead' : 'aiDraft.lead')}
 				</Text>
+				{todayMode && busy && !plan ? (
+					<Text style={styles.preparing} accessibilityLiveRegion="polite">
+						{tt('aiDraft.todayPreparing')}
+					</Text>
+				) : null}
 				{!todayMode ? (
 					<View style={styles.chips}>
 						{EXAMPLES.map((ex) => (
@@ -682,40 +696,42 @@ export default function AiDraftScreen() {
 					/>
 				) : null}
 
-				<View style={styles.field}>
-					<View style={styles.labelRow}>
-						<Text style={styles.label}>{tt('aiDraft.briefLabel')}</Text>
-						<View style={styles.labelEnd}>
-							<Text style={styles.counter}>{tt('aiDraft.chars', { n: String(brief.length) })}</Text>
-							{brief.trim() ? (
-								<Pressable
-									accessibilityRole="button"
-									accessibilityLabel={tt('a11y.clearField')}
-									hitSlop={8}
-									onPress={() => setBrief('')}
-									style={styles.clearBtn}
-								>
-									<Text style={styles.clearText}>×</Text>
-								</Pressable>
-							) : null}
+				{!todayMode || plan || error ? (
+					<View style={styles.field}>
+						<View style={styles.labelRow}>
+							<Text style={styles.label}>{tt('aiDraft.briefLabel')}</Text>
+							<View style={styles.labelEnd}>
+								<Text style={styles.counter}>{tt('aiDraft.chars', { n: String(brief.length) })}</Text>
+								{brief.trim() && !todayMode ? (
+									<Pressable
+										accessibilityRole="button"
+										accessibilityLabel={tt('a11y.clearField')}
+										hitSlop={8}
+										onPress={() => setBrief('')}
+										style={styles.clearBtn}
+									>
+										<Text style={styles.clearText}>×</Text>
+									</Pressable>
+								) : null}
+							</View>
 						</View>
+						<TextInput
+							style={styles.input}
+							multiline
+							value={brief}
+							onChangeText={(v) => setBrief(v.slice(0, AI_BRIEF_MAX))}
+							placeholder={tt('aiDraft.briefPlaceholder')}
+							placeholderTextColor={colors.muted}
+							textAlignVertical="top"
+							maxLength={AI_BRIEF_MAX}
+							editable={!busy && !todayMode}
+						/>
+						{!plan && !busy && !todayMode ? (
+							<Text style={styles.hint}>{tt('aiDraft.briefHint')}</Text>
+						) : null}
+						{error ? <Text style={styles.error}>{error}</Text> : null}
 					</View>
-					<TextInput
-						style={styles.input}
-						multiline
-						value={brief}
-						onChangeText={(v) => setBrief(v.slice(0, AI_BRIEF_MAX))}
-						placeholder={tt('aiDraft.briefPlaceholder')}
-						placeholderTextColor={colors.muted}
-						textAlignVertical="top"
-						maxLength={AI_BRIEF_MAX}
-						editable={!busy}
-					/>
-					{!plan && !busy ? (
-						<Text style={styles.hint}>{tt('aiDraft.briefHint')}</Text>
-					) : null}
-					{error ? <Text style={styles.error}>{error}</Text> : null}
-				</View>
+				) : null}
 
 				{busy ? (
 					<View style={styles.skeleton}>
@@ -822,6 +838,14 @@ export default function AiDraftScreen() {
 						onPress={() => void generate()}
 						disabled={busy || !brief.trim()}
 					/>
+				) : todayMode ? (
+					error ? (
+						<PrimaryButton
+							label={tt('aiDraft.todayCta')}
+							onPress={() => void generate({ forceToday: true })}
+							disabled={busy}
+						/>
+					) : null
 				) : (
 					<>
 						<PrimaryButton
@@ -897,6 +921,11 @@ function makeStyles(colors: ColorPalette) {
 		},
 		title: { ...type.title, color: colors.text },
 		lead: { ...type.lead, color: colors.muted, marginBottom: space.xs },
+		preparing: {
+			...type.lead,
+			color: colors.mutedSoft,
+			marginBottom: space.xs
+		},
 		lockTitle: { ...type.section, color: colors.text },
 		lockLead: { ...type.lead, color: colors.muted },
 		modeSeg: {
