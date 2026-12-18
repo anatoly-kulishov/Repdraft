@@ -121,6 +121,16 @@
 	color: var(--color-muted);
 }
 
+.ai-draft-page__preparing {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin: 0;
+	color: var(--color-muted);
+	font-size: 0.875rem;
+	line-height: 1.4;
+}
+
 .ai-draft-page__examples {
 	min-width: 0;
 }

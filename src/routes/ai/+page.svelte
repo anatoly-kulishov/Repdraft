@@ -39,7 +39,7 @@
 		type AiGateFailureKey
 	} from '$lib/api/aiClient';
 	import { loadExerciseIndex } from '$lib/data/loadExercises';
-	import { createEmptyDraft } from '$lib/domain/workout';
+	import { createEmptyDraft, resolveHomeNextPlan } from '$lib/domain/workout';
 	import { labelTarget } from '$lib/domain/labels.ru';
 	import type { AppLocale } from '$lib/i18n/locale';
 	import { translate } from '$lib/i18n/messages';
@@ -47,6 +47,8 @@
 	import { auth } from '$lib/stores/auth';
 	import { draft } from '$lib/stores/draft';
 	import { live } from '$lib/stores/live';
+	import { homeNextPlan } from '$lib/stores/homeNextPlan';
+	import { plans } from '$lib/stores/plans';
 	import { resolvedLocale } from '$lib/stores/locale';
 	import { toasts } from '$lib/stores/toasts';
 	import { scrollFieldIntoView } from '$lib/dom/scrollFieldIntoView';
@@ -535,13 +537,20 @@
 
 	function prepareTodayPayload(): { brief: string; candidateIds: string[] } | null {
 		const profile = get(athleteProfile);
+		const history = get(live).history;
+		const next = resolveHomeNextPlan(
+			get(plans),
+			history[0]?.planId ?? null,
+			get(homeNextPlan)
+		);
 		const prepared = prepareTodaySessionRequest({
-			sessions: get(live).history,
+			sessions: history,
 			catalog: catalogForToday,
 			trainingPlace: profile.trainingPlace,
 			homeKitOptional: get(homeKitSelection),
 			sessionMinutes: profile.sessionMinutes,
-			locale: lang
+			locale: lang,
+			nextPlanExerciseIds: next?.exercises.map((ex) => ex.exerciseId) ?? []
 		});
 		if (prepared.candidateIds.length < TODAY_CANDIDATE_MIN) return null;
 		const withProfile = appendAthleteProfileToBrief(prepared.brief, profile, lang);
@@ -812,6 +821,13 @@
 			{translate(lang, todayMode ? 'aiDraft.todayLead' : 'aiDraft.lead')}
 		</p>
 
+		{#if todayMode && busy && !plan}
+			<p class="ai-draft-page__preparing" aria-live="polite">
+				<Spinner label={translate(lang, 'aiDraft.todayPreparing')} size="sm" />
+				{translate(lang, 'aiDraft.todayPreparing')}
+			</p>
+		{/if}
+
 		{#if !todayMode}
 			<section class="ai-draft-page__examples" aria-label={translate(lang, 'aiDraft.examplesTitle')}>
 				<LiquidGooey
@@ -852,6 +868,7 @@
 					{translate(lang, 'aiDraft.todayCta')}
 				</AppButton>
 			{/if}
+			{#if !todayMode || plan || fieldError}
 			<div class="ai-draft-page__field">
 				<div class="ai-draft-page__label-row">
 					<AppLabel for="ai-draft-brief">{translate(lang, 'aiDraft.briefLabel')}</AppLabel>
@@ -863,7 +880,7 @@
 					class="ai-draft-page__composer"
 					class:ai-draft-page__composer--listening={listening}
 					class:ai-draft-page__composer--busy={busy}
-					class:ai-draft-page__composer--has-clear={brief.length > 0}
+					class:ai-draft-page__composer--has-clear={brief.length > 0 && !todayMode}
 				>
 					<AppTextarea
 						id="ai-draft-brief"
@@ -873,7 +890,8 @@
 						bind:value={brief}
 						rows={1}
 						maxlength={AI_BRIEF_MAX}
-						disabled={busy}
+						disabled={busy || todayMode}
+						readonly={todayMode}
 						placeholder={translate(lang, 'aiDraft.briefPlaceholder')}
 						aria-invalid={fieldError ? 'true' : undefined}
 						aria-describedby={fieldError
@@ -884,7 +902,7 @@
 						onkeydown={onKeydown}
 						onfocus={onBriefFocus}
 					/>
-					{#if brief.length > 0}
+					{#if brief.length > 0 && !todayMode}
 						<button
 							type="button"
 							class="ai-draft-page__clear"
@@ -896,33 +914,36 @@
 							<LucideIcon icon={X} size={ICON_SMALL} />
 						</button>
 					{/if}
-					<button
-						type="button"
-						class="ai-draft-page__mic fx-voice-ring"
-						class:ai-draft-page__mic--active={listening}
-						class:is-active={listening}
-						disabled={busy}
-						aria-pressed={listening}
-						aria-label={listening
-							? translate(lang, 'aiDraft.dictateStop')
-							: translate(lang, 'aiDraft.dictate')}
-						onclick={() => void toggleDictation()}
-					>
-						<LucideIcon icon={listening ? MicOff : Mic} size={ICON_BUTTON} />
-					</button>
+					{#if !todayMode}
+						<button
+							type="button"
+							class="ai-draft-page__mic fx-voice-ring"
+							class:ai-draft-page__mic--active={listening}
+							class:is-active={listening}
+							disabled={busy}
+							aria-pressed={listening}
+							aria-label={listening
+								? translate(lang, 'aiDraft.dictateStop')
+								: translate(lang, 'aiDraft.dictate')}
+							onclick={() => void toggleDictation()}
+						>
+							<LucideIcon icon={listening ? MicOff : Mic} size={ICON_BUTTON} />
+						</button>
+					{/if}
 				</div>
 				{#if listening}
 					<p class="ai-draft-page__listening" aria-live="polite">
 						<ThinkingOrbs mode="listening" size={20} label={translate(lang, 'aiDraft.listening')} />
 						{translate(lang, 'aiDraft.listening')}
 					</p>
-				{:else if !plan}
+				{:else if !plan && !todayMode}
 					<p id="ai-draft-hint" class="ai-draft-page__hint">{translate(lang, 'aiDraft.briefHint')}</p>
 				{/if}
 				{#if fieldError}
 					<p id="ai-draft-error" class="ai-draft-page__error" role="alert">{fieldError}</p>
 				{/if}
 			</div>
+			{/if}
 
 			{#if plan}
 				<AppButton type="submit" variant="secondary" block disabled={busy || !brief.trim()}>
@@ -933,7 +954,7 @@
 					{/if}
 					{busy ? translate(lang, 'aiDraft.generating') : translate(lang, 'aiDraft.regenerate')}
 				</AppButton>
-			{:else}
+			{:else if !todayMode}
 				<MetalFx class="w-full">
 					<AppButton
 						type="submit"
@@ -950,10 +971,20 @@
 						{busy ? translate(lang, 'aiDraft.generating') : translate(lang, 'aiDraft.generate')}
 					</AppButton>
 				</MetalFx>
+			{:else if fieldError}
+				<AppButton
+					type="button"
+					variant="primary"
+					block
+					disabled={busy}
+					onclick={() => void generate({ forceToday: true })}
+				>
+					{translate(lang, 'aiDraft.todayCta')}
+				</AppButton>
 			{/if}
 		</form>
 
-		{#if !plan && !busy}
+		{#if !plan && !busy && !todayMode}
 			<RecognizeProgramAction variant="ghost" block class="ai-draft-page__recognize" />
 		{/if}
 
