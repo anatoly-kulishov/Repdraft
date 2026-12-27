@@ -4,6 +4,7 @@
 	import BottomSheet from '$lib/components/BottomSheet.svelte';
 	import { cn } from '$lib/utils.js';
 	import ExerciseTechniqueSheet from '$lib/components/ExerciseTechniqueSheet.svelte';
+	import TechniqueCameraPanel from '$lib/components/TechniqueCameraPanel.svelte';
 	import LiveExerciseHistorySheet from '$lib/components/live/LiveExerciseHistorySheet.svelte';
 	import LiveSetStopwatchLabel from '$lib/components/live/LiveSetStopwatchLabel.svelte';
 	import LucideIcon from '$lib/components/icons/LucideIcon.svelte';
@@ -13,6 +14,7 @@
 	import { blurActiveElement } from '$lib/dom/blurActiveElement';
 	import { scrollFieldIntoView } from '$lib/dom/scrollFieldIntoView';
 	import { exerciseName } from '$lib/domain/exerciseName';
+	import { formExerciseForTitle } from '$lib/domain/exerciseForm';
 	import { isCustomExerciseId } from '$lib/domain/customExercises';
 	import { stepsFromExerciseLocale } from '$lib/domain/techniquePreview';
 	import { exerciseMetaHint } from '$lib/domain/labels.ru';
@@ -42,6 +44,7 @@
 		Note as StickyNote,
 		Timer as TimerIcon,
 		Trash as Trash2,
+		VideoCamera,
 		X,
 	} from 'phosphor-svelte';
 
@@ -51,6 +54,7 @@
 	type LiveOverlay =
 		| { kind: 'none' }
 		| { kind: 'technique' }
+		| { kind: 'camera' }
 		| { kind: 'history' }
 		| { kind: 'actions' }
 		| { kind: 'note' }
@@ -150,6 +154,7 @@
 	let noteText = $derived(noteDraft ?? exercise.note ?? '');
 	let hasNote = $derived(noteText.trim().length > 0);
 	let techniqueOpen = $derived(overlay.kind === 'technique');
+	let cameraOpen = $derived(overlay.kind === 'camera');
 	let historyOpen = $derived(overlay.kind === 'history');
 	let actionsOpen = $derived(overlay.kind === 'actions');
 	let noteOpen = $derived(overlay.kind === 'note');
@@ -377,6 +382,7 @@
 	/** Local exercise: no technique sheet content — hero stays static. */
 	let isCustom = $derived(isCustomExerciseId(exercise.exerciseId));
 	let title = $derived(titleFor(exercise.exerciseId));
+	let cameraExercise = $derived(formExerciseForTitle(title));
 
 	function scrollCurrentSetIntoView(node: HTMLElement) {
 		scrollFieldIntoView(node);
@@ -798,6 +804,29 @@
 	/>
 {/if}
 
+{#if cameraOpen}
+	<BottomSheet
+		open={cameraOpen}
+		raised
+		titleId={`live-camera-${exercise.exerciseId}`}
+		onDismiss={closeOverlay}
+	>
+		<p
+			id={`live-camera-${exercise.exerciseId}`}
+			class="bottom-sheet__title live-actions-sheet__heading"
+		>
+			{translate(lang, 'cameraCheck.title')}
+		</p>
+		{#if cameraExercise}
+			<p class="live-camera-sheet__exercise">{title}</p>
+			<p class="live-camera-sheet__hint">{translate(lang, 'cameraCheck.privacy')}</p>
+			<TechniqueCameraPanel initialExercise={cameraExercise} showTabs={false} />
+		{:else}
+			<p class="live-camera-sheet__hint">{translate(lang, 'cameraCheck.unsupported')}</p>
+		{/if}
+	</BottomSheet>
+{/if}
+
 {#if actionsOpen}
 	<BottomSheet
 		open={actionsOpen}
@@ -832,6 +861,16 @@
 					<LucideIcon icon={StickyNote} size={ICON_BUTTON} />
 				</span>
 				<span class="live-actions-tile__label">{translate(lang, 'live.note')}</span>
+			</button>
+			<button
+				type="button"
+				class="live-actions-tile"
+				onclick={() => runActionsItem(() => openOverlay({ kind: 'camera' }))}
+			>
+				<span class="live-actions-tile__well" aria-hidden="true">
+					<LucideIcon icon={VideoCamera} size={ICON_BUTTON} />
+				</span>
+				<span class="live-actions-tile__label">{translate(lang, 'cameraCheck.title')}</span>
 			</button>
 			{#if onReplaceExercise}
 				<button
@@ -1111,5 +1150,20 @@
 	.live-weight-cue__hint {
 		font-weight: 500;
 		opacity: 0.8;
+	}
+	.live-camera-sheet__exercise {
+		margin: 0 0 4px;
+		font-size: 0.875rem;
+		font-weight: 600;
+		color: var(--foreground);
+	}
+	.live-camera-sheet__hint {
+		margin: 0 0 10px;
+		font-size: 0.6875rem;
+		line-height: 1.35;
+		color: var(--muted-foreground);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 </style>
