@@ -14,6 +14,21 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.33.2',
+		highlights: {
+			ru: [
+				'Загрузка проверки техники показывает честный прогресс: библиотека, WASM, модель',
+				'Полоса больше не стоит на 0% и не прыгает сразу в 100%',
+				'В проверке техники можно сменить камеру: фронтальная или задняя'
+			],
+			en: [
+				'Technique check loading shows real progress: library, WASM, model',
+				'The bar no longer sits at 0% and jumps straight to 100%',
+				'Technique check can switch between the front and back camera'
+			]
+		}
+	},
+	{
 		version: '0.33.1',
 		highlights: {
 			ru: [
