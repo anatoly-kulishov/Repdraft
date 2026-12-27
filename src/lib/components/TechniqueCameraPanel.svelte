@@ -29,8 +29,13 @@
 	import { resolvedLocale } from '$lib/stores/locale';
 
 	// Bundled locally: no CDN / Google Storage dependency, works offline once the page is loaded.
-	const VISION_WASM = '/cam-check';
-	const MODEL_URL = '/cam-check/pose_landmarker_lite.task';
+	const ASSET_BASE = '/cam-check';
+	const MODEL_URL = `${ASSET_BASE}/pose_landmarker_lite.task`;
+	// Same tiny wasm module MediaPipe probes to pick the SIMD build.
+	const SIMD_TEST = new Uint8Array([
+		0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253,
+		15, 253, 98, 11
+	]);
 
 	type Landmark = { x: number; y: number; visibility?: number };
 	type PoseLandmarker = {
@@ -261,6 +266,8 @@
 	let loadProgress = $state<number | null>(null);
 	let holdSeconds = $state(0);
 	let videoAspect = $state(4 / 3);
+	let facing = $state<'user' | 'environment'>('user');
+	let switchingCamera = $state(false);
 
 	let disposed = false;
 	let raf = 0;
@@ -722,10 +729,10 @@
 		osc.stop(audioCtx.currentTime + 0.13);
 	}
 
-	/** Streams the local model file and reports progress for the loading bar. */
-	async function loadModelBytes(onProgress: (fraction: number) => void): Promise<Uint8Array> {
-		const res = await fetch(MODEL_URL);
-		if (!res.ok) throw new Error(`Model ${res.status}`);
+	/** Streams a local asset and reports download progress for the loading bar. */
+	async function fetchBytes(url: string, onProgress: (fraction: number) => void): Promise<Uint8Array> {
+		const res = await fetch(url);
+		if (!res.ok) throw new Error(`Asset ${res.status}`);
 		const total = Number(res.headers.get('content-length')) || 0;
 		if (!res.body || total === 0) {
 			const bytes = new Uint8Array(await res.arrayBuffer());
@@ -740,7 +747,7 @@
 			if (done) break;
 			chunks.push(value);
 			received += value.length;
-			onProgress(received / total);
+			onProgress(Math.min(1, received / total));
 		}
 		const bytes = new Uint8Array(received);
 		let offset = 0;
@@ -749,6 +756,15 @@
 			offset += chunk.length;
 		}
 		return bytes;
+	}
+
+	async function detectSimd(): Promise<boolean> {
+		try {
+			await WebAssembly.instantiate(SIMD_TEST);
+			return true;
+		} catch {
+			return false;
+		}
 	}
 
 	function loop() {
@@ -772,7 +788,9 @@
 		try {
 			if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia)
 				throw new Error(translate(lang, 'cameraCheck.secureError'));
-			stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+			stream = await navigator.mediaDevices.getUserMedia({
+				video: { facingMode: { ideal: facing }, width: 640, height: 480 }
+			});
 			if (disposed) {
 				stopCamera();
 				return;
@@ -799,20 +817,48 @@
 			/* Lazy chunk: MediaPipe JS loads only when the camera starts, not on app boot. */
 			loadProgress = 0;
 			const tasks = (await import('@mediapipe/tasks-vision')) as unknown as TasksVision;
-			const vision = await tasks.FilesetResolver.forVisionTasks(VISION_WASM);
-			const modelBytes = await loadModelBytes((fraction) => {
-				loadProgress = fraction;
+			loadProgress = 0.02;
+
+			// Stream every asset ourselves so the bar moves through the whole ~15 MB download
+			// instead of sitting at 0% while the wasm loads silently inside MediaPipe.
+			const prefix = (await detectSimd())
+				? 'vision_wasm_internal'
+				: 'vision_wasm_nosimd_internal';
+			const loaderBytes = await fetchBytes(`${ASSET_BASE}/${prefix}.js`, (p) => {
+				loadProgress = 0.02 + p * 0.03;
 			});
+			const wasmBytes = await fetchBytes(`${ASSET_BASE}/${prefix}.wasm`, (p) => {
+				loadProgress = 0.05 + p * 0.67;
+			});
+			const modelBytes = await fetchBytes(MODEL_URL, (p) => {
+				loadProgress = 0.72 + p * 0.28;
+			});
+			loadProgress = 1;
+			const loaderUrl = URL.createObjectURL(
+				new Blob([loaderBytes as BlobPart], { type: 'text/javascript' })
+			);
+			const wasmUrl = URL.createObjectURL(
+				new Blob([wasmBytes as BlobPart], { type: 'application/wasm' })
+			);
+			const fileset = { wasmLoaderPath: loaderUrl, wasmBinaryPath: wasmUrl };
 			const options = (delegate: string) => ({
 				baseOptions: { modelAssetBuffer: modelBytes, delegate },
 				runningMode: 'VIDEO',
 				numPoses: 1
 			});
 			try {
-				detector = await tasks.PoseLandmarker.createFromOptions(vision, options('GPU'));
+				try {
+					detector = await tasks.PoseLandmarker.createFromOptions(fileset, options('GPU'));
+				} catch {
+					detector = await tasks.PoseLandmarker.createFromOptions(fileset, options('CPU'));
+				}
 			} catch {
+				// Blob fileset failed on an exotic browser: fall back to plain same-origin URLs.
+				const vision = await tasks.FilesetResolver.forVisionTasks(ASSET_BASE);
 				detector = await tasks.PoseLandmarker.createFromOptions(vision, options('CPU'));
 			}
+			URL.revokeObjectURL(loaderUrl);
+			URL.revokeObjectURL(wasmUrl);
 			if (disposed) {
 				stopCamera();
 				return;
@@ -827,6 +873,48 @@
 			stopCamera();
 			status = 'error';
 			errorText = err instanceof Error ? err.message : String(err);
+		}
+	}
+
+	async function switchCamera() {
+		if (status !== 'running' || switchingCamera) return;
+		switchingCamera = true;
+		const next: 'user' | 'environment' = facing === 'user' ? 'environment' : 'user';
+		try {
+			const nextStream = await navigator.mediaDevices.getUserMedia({
+				video: { facingMode: { ideal: next }, width: 640, height: 480 }
+			});
+			const video = videoEl;
+			const canvas = canvasEl;
+			if (!video || !canvas) {
+				nextStream.getTracks().forEach((track) => track.stop());
+				return;
+			}
+			cancelAnimationFrame(raf);
+			stream?.getTracks().forEach((track) => track.stop());
+			stream = nextStream;
+			facing = next;
+			video.srcObject = nextStream;
+			await video.play();
+			canvas.width = video.videoWidth;
+			canvas.height = video.videoHeight;
+			videoAspect =
+				video.videoWidth > 0 && video.videoHeight > 0
+					? video.videoWidth / video.videoHeight
+					: 4 / 3;
+			// Keep rep totals, restart smoothing and calibration for the new view.
+			samples = [];
+			lastAngle = null;
+			lastFrameT = 0;
+			frameDt = 0;
+			baselineLean = null;
+			openAngle = null;
+			lastTime = -1;
+			raf = requestAnimationFrame(loop);
+		} catch {
+			/* keep the current camera if the requested one is unavailable */
+		} finally {
+			switchingCamera = false;
 		}
 	}
 
@@ -866,6 +954,27 @@
 			class="cam-check__canvas"
 			aria-label={translate(lang, 'cameraCheck.overlayAria')}
 		></canvas>
+		{#if status === 'running'}
+			<button
+				type="button"
+				class="cam-check__flip"
+				disabled={switchingCamera}
+				aria-label={translate(lang, 'cameraCheck.switchCamera')}
+				title={translate(lang, 'cameraCheck.switchCamera')}
+				onclick={switchCamera}
+			>
+				<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+					<path
+						d="M4 12a8 8 0 0 1 13.7-5.7L20 8V3M20 12a8 8 0 0 1-13.7 5.7L4 16v5"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					/>
+				</svg>
+			</button>
+		{/if}
 		{#if status !== 'running'}
 			<div class="cam-check__overlay">
 				{#if status === 'loading'}
@@ -1030,6 +1139,26 @@
 		width: 100%;
 		height: 100%;
 		object-fit: contain;
+	}
+
+	.cam-check__flip {
+		position: absolute;
+		top: 10px;
+		right: 10px;
+		display: grid;
+		place-items: center;
+		width: 36px;
+		height: 36px;
+		padding: 0;
+		border: 0;
+		border-radius: 999px;
+		background: rgb(0 0 0 / 0.55);
+		color: #fff;
+		cursor: pointer;
+	}
+
+	.cam-check__flip:disabled {
+		opacity: 0.5;
 	}
 
 	.cam-check__overlay {
