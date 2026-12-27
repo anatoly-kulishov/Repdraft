@@ -14,6 +14,21 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.33.0',
+		highlights: {
+			ru: [
+				'В live: «Проверка техники» открывает камеру и считает повторы текущего упражнения',
+				'Подсказки по ошибкам: локти ниже плеч, кисти не над локтями, наклон, провисание таза, колени внутрь',
+				'Видео не записывается и не отправляется: разбор идёт на устройстве'
+			],
+			en: [
+				'Live: “Technique check” opens the camera and counts reps of the current exercise',
+				'Form warnings: elbows below shoulders, wrists off elbows, lean, sagging hips, knees caving in',
+				'Video is not recorded or uploaded: analysis runs on the device'
+			]
+		}
+	},
+	{
 		version: '0.32.35',
 		highlights: {
 			ru: [

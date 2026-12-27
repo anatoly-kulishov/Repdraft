@@ -59,6 +59,7 @@ function compileDomain() {
 			'src/lib/domain/programs.ts',
 			'src/lib/domain/exercisePick.ts',
 			'src/lib/domain/workoutGroups.ts',
+			'src/lib/domain/exerciseForm.ts',
 			'src/lib/seo/alternates.ts',
 			'--ignoreConfig',
 			'--ignoreDeprecations',
@@ -128,6 +129,7 @@ function run() {
 	const alternates = require(join(outDir, 'seo', 'alternates.js'));
 	const workoutDefaults = require(join(outDir, 'domain', 'workoutDefaults.js'));
 	const workoutGroups = require(join(outDir, 'domain', 'workoutGroups.js'));
+	const exerciseForm = require(join(outDir, 'domain', 'exerciseForm.js'));
 	const catalog = JSON.parse(
 		readFileSync(join(root, 'static', 'data', 'exercises.index.json'), 'utf8')
 	);
@@ -198,6 +200,8 @@ function run() {
 	console.log('✓ cycle targets self-check');
 	toolsDomain.runToolsSelfCheck();
 	console.log('✓ tools self-check');
+	exerciseForm.runExerciseFormSelfCheck();
+	console.log('✓ exercise form self-check');
 	sessionRatingDomain.runSessionRatingSelfCheck();
 	console.log('✓ session rating self-check');
 	programsDomain.runProgramsSelfCheck();

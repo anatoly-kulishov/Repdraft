@@ -67,7 +67,9 @@ export default defineConfig(({ mode }) => {
 		},
 		server: {
 			host: true, // LAN: phone can open http://<your-ip>:5173
-			port: 5173
+			port: 5173,
+			// HTTPS dev tunnels (camera lab on a phone needs a secure context).
+			allowedHosts: ['.loca.lt', '.trycloudflare.com']
 		},
 		preview: {
 			host: true,
