@@ -42,10 +42,12 @@
 	let localReady = $state(false);
 	let historyReady = $derived(ready !== undefined ? ready : localReady);
 	let visibleLimit = $state(3);
+	let expandedSessions = $state<Record<string, boolean>>({});
 
 	$effect(() => {
 		exerciseId;
 		visibleLimit = limit;
+		expandedSessions = {};
 	});
 
 	let fetched = $derived(
@@ -78,6 +80,13 @@
 		visibleLimit += SESSION_PAGE;
 	}
 
+	function toggleSets(sessionId: string) {
+		expandedSessions = {
+			...expandedSessions,
+			[sessionId]: !expandedSessions[sessionId]
+		};
+	}
+
 	function dismissHistoryEmptyCoachmark() {
 		onboarding.dismissCoachmark('exercise.historyEmpty');
 		blurActiveElement();
@@ -102,10 +111,12 @@
 		{/if}
 	{:else}
 		{#snippet setList(
-			sets: { weightKg: number | null; reps: number | null; kind?: SetKind }[]
+			sets: { weightKg: number | null; reps: number | null; kind?: SetKind }[],
+			sessionId: string
 		)}
-			{@const preview = sets.slice(0, SETS_PREVIEW)}
-			{@const more = sets.length - preview.length}
+			{@const expanded = Boolean(expandedSessions[sessionId])}
+			{@const preview = expanded ? sets : sets.slice(0, SETS_PREVIEW)}
+			{@const more = sets.length - SETS_PREVIEW}
 			<ul class="exercise-history__set-list">
 				{#each preview as set, si (si)}
 					{@const kind = set.kind ?? 'work'}
@@ -123,9 +134,19 @@
 				{/each}
 			</ul>
 			{#if more > 0}
-				<span class="exercise-history__more-sets">
-					{translate(lang, 'exercise.historyMoreSets', { n: more })}
-				</span>
+				<button
+					type="button"
+					class="exercise-history__more-sets"
+					aria-expanded={expanded}
+					aria-label={expanded
+						? translate(lang, 'a11y.collapseHistorySets')
+						: translate(lang, 'a11y.expandHistorySets', { n: more })}
+					onclick={() => toggleSets(sessionId)}
+				>
+					{expanded
+						? translate(lang, 'exercise.historyCollapseSets')
+						: translate(lang, 'exercise.historyMoreSets', { n: more })}
+				</button>
 			{/if}
 		{/snippet}
 		<ul class="exercise-history__list">
@@ -133,8 +154,29 @@
 				{@const delta =
 					li + 1 < logs.length ? exerciseLogWeightDelta(log, logs[li + 1]) : null}
 				<li class="exercise-history__row">
-					{#if linkRows}
-						<a class="exercise-history__link" href={`/workouts/history/${log.sessionId}`}>
+					<div class="exercise-history__card" class:exercise-history__card--link={linkRows}>
+						{#if linkRows}
+							<a class="exercise-history__head-link" href={`/workouts/history/${log.sessionId}`}>
+								<span class="exercise-history__when">{formatRelativeDay(log.finishedAt, lang)}</span>
+								<span class="exercise-history__plan">{log.planName}</span>
+								{#if delta != null && delta !== 0}
+									<span
+										class="exercise-history__delta"
+										class:is-up={delta > 0}
+										class:is-down={delta < 0}
+									>
+										{translate(
+											lang,
+											delta > 0 ? 'exercise.deltaUp' : 'exercise.deltaDown',
+											{ delta: Math.abs(delta) }
+										)}
+									</span>
+								{/if}
+								{#if log.note}
+									<span class="exercise-history__note">{log.note}</span>
+								{/if}
+							</a>
+						{:else}
 							<span class="exercise-history__when">{formatRelativeDay(log.finishedAt, lang)}</span>
 							<span class="exercise-history__plan">{log.planName}</span>
 							{#if delta != null && delta !== 0}
@@ -153,31 +195,9 @@
 							{#if log.note}
 								<span class="exercise-history__note">{log.note}</span>
 							{/if}
-							{@render setList(log.sets)}
-						</a>
-					{:else}
-						<div class="exercise-history__card">
-							<span class="exercise-history__when">{formatRelativeDay(log.finishedAt, lang)}</span>
-							<span class="exercise-history__plan">{log.planName}</span>
-							{#if delta != null && delta !== 0}
-								<span
-									class="exercise-history__delta"
-									class:is-up={delta > 0}
-									class:is-down={delta < 0}
-								>
-									{translate(
-										lang,
-										delta > 0 ? 'exercise.deltaUp' : 'exercise.deltaDown',
-										{ delta: Math.abs(delta) }
-									)}
-								</span>
-							{/if}
-							{#if log.note}
-								<span class="exercise-history__note">{log.note}</span>
-							{/if}
-							{@render setList(log.sets)}
-						</div>
-					{/if}
+						{/if}
+						{@render setList(log.sets, log.sessionId)}
+					</div>
 				</li>
 			{/each}
 		</ul>
