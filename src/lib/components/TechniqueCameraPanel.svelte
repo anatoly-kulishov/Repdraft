@@ -5,20 +5,28 @@
 		FORM_MACHINES,
 		WARN_ASYMMETRY_DEG,
 		WARN_ELBOW_DROP,
+		WARN_ELBOW_LOCK_DEG,
+		WARN_HEAD_FORWARD,
+		WARN_HEEL_LIFT_DEG,
 		WARN_KNEE_CAVE,
 		WARN_LEAN_DEG,
 		WARN_LINE_DEG,
+		WARN_SHOULDERS_TILT,
 		WARN_SWING_DEG,
+		WARN_WRIST_BEND_DEG,
 		calibratedMachine,
 		depthProgress,
 		elbowBelowRatio,
 		emptyFormState,
+		headForwardRatio,
+		heelLiftDeg,
 		hipOffset,
 		jointAngleDeg,
 		kneeCaveOffset,
 		median,
 		stepForm,
 		torsoLeanDeg,
+		wristBendDeg,
 		type ExerciseId,
 		type FormHint,
 		type FormState,
@@ -55,6 +63,8 @@
 	const VIEW_RATIO = 0.75;
 	const SMOOTH_MS = 180;
 	const JUMP_MAX_DEG = 40;
+	const MIN_REP_MS = 450;
+	const SHALLOW_TREND_DEG = 15;
 	const PRESS_LEAN_DEG = 15;
 	const PRESS_UPRIGHT_DEG = 30;
 	const OPEN_EMA = 0.05;
@@ -135,20 +145,28 @@
 			go: 'cameraCheck.hint.squatGo',
 			good: 'cameraCheck.hint.squatGood',
 			lean: 'cameraCheck.hint.squatLean',
-			kneeCave: 'cameraCheck.hint.squatKneeCave'
+			kneeCave: 'cameraCheck.hint.squatKneeCave',
+			asym: 'cameraCheck.hint.squatAsym',
+			headForward: 'cameraCheck.hint.headForward',
+			heelLift: 'cameraCheck.hint.heelLift',
+			unevenShoulders: 'cameraCheck.hint.unevenShoulders'
 		},
 		pushup: {
 			ready: 'cameraCheck.hint.pushupReady',
 			go: 'cameraCheck.hint.pushupGo',
 			good: 'cameraCheck.hint.pushupGood',
 			sag: 'cameraCheck.hint.pushupSag',
-			pike: 'cameraCheck.hint.pushupPike'
+			pike: 'cameraCheck.hint.pushupPike',
+			asym: 'cameraCheck.hint.pushupAsym',
+			headForward: 'cameraCheck.hint.headForward'
 		},
 		curl: {
 			ready: 'cameraCheck.hint.curlReady',
 			go: 'cameraCheck.hint.curlGo',
 			good: 'cameraCheck.hint.curlGood',
-			swing: 'cameraCheck.hint.curlSwing'
+			swing: 'cameraCheck.hint.curlSwing',
+			wristBend: 'cameraCheck.hint.wristBend',
+			unevenShoulders: 'cameraCheck.hint.unevenShoulders'
 		},
 		press: {
 			ready: 'cameraCheck.hint.pressReady',
@@ -157,7 +175,10 @@
 			elbowLow: 'cameraCheck.hint.pressElbowLow',
 			lean: 'cameraCheck.hint.pressLean',
 			asym: 'cameraCheck.hint.pressAsym',
-			grip: 'cameraCheck.hint.pressGrip'
+			grip: 'cameraCheck.hint.pressGrip',
+			elbowLock: 'cameraCheck.hint.elbowLock',
+			wristBend: 'cameraCheck.hint.wristBend',
+			unevenShoulders: 'cameraCheck.hint.unevenShoulders'
 		},
 		frontRaise: {
 			ready: 'cameraCheck.hint.shoulderReady',
@@ -167,7 +188,8 @@
 		lateralRaise: {
 			ready: 'cameraCheck.hint.shoulderReady',
 			go: 'cameraCheck.hint.shoulderGo',
-			good: 'cameraCheck.hint.shoulderGood'
+			good: 'cameraCheck.hint.shoulderGood',
+			unevenShoulders: 'cameraCheck.hint.unevenShoulders'
 		},
 		hip: {
 			ready: 'cameraCheck.hint.hipReady',
@@ -231,8 +253,18 @@
 		elbowLow: [13, 14],
 		asym: [13, 14],
 		grip: [13, 14, 15, 16],
-		kneeCave: [25, 26]
+		kneeCave: [25, 26],
+		headForward: [0, 11, 12],
+		heelLift: [27, 28, 31, 32],
+		unevenShoulders: [11, 12],
+		wristBend: [15, 16],
+		elbowLock: [13, 14]
 	};
+	const RISK_KEY = {
+		low: 'cameraCheck.formOk',
+		medium: 'cameraCheck.formSome',
+		high: 'cameraCheck.formMany'
+	} as const;
 
 	// MediaPipe Pose landmark indices: shoulders 11/12, elbows 13/14, wrists 15/16,
 	// hips 23/24, knees 25/26, ankles 27/28.
@@ -255,6 +287,7 @@
 	let errorText = $state('');
 	let exercise = $state<ExerciseId>(untrack(() => initialExercise));
 	let reps = $state(0);
+	let cleanReps = $state(0);
 	let misses = $state(0);
 	let angleDeg = $state(0);
 	let metricDeg = $state<number | null>(null);
@@ -265,9 +298,10 @@
 	let openAngle = $state<number | null>(null);
 	let loadProgress = $state<number | null>(null);
 	let holdSeconds = $state(0);
-	let videoAspect = $state(4 / 3);
 	let facing = $state<'user' | 'environment'>('user');
 	let switchingCamera = $state(false);
+	let summaryOpen = $state(false);
+	let warnTally = $state<Partial<Record<FormWarn, number>>>({});
 
 	let disposed = false;
 	let raf = 0;
@@ -281,13 +315,47 @@
 	let lastFrameT = 0;
 	let frameDt = 0;
 	let baselineLean: number | null = null;
+	let repStart = 0;
+	let repHadWarn = false;
+	let repWarns = new Set<FormWarn>();
+	let bestDepth: number | null = null;
 	let lastTime = -1;
 	let flashUntil = 0;
 
-	const WARN_SET = new Set<FormHint>(['lean', 'sag', 'pike', 'elbowLow', 'swing', 'kneeCave', 'asym', 'grip']);
+	const WARN_SET = new Set<FormHint>([
+		'lean',
+		'sag',
+		'pike',
+		'elbowLow',
+		'swing',
+		'kneeCave',
+		'asym',
+		'grip',
+		'headForward',
+		'heelLift',
+		'unevenShoulders',
+		'wristBend',
+		'elbowLock'
+	]);
 	const WARN_HINT = $derived(WARN_SET.has(hint));
+	const risk = $derived.by(() => {
+		const total = reps + misses;
+		if (total === 0) return 'low' as const;
+		const bad = reps - cleanReps + misses;
+		if (bad * 2 > total) return 'high' as const;
+		return bad > 0 ? ('medium' as const) : ('low' as const);
+	});
+	const summaryRemarks = $derived.by(() => {
+		const rows = (Object.entries(warnTally) as [FormWarn, number][])
+			.filter(([, n]) => n > 0)
+			.sort((a, b) => b[1] - a[1])
+			.slice(0, 3);
+		return rows.map(([w, n]) => ({ key: HINTS[exercise][w] ?? '', n }));
+	});
 	const hintKey = $derived(HINTS[exercise][hint] ?? '');
 	const machine = $derived(calibratedMachine(exercise, openAngle));
+	const loadPct = $derived(Math.round((loadProgress ?? 0) * 100));
+	const initializing = $derived(loadProgress !== null && loadProgress >= 0.9);
 	const depthFrac = $derived(
 		angleDeg <= 0 || status !== 'running' ? 0 : depthProgress(machine, angleDeg)
 	);
@@ -309,7 +377,14 @@
 		openAngle = null;
 		holdSeconds = 0;
 		reps = 0;
+		cleanReps = 0;
 		misses = 0;
+		repStart = 0;
+		repHadWarn = false;
+		repWarns.clear();
+		warnTally = {};
+		summaryOpen = false;
+		bestDepth = null;
 		angleDeg = 0;
 		metricDeg = null;
 		hint = 'ready';
@@ -405,12 +480,58 @@
 			const ratio = viewRatio();
 			return ratio !== null && ratio <= VIEW_RATIO ? 'cameraCheck.frontView' : '';
 		};
+		/** Hand point from index and pinky knuckles, thumb as fallback. */
+		const handPoint = (side: 'L' | 'R'): Point | null => {
+			// Both knuckles must be visible: a single noisy hand landmark gives false wrist warns.
+			const [index, pinky] = side === 'L' ? [19, 17] : [20, 18];
+			if (!vis(index) || !vis(pinky)) return null;
+			return { x: (px(index).x + px(pinky).x) / 2, y: (px(index).y + px(pinky).y) / 2 };
+		};
+		const wristBent = (): boolean => {
+			for (const [e, w, side] of [
+				[13, 15, 'L'],
+				[14, 16, 'R']
+			] as const) {
+				if (!vis(e) || !vis(w)) continue;
+				const hand = handPoint(side);
+				if (hand && wristBendDeg(px(e), px(w), hand) > WARN_WRIST_BEND_DEG) return true;
+			}
+			return false;
+		};
+		const heelRaised = (): boolean => {
+			for (const [k, a, t] of [
+				[25, 27, 31],
+				[26, 28, 32]
+			]) {
+				if (vis(k) && vis(a) && vis(t) && heelLiftDeg(px(k), px(a), px(t)) > WARN_HEEL_LIFT_DEG) {
+					return true;
+				}
+			}
+			return false;
+		};
+		const shouldersUneven = (): boolean => {
+			if (!vis(11) || !vis(12)) return false;
+			const width = Math.abs(px(11).x - px(12).x);
+			return width > 0 && Math.abs(px(11).y - px(12).y) > width * WARN_SHOULDERS_TILT;
+		};
+		const headForward = (): boolean => {
+			if (!vis(0)) return false;
+			for (const [s, hp] of [
+				[11, 23],
+				[12, 24]
+			]) {
+				if (vis(s) && vis(hp) && headForwardRatio(px(0), px(s), px(hp)) > WARN_HEAD_FORWARD) {
+					return true;
+				}
+			}
+			return false;
+		};
 
 		const compute = (): FrameMetrics => {
 			if (exercise === 'squat') {
-				const angles = [sideAngle(23, 25, 27), sideAngle(24, 26, 28)].filter(
-					(v): v is number => v !== null
-				);
+				const leftKnee = sideAngle(23, 25, 27);
+				const rightKnee = sideAngle(24, 26, 28);
+				const angles = [leftKnee, rightKnee].filter((v): v is number => v !== null);
 				if (!angles.length) return { messageKey: 'cameraCheck.needLegs' };
 				const leans: number[] = [];
 				if (vis(11) && vis(23)) leans.push(torsoLeanDeg(px(11), px(23)));
@@ -439,6 +560,19 @@
 						if (inward > WARN_KNEE_CAVE) warn = 'kneeCave';
 					}
 				}
+				if (!warn && !poseHintKey && isFrontView() && shouldersUneven()) {
+					warn = 'unevenShoulders';
+				}
+				if (!warn && !poseHintKey && heelRaised()) warn = 'heelLift';
+				if (!warn && !poseHintKey && headForward()) warn = 'headForward';
+				if (
+					!warn &&
+					leftKnee !== null &&
+					rightKnee !== null &&
+					Math.abs(leftKnee - rightKnee) > WARN_ASYMMETRY_DEG
+				) {
+					warn = 'asym';
+				}
 				// Min knee: bilateral squats read the same, lunges pick the working (front) leg.
 				let angle = Math.min(...angles);
 				// Depth alternative: hip at or below the knee line is a real parallel squat
@@ -450,9 +584,9 @@
 			}
 
 			if (exercise === 'pushup') {
-				const elbows = [sideAngle(11, 13, 15), sideAngle(12, 14, 16)].filter(
-					(v): v is number => v !== null
-				);
+				const leftElbow = sideAngle(11, 13, 15);
+				const rightElbow = sideAngle(12, 14, 16);
+				const elbows = [leftElbow, rightElbow].filter((v): v is number => v !== null);
 				if (!elbows.length) return { messageKey: 'cameraCheck.needArms' };
 				const lines: number[] = [];
 				const offsets: number[] = [];
@@ -470,6 +604,15 @@
 				if (metric !== null && metric < WARN_LINE_DEG) {
 					warn = offsets.length && avg(offsets) < -0.02 ? 'pike' : 'sag';
 				}
+				if (!warn && headForward()) warn = 'headForward';
+				if (
+					!warn &&
+					leftElbow !== null &&
+					rightElbow !== null &&
+					Math.abs(leftElbow - rightElbow) > WARN_ASYMMETRY_DEG
+				) {
+					warn = 'asym';
+				}
 				return { angle: avg(elbows), metric, warn, poseHintKey: sideViewHintKey() };
 			}
 
@@ -479,13 +622,13 @@
 					(v): v is number => v !== null
 				);
 				if (!angles.length) return { messageKey: 'cameraCheck.needArm' };
-				return {
-					angle: avg(angles),
-					metric: null,
-					warn: null,
-					poseHintKey:
-						exercise === 'frontRaise' ? sideViewHintKey() : frontViewHintKey()
-				};
+				const poseHintKey =
+					exercise === 'frontRaise' ? sideViewHintKey() : frontViewHintKey();
+				const warn: FormWarn | null =
+					exercise === 'lateralRaise' && !poseHintKey && shouldersUneven()
+						? 'unevenShoulders'
+						: null;
+				return { angle: avg(angles), metric: null, warn, poseHintKey };
 			}
 
 			if (exercise === 'hip' || exercise === 'bridge' || exercise === 'crunch') {
@@ -592,6 +735,13 @@
 					warn = 'lean';
 				} else if (gripBad) {
 					warn = 'grip';
+				} else if (avg(arms) > WARN_ELBOW_LOCK_DEG) {
+					// Locking the elbows at the top shifts load from muscle to the joint.
+					warn = 'elbowLock';
+				} else if (isFrontView() && wristBent()) {
+					warn = 'wristBend';
+				} else if (isFrontView() && shouldersUneven()) {
+					warn = 'unevenShoulders';
 				} else if (
 					isFrontView() &&
 					leftArm !== null &&
@@ -621,6 +771,8 @@
 					warn = 'swing';
 				}
 			}
+			if (!warn && wristBent()) warn = 'wristBend';
+			if (!warn && isFrontView() && shouldersUneven()) warn = 'unevenShoulders';
 			return { angle: Math.min(...arms), metric: null, warn, poseHintKey: '' };
 		};
 
@@ -668,29 +820,77 @@
 				openAngle = openAngle === null ? angleValue : openAngle * (1 - OPEN_EMA) + angleValue * OPEN_EMA;
 			}
 
+			const prevPhase = form.phase;
 			const step = stepForm(form, machine, angleValue, metrics.warn);
 			form = { phase: step.phase, extreme: step.extreme, reps: step.reps };
+			if (prevPhase === 'open' && step.phase === 'close') {
+				repStart = now;
+				repHadWarn = false;
+				repWarns.clear();
+			}
+			if (step.phase === 'close' && metrics.warn) repHadWarn = true;
+			// Locked elbows only happen at the top (open phase), where stepForm hides warnings.
+			if (metrics.warn) {
+				repHadWarn = true;
+				repWarns.add(metrics.warn);
+			}
+
 			if (step.flash === 'rep') {
-				navigator.vibrate?.(30);
-				beep();
-			}
-			if (step.flash) {
-				flashMissed = step.flash === 'missed';
-				if (flashMissed) misses += 1;
-				flashText = flashMissed
-					? translate(lang, MISSED[exercise])
-					: translate(lang, 'cameraCheck.repFlash', { n: String(step.reps) });
+				if (now - repStart < MIN_REP_MS) {
+					// Bounce: too fast for a controlled rep, drop it from the count.
+					form = { phase: 'open', extreme: 180, reps: Math.max(0, step.reps - 1) };
+					reps = form.reps;
+					flashMissed = true;
+					misses += 1;
+					flashText = translate(lang, 'cameraCheck.tooFast');
+					flashUntil = now + 1200;
+				} else {
+					const extend = machine.direction === 'extend';
+					const shallow =
+						bestDepth !== null &&
+						(extend
+							? step.extreme < bestDepth - SHALLOW_TREND_DEG
+							: step.extreme > bestDepth + SHALLOW_TREND_DEG);
+					if (bestDepth === null || (extend ? step.extreme > bestDepth : step.extreme < bestDepth)) {
+						bestDepth = step.extreme;
+					}
+					if (!repHadWarn && !shallow) cleanReps += 1;
+					for (const w of repWarns) {
+						warnTally[w] = (warnTally[w] ?? 0) + 1;
+					}
+					navigator.vibrate?.(30);
+					beep();
+					flashMissed = repHadWarn || shallow;
+					flashText = repHadWarn
+						? translate(lang, 'cameraCheck.repWithRemark', { n: String(step.reps) })
+						: shallow
+							? translate(lang, 'cameraCheck.repShallow', { n: String(step.reps) })
+							: translate(lang, 'cameraCheck.repFlash', { n: String(step.reps) });
+					flashUntil = now + 1200;
+					reps = step.reps;
+				}
+			} else if (step.flash === 'missed') {
+				flashMissed = true;
+				misses += 1;
+				flashText = translate(lang, MISSED[exercise]);
 				flashUntil = now + 1200;
+				reps = step.reps;
+			} else {
+				reps = step.reps;
 			}
-			reps = step.reps;
 			stepHint = step.hint;
+			if (metrics.warn === 'elbowLock' && form.phase === 'open' && step.flash !== 'rep') {
+				stepHint = 'elbowLock';
+			}
 		}
 		angleDeg = angleValue;
 		metricDeg = metrics.metric;
 		hint = stepHint;
 		poseHintKey = metrics.poseHintKey;
 
-		const warnJoints = new Set(WARN_JOINTS[stepHint] ?? []);
+		const warnJoints = new Set(
+			stepHint === 'asym' && exercise === 'squat' ? [25, 26] : (WARN_JOINTS[stepHint] ?? [])
+		);
 		ctx.strokeStyle = '#00e676';
 		ctx.lineWidth = 3;
 		for (const chain of SKELETON) {
@@ -802,11 +1002,6 @@
 			await video.play();
 			canvas.width = video.videoWidth;
 			canvas.height = video.videoHeight;
-			// iPhone front camera often delivers a portrait stream: follow the real frame ratio.
-			videoAspect =
-				video.videoWidth > 0 && video.videoHeight > 0
-					? video.videoWidth / video.videoHeight
-					: 4 / 3;
 
 			try {
 				audioCtx ??= new AudioContext();
@@ -825,15 +1020,16 @@
 				? 'vision_wasm_internal'
 				: 'vision_wasm_nosimd_internal';
 			const loaderBytes = await fetchBytes(`${ASSET_BASE}/${prefix}.js`, (p) => {
-				loadProgress = 0.02 + p * 0.03;
+				loadProgress = 0.02 + p * 0.02;
 			});
 			const wasmBytes = await fetchBytes(`${ASSET_BASE}/${prefix}.wasm`, (p) => {
-				loadProgress = 0.05 + p * 0.67;
+				loadProgress = 0.04 + p * 0.58;
 			});
 			const modelBytes = await fetchBytes(MODEL_URL, (p) => {
-				loadProgress = 0.72 + p * 0.28;
+				loadProgress = 0.62 + p * 0.28;
 			});
-			loadProgress = 1;
+			// The last 10% is wasm compile + graph init, which takes ~10 s on a phone.
+			loadProgress = 0.9;
 			const loaderUrl = URL.createObjectURL(
 				new Blob([loaderBytes as BlobPart], { type: 'text/javascript' })
 			);
@@ -863,6 +1059,7 @@
 				stopCamera();
 				return;
 			}
+			loadProgress = 1;
 			loadProgress = null;
 			reset();
 			countdownEnd = performance.now() + 3000;
@@ -898,10 +1095,6 @@
 			await video.play();
 			canvas.width = video.videoWidth;
 			canvas.height = video.videoHeight;
-			videoAspect =
-				video.videoWidth > 0 && video.videoHeight > 0
-					? video.videoWidth / video.videoHeight
-					: 4 / 3;
 			// Keep rep totals, restart smoothing and calibration for the new view.
 			samples = [];
 			lastAngle = null;
@@ -944,10 +1137,7 @@
 		</div>
 	{/if}
 
-	<div
-		class="cam-check__stage"
-		style:aspect-ratio={status === 'running' ? videoAspect : 4 / 3}
-	>
+	<div class="cam-check__stage">
 		<video bind:this={videoEl} playsinline muted class="cam-check__video"></video>
 		<canvas
 			bind:this={canvasEl}
@@ -955,35 +1145,81 @@
 			aria-label={translate(lang, 'cameraCheck.overlayAria')}
 		></canvas>
 		{#if status === 'running'}
-			<button
-				type="button"
-				class="cam-check__flip"
-				disabled={switchingCamera}
-				aria-label={translate(lang, 'cameraCheck.switchCamera')}
-				title={translate(lang, 'cameraCheck.switchCamera')}
-				onclick={switchCamera}
-			>
-				<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-					<path
-						d="M4 12a8 8 0 0 1 13.7-5.7L20 8V3M20 12a8 8 0 0 1-13.7 5.7L4 16v5"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="2"
-						stroke-linecap="round"
-						stroke-linejoin="round"
-					/>
-				</svg>
-			</button>
+			<div class="cam-check__actions">
+				<button
+					type="button"
+					class="cam-check__icon-btn"
+					class:cam-check__icon-btn--on={summaryOpen}
+					aria-pressed={summaryOpen}
+					aria-label={translate(lang, 'cameraCheck.summaryTitle')}
+					title={translate(lang, 'cameraCheck.summaryTitle')}
+					onclick={() => (summaryOpen = !summaryOpen)}
+				>
+					<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+						<path
+							d="M8 6h11M8 12h11M8 18h11M4 6h.01M4 12h.01M4 18h.01"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						/>
+					</svg>
+				</button>
+				<button
+					type="button"
+					class="cam-check__icon-btn"
+					aria-label={translate(lang, 'cameraCheck.reset')}
+					title={translate(lang, 'cameraCheck.reset')}
+					onclick={reset}
+				>
+					<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+						<path
+							d="M3 12a9 9 0 1 0 2.6-6.4L3 8M3 3v5h5"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						/>
+					</svg>
+				</button>
+				<button
+					type="button"
+					class="cam-check__icon-btn"
+					disabled={switchingCamera}
+					aria-label={translate(lang, 'cameraCheck.switchCamera')}
+					title={translate(lang, 'cameraCheck.switchCamera')}
+					onclick={switchCamera}
+				>
+					<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+						<path
+							d="M4 12a8 8 0 0 1 13.7-5.7L20 8V3M20 12a8 8 0 0 1-13.7 5.7L4 16v5"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						/>
+					</svg>
+				</button>
+			</div>
 		{/if}
 		{#if status !== 'running'}
 			<div class="cam-check__overlay">
 				{#if status === 'loading'}
 					<p>
-						{translate(lang, 'cameraCheck.loading')}{#if loadProgress !== null}
-							{' '}{Math.round(loadProgress * 100)}%{/if}
+						{translate(
+							lang,
+							initializing ? 'cameraCheck.initializing' : 'cameraCheck.loading'
+						)}{#if loadProgress !== null}
+							{' '}{loadPct}%{/if}
 					</p>
 					<div class="cam-check__loadbar" aria-hidden="true">
-						<span style:width={`${Math.round((loadProgress ?? 0) * 100)}%`}></span>
+						<span
+							class:cam-check__loadbar-busy={initializing}
+							style:width={`${loadPct}%`}
+						></span>
 					</div>
 				{:else}
 					<svg class="cam-check__figure" viewBox="0 0 140 90" aria-hidden="true">
@@ -1030,7 +1266,25 @@
 		{/if}
 	</div>
 
-	{#if status === 'running'}
+	<div class="cam-check__below">
+	{#if status === 'running' && summaryOpen}
+		<div class="cam-check__summary" role="status">
+			<p class="cam-check__summary-title">{translate(lang, 'cameraCheck.summaryTitle')}</p>
+			{#if summaryRemarks.length > 0}
+				<p class="cam-check__summary-lead">{translate(lang, 'cameraCheck.summaryRemarks')}</p>
+				<ul class="cam-check__summary-list">
+					{#each summaryRemarks as row (row.key)}
+						<li>{translate(lang, row.key)}</li>
+					{/each}
+				</ul>
+			{:else}
+				<p class="cam-check__summary-lead">{translate(lang, 'cameraCheck.summaryNoRemarks')}</p>
+			{/if}
+			<AppButton variant="secondary" block onclick={() => (summaryOpen = false)}>
+				{translate(lang, 'cameraCheck.summaryBack')}
+			</AppButton>
+		</div>
+	{:else if status === 'running'}
 		<div class="cam-check__live">
 			<div class="cam-check__tile">
 				<span
@@ -1044,6 +1298,17 @@
 						? `${Math.floor(holdSeconds)} ${translate(lang, 'cameraCheck.secShort')}`
 						: reps}</strong
 				>
+				{#if exercise !== 'plank'}
+					<em class="cam-check__clean"
+						>{translate(lang, 'cameraCheck.cleanShort', { n: String(cleanReps) })}</em
+					>
+					<em
+						class="cam-check__clean"
+						class:cam-check__risk--medium={risk === 'medium'}
+						class:cam-check__risk--high={risk === 'high'}
+						>{translate(lang, RISK_KEY[risk])}</em
+					>
+				{/if}
 			</div>
 			<div class="cam-check__tile">
 				<span>{translate(lang, EXERCISE_META[exercise].angleKey)}</span>
@@ -1091,10 +1356,8 @@
 				<p class="cam-check__pose-hint">{translate(lang, poseHintKey)}</p>
 			{/if}
 		</div>
-		<AppButton variant="secondary" block onclick={reset}>
-			{translate(lang, 'cameraCheck.reset')}
-		</AppButton>
 	{/if}
+	</div>
 </div>
 
 <style>
@@ -1141,10 +1404,15 @@
 		object-fit: contain;
 	}
 
-	.cam-check__flip {
+	.cam-check__actions {
 		position: absolute;
 		top: 10px;
 		right: 10px;
+		display: flex;
+		gap: 8px;
+	}
+
+	.cam-check__icon-btn {
 		display: grid;
 		place-items: center;
 		width: 36px;
@@ -1157,8 +1425,51 @@
 		cursor: pointer;
 	}
 
-	.cam-check__flip:disabled {
+	.cam-check__icon-btn:disabled {
 		opacity: 0.5;
+	}
+
+	.cam-check__icon-btn--on {
+		background: var(--color-accent, #7c3aed);
+		color: #fff;
+	}
+
+	.cam-check__summary {
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+		margin: 12px 0;
+		padding: 0.75rem 0.85rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-control, 0.75rem);
+		font-size: 0.875rem;
+		line-height: 1.35;
+		color: var(--foreground);
+	}
+
+	.cam-check__summary p {
+		margin: 0;
+	}
+
+	.cam-check__summary-title {
+		font-weight: 650;
+	}
+
+	.cam-check__summary-lead {
+		margin-top: 0.15rem;
+		font-size: 0.8125rem;
+		color: var(--muted-foreground);
+	}
+
+	.cam-check__summary-list {
+		margin: 0;
+		padding-left: 1.1rem;
+		font-size: 0.8125rem;
+	}
+
+	.cam-check__summary :global(.btn-secondary),
+	.cam-check__summary :global(button) {
+		margin-top: 0.4rem;
 	}
 
 	.cam-check__overlay {
@@ -1211,6 +1522,24 @@
 		transition: width 120ms linear;
 	}
 
+	.cam-check__loadbar-busy {
+		animation: cam-check-pulse 0.9s ease-in-out infinite alternate;
+	}
+
+	@keyframes cam-check-pulse {
+		from {
+			opacity: 0.55;
+		}
+		to {
+			opacity: 1;
+		}
+	}
+
+	/* Reserved height for tiles/depth/hint: the sheet keeps one size from loading to running. */
+	.cam-check__below {
+		min-height: 13rem;
+	}
+
 	.cam-check__live {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
@@ -1235,6 +1564,19 @@
 		font-variant-numeric: tabular-nums;
 		color: var(--foreground);
 		transition: color 150ms ease;
+	}
+
+	.cam-check__clean {
+		font-style: normal;
+		font-size: 0.6875rem;
+		line-height: 1.2;
+		color: var(--muted-foreground);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.cam-check__risk--medium,
+	.cam-check__risk--high {
+		color: #b45309;
 	}
 
 	.cam-check__tile--miss strong {
@@ -1326,6 +1668,10 @@
 
 		.cam-check__feedback {
 			min-height: 4.1rem;
+		}
+
+		.cam-check__below {
+			min-height: 12rem;
 		}
 
 		.cam-check__hint {

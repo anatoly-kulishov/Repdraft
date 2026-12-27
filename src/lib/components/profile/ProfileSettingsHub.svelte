@@ -10,6 +10,7 @@
 		BookOpen,
 		Buildings,
 		Calculator,
+		Camera,
 		ChartBar,
 		ChatCircleDots,
 		CloudArrowDown,
@@ -110,6 +111,11 @@
 			icon={CloudArrowDown}
 			label={translate(lang, 'settings.exportTitle')}
 			href="/auth/data"
+		/>
+		<ProfileSettingsRow
+			icon={Camera}
+			label={translate(lang, 'cameraCheck.title')}
+			href="/demo/camera"
 		/>
 		<ProfileSettingsRow icon={Calculator} label={translate(lang, 'tools.title')} href="/tools" />
 		<ProfileSettingsRow icon={Barbell} label={translate(lang, 'programs.title')} href="/programs" />

@@ -1141,6 +1141,25 @@ body:has(.live-sticky-actions--rest-expanded.live-sticky-actions--end) {
 	cursor: not-allowed;
 }
 
+.live-exercise-pick__row--skeleton {
+	cursor: default;
+	pointer-events: none;
+}
+
+.live-exercise-pick__skeleton-line {
+	height: 0.75rem;
+	border-radius: 999px;
+}
+
+.live-exercise-pick__skeleton-line--name {
+	width: 70%;
+	height: 0.9rem;
+}
+
+.live-exercise-pick__skeleton-line--meta {
+	width: 42%;
+}
+
 .live-exercise-pick__thumb {
 	flex-shrink: 0;
 	width: 48px;

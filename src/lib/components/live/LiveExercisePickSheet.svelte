@@ -1,4 +1,5 @@
 <script lang="ts">
+	import AppSkeleton from '$lib/components/AppSkeleton.svelte';
 	import BottomSheet from '$lib/components/BottomSheet.svelte';
 	import ListSearchBar from '$lib/components/ListSearchBar.svelte';
 	import LucideIcon from '$lib/components/icons/LucideIcon.svelte';
@@ -37,6 +38,8 @@
 		excludeIds?: readonly string[];
 		lang: AppLocale;
 		busy?: boolean;
+		/** Catalog still loading: show skeleton rows instead of the empty state. */
+		loading?: boolean;
 		onPick: (exerciseId: string) => void;
 		onDismiss: () => void;
 	};
@@ -51,6 +54,7 @@
 		excludeIds = [],
 		lang,
 		busy = false,
+		loading = false,
 		onPick,
 		onDismiss
 	}: Props = $props();
@@ -227,7 +231,20 @@
 			</p>
 		{/if}
 
-		{#if results.length === 0}
+		{#if loading}
+			<ul class="live-exercise-pick__list" aria-busy="true" aria-live="polite">
+				<li class="sr-only">{translate(lang, 'common.loading')}</li>
+				{#each [0, 1, 2, 3, 4, 5] as i (i)}
+					<li class="live-exercise-pick__row live-exercise-pick__row--skeleton" aria-hidden="true">
+						<AppSkeleton class="live-exercise-pick__thumb" />
+						<span class="live-exercise-pick__text">
+							<AppSkeleton class="live-exercise-pick__skeleton-line live-exercise-pick__skeleton-line--name" />
+							<AppSkeleton class="live-exercise-pick__skeleton-line live-exercise-pick__skeleton-line--meta" />
+						</span>
+					</li>
+				{/each}
+			</ul>
+		{:else if results.length === 0}
 			<div class="live-exercise-pick__empty" role="status">
 				<div class="live-exercise-pick__empty-icon" aria-hidden="true">
 					<LucideIcon icon={Search} size={22} />
