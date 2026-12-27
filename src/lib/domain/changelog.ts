@@ -14,6 +14,19 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.33.1',
+		highlights: {
+			ru: [
+				'Проверка техники на iPhone: видео больше не растягивается и не обрезается',
+				'Кадр камеры показывается в своих пропорциях, шторка не уезжает за экран'
+			],
+			en: [
+				'Technique check on iPhone: the video is no longer stretched or cropped',
+				'The camera frame keeps its real aspect ratio and the sheet stays on screen'
+			]
+		}
+	},
+	{
 		version: '0.33.0',
 		highlights: {
 			ru: [

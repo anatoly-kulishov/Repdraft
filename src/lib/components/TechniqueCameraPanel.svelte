@@ -260,6 +260,7 @@
 	let openAngle = $state<number | null>(null);
 	let loadProgress = $state<number | null>(null);
 	let holdSeconds = $state(0);
+	let videoAspect = $state(4 / 3);
 
 	let disposed = false;
 	let raf = 0;
@@ -783,6 +784,11 @@
 			await video.play();
 			canvas.width = video.videoWidth;
 			canvas.height = video.videoHeight;
+			// iPhone front camera often delivers a portrait stream: follow the real frame ratio.
+			videoAspect =
+				video.videoWidth > 0 && video.videoHeight > 0
+					? video.videoWidth / video.videoHeight
+					: 4 / 3;
 
 			try {
 				audioCtx ??= new AudioContext();
@@ -850,7 +856,10 @@
 		</div>
 	{/if}
 
-	<div class="cam-check__stage">
+	<div
+		class="cam-check__stage"
+		style:aspect-ratio={status === 'running' ? videoAspect : 4 / 3}
+	>
 		<video bind:this={videoEl} playsinline muted class="cam-check__video"></video>
 		<canvas
 			bind:this={canvasEl}
@@ -1004,7 +1013,9 @@
 
 	.cam-check__stage {
 		position: relative;
+		width: 100%;
 		aspect-ratio: 4 / 3;
+		max-height: 56vh;
 		overflow: hidden;
 		border-radius: 16px;
 		background: #000;
@@ -1018,6 +1029,7 @@
 		display: block;
 		width: 100%;
 		height: 100%;
+		object-fit: contain;
 	}
 
 	.cam-check__overlay {
