@@ -17,6 +17,16 @@ export const WARN_SWING_DEG = 15;
 export const WARN_ASYMMETRY_DEG = 25;
 /** Inward knee travel in a squat (front view), fraction of shoulder width. */
 export const WARN_KNEE_CAVE = 0.15;
+/** Nose offset from the shoulder-hip line, fraction of torso length (side view). */
+export const WARN_HEAD_FORWARD = 0.45;
+/** Knee-ankle-toe bend beyond 90° that means the heel lifted off the floor (side view). */
+export const WARN_HEEL_LIFT_DEG = 40;
+/** Shoulder height difference in a front view, fraction of shoulder width. */
+export const WARN_SHOULDERS_TILT = 0.12;
+/** Wrist bent off the forearm line, degrees (elbow-wrist-hand). */
+export const WARN_WRIST_BEND_DEG = 35;
+/** Elbow locked straight at the top of a press, degrees (shoulder-elbow-wrist). */
+export const WARN_ELBOW_LOCK_DEG = 155;
 
 export type Point = { x: number; y: number };
 
@@ -102,7 +112,12 @@ export type FormWarn =
 	| 'swing'
 	| 'kneeCave'
 	| 'asym'
-	| 'grip';
+	| 'grip'
+	| 'headForward'
+	| 'heelLift'
+	| 'unevenShoulders'
+	| 'wristBend'
+	| 'elbowLock';
 export type FormHint = 'ready' | 'go' | 'good' | FormWarn;
 export type FormFlash = 'rep' | 'missed' | null;
 export type FormState = { phase: FormPhase; extreme: number; reps: number };
@@ -167,6 +182,26 @@ export function elbowBelowRatio(shoulder: Point, elbow: Point, hip: Point): numb
 	const len = Math.hypot(hip.x - shoulder.x, hip.y - shoulder.y);
 	if (len === 0) return 0;
 	return (elbow.y - shoulder.y) / len;
+}
+
+/** Wrist bent off the straight elbow-wrist-hand line, degrees. 0 = neutral wrist. */
+export function wristBendDeg(elbow: Point, wrist: Point, hand: Point): number {
+	return Math.max(0, 180 - jointAngleDeg(elbow, wrist, hand));
+}
+
+/** Knee-ankle-toe bend beyond a flat-foot right angle, degrees. 0 = heel down. */
+export function heelLiftDeg(knee: Point, ankle: Point, toe: Point): number {
+	return Math.max(0, jointAngleDeg(knee, ankle, toe) - 90);
+}
+
+/** Nose offset from the shoulder-hip line, as a fraction of torso length (side view). */
+export function headForwardRatio(nose: Point, shoulder: Point, hip: Point): number {
+	const dx = hip.x - shoulder.x;
+	const dy = hip.y - shoulder.y;
+	const len = Math.hypot(dx, dy);
+	if (len === 0) return 0;
+	const cross = Math.abs((nose.x - shoulder.x) * dy - (nose.y - shoulder.y) * dx);
+	return cross / (len * len);
 }
 
 /** Inward knee travel relative to the ankle, as a fraction of shoulder width. Positive = caving in. */
@@ -330,6 +365,30 @@ export function runExerciseFormSelfCheck(): void {
 	}
 	if (kneeCaveOffset(p(-5, 0), p(0, 0), 50, 100) !== -0.05) {
 		throw new Error('exerciseForm: knee outside ankle');
+	}
+
+	// Head forward: nose off the shoulder-hip line, scaled by torso length.
+	if (Math.abs(headForwardRatio(p(20, 0), p(0, 0), p(0, 100)) - 0.2) > 1e-9) {
+		throw new Error('exerciseForm: head forward ratio');
+	}
+	if (headForwardRatio(p(0, 20), p(0, 0), p(0, 100)) !== 0) {
+		throw new Error('exerciseForm: neutral head');
+	}
+
+	// Wrist bend: straight line is neutral, a hand folded off the forearm is not.
+	if (wristBendDeg(p(0, 0), p(0, 10), p(0, 20)) !== 0) {
+		throw new Error('exerciseForm: neutral wrist');
+	}
+	if (Math.abs(wristBendDeg(p(0, 0), p(0, 10), p(10, 20)) - 45) > 1e-6) {
+		throw new Error('exerciseForm: bent wrist');
+	}
+
+	// Heel lift: flat foot is 90° at the ankle, raised heel opens the angle.
+	if (heelLiftDeg(p(0, 0), p(0, 10), p(10, 10)) !== 0) {
+		throw new Error('exerciseForm: flat foot');
+	}
+	if (Math.abs(heelLiftDeg(p(0, 0), p(0, 10), p(10, 20)) - 45) > 1e-6) {
+		throw new Error('exerciseForm: lifted heel');
 	}
 
 	// Extend machines: front raise and hip bridge start low and open up.

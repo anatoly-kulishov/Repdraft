@@ -811,12 +811,23 @@
 		titleId={`live-camera-${exercise.exerciseId}`}
 		onDismiss={closeOverlay}
 	>
-		<p
-			id={`live-camera-${exercise.exerciseId}`}
-			class="bottom-sheet__title live-actions-sheet__heading"
-		>
-			{translate(lang, 'cameraCheck.title')}
-		</p>
+		<div class="live-camera-sheet__head">
+			<p
+				id={`live-camera-${exercise.exerciseId}`}
+				class="bottom-sheet__title live-actions-sheet__heading"
+			>
+				{translate(lang, 'cameraCheck.title')}
+			</p>
+			<button
+				type="button"
+				class="live-camera-sheet__close"
+				aria-label={translate(lang, 'cameraCheck.close')}
+				title={translate(lang, 'cameraCheck.close')}
+				onclick={closeOverlay}
+			>
+				<LucideIcon icon={X} size={ICON_BUTTON} />
+			</button>
+		</div>
 		{#if cameraExercise}
 			<p class="live-camera-sheet__exercise">{title}</p>
 			<p class="live-camera-sheet__hint">{translate(lang, 'cameraCheck.privacy')}</p>
@@ -1150,6 +1161,25 @@
 	.live-weight-cue__hint {
 		font-weight: 500;
 		opacity: 0.8;
+	}
+	.live-camera-sheet__head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+	}
+	.live-camera-sheet__close {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 36px;
+		height: 36px;
+		padding: 0;
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		background: transparent;
+		color: var(--foreground);
+		cursor: pointer;
 	}
 	.live-camera-sheet__exercise {
 		margin: 0 0 4px;

@@ -14,6 +14,21 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.33.3',
+		highlights: {
+			ru: [
+				'Проверка техники: итог подхода с советами, иконки сброса и камеры, крестик закрытия',
+				'Больше подсказок: полное выпрямление локтей, кисть, голова вперёд, пятки, перекос плеч',
+				'Демо проверки техники доступно из Профиля'
+			],
+			en: [
+				'Technique check: set summary with tips, reset and camera icons, close button',
+				'More hints: locked elbows, wrist, head forward, heels, uneven shoulders',
+				'Technique check demo is available from Profile'
+			]
+		}
+	},
+	{
 		version: '0.33.2',
 		highlights: {
 			ru: [

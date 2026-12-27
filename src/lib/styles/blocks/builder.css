@@ -1234,6 +1234,14 @@ html.is-builder-reorder-active .exercise-reorder-handle {
 	cursor: pointer;
 }
 
+/* Ghost hover would repaint the plate and add a border, shrinking the image on hover. */
+.workout-ex-head__media-btn.btn-ghost:hover,
+.workout-ex-head__media-btn.btn-ghost:active {
+	border-color: transparent;
+	background: var(--media-plate-bg);
+	color: inherit;
+}
+
 .workout-ex-head__media-btn img {
 	display: block;
 	width: 100%;
