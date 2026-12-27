@@ -2273,105 +2273,9 @@ html[data-nav-back] .zone-card__media-skel {
 	border-bottom-color: var(--color-accent);
 }
 
-.sticky-actions {
-	position: fixed;
-	inset-inline: 0;
-	/* Visual viewport bottom - keyboard and iOS chrome (see app.html). */
-	bottom: var(--vv-fixed-bottom, 0px);
-	z-index: 30;
-	border-top: 1px solid var(--color-border);
-	background: var(--color-surface);
-	/* Bottom: safe-area alone (or 0.65rem if inset is 0). Do not stack both. */
-	padding: 0.65rem max(1rem, var(--safe-right))
-		max(0.65rem, var(--vv-bottom-pad, var(--safe-bottom))) max(1rem, var(--safe-left));
-	max-width: 100%;
-	overflow: hidden;
-	box-shadow: var(--shadow-float-top);
-	/* Own layer - reduces iOS “fixed stuck mid-scroll” after resume */
-	transform: translateZ(0);
-	-webkit-backface-visibility: hidden;
-}
-
-/*
- * Keyboard open: drop sticky Add/Save (and Live Discard/Next). The bar otherwise
- * rides above the keyboard via --vv-fixed-bottom and steals a full CTA row.
- * --sticky-actions-h is forced to 0 in app.html while data-keyboard-open is set,
- * except Live Finish (--end): clearance stays so weight/reps sit above Finish.
- */
-html[data-keyboard-open] .sticky-actions {
-	visibility: hidden;
-	pointer-events: none;
-}
-
-/* After the last set, Finish must stay tappable even if the keyboard flag lags. */
-html[data-keyboard-open] .live-sticky-actions.live-sticky-actions--end {
-	visibility: visible;
-	pointer-events: auto;
-}
-
-/* Backup if JS skipped the inline zero: keep end-bar token while keyboard is open. */
-html[data-keyboard-open] body:has(.live-sticky-actions--end) {
-	--sticky-actions-h: 5.75rem;
-}
-
-html[data-keyboard-open] body:has(.live-sticky-actions--rest.live-sticky-actions--end) {
-	--sticky-actions-h: 9.75rem;
-}
-
-html[data-keyboard-open] body:has(.live-sticky-actions--rest-expanded.live-sticky-actions--end) {
-	--sticky-actions-h: 13rem;
-}
-
-/**
- * Home (and other screens with the floating tabbar): default sticky sits under the
- * tabbar (z-40). Lift above --mobile-chrome-bottom so the primary CTA is visible.
- */
-.sticky-actions--above-tabbar {
-	bottom: calc(var(--mobile-chrome-bottom) + var(--vv-fixed-bottom, 0px));
-	padding-bottom: 0.65rem;
-	background: var(--sticky-actions-above-bg);
-	border-top: var(--sticky-actions-above-border-top);
-	-webkit-backdrop-filter: blur(10px);
-	backdrop-filter: blur(10px);
-}
-
-/* Exercise detail: one-row pair when in draft (remove | to editor). */
-body:has(.exercise-detail-sticky--pair) {
-	--sticky-actions-h: 5.75rem;
-}
-
-@media (max-width: 1023px) {
-	.exercise-detail-page.pb-mobile-actions {
-		padding-bottom: calc(var(--sticky-actions-h) + var(--mobile-chrome-bottom) + 1rem);
-	}
-}
-
-/* Summary finish: Done + optional details link. */
-body:has(.summary-page__done-sticky) {
-	--sticky-actions-h: 6.75rem;
-}
-
-.summary-page__done-sticky.sticky-actions {
-	padding-block: 0.4rem;
-	padding-bottom: max(0.4rem, var(--vv-bottom-pad, var(--safe-bottom)));
-}
-
-.summary-page__done-sticky .summary-actions {
-	margin-top: 0;
-	gap: 0.15rem;
-}
-
-.summary-actions__details {
-	align-self: center;
-	font-size: 0.875rem;
-}
+/* Sticky CTA chrome lives in screen-misc.css (first paint). Live / workouts / summary never load catalog.css. */
 
 /* Live sticky height map lives in live.css (single source of truth). */
-
-.sticky-actions--stack {
-	padding-top: 0.75rem;
-	padding-bottom: calc(0.75rem + var(--safe-bottom));
-}
 
 /* .draft-dock* → shell.css (root layout / first paint; Home never loads catalog.css) */
 
@@ -2382,12 +2286,6 @@ body:has(.summary-page__done-sticky) {
  * (small fixed pill); heavy scroll-bound frost is still avoided below.
  */
 @media (max-width: 1023px) {
-	.sticky-actions--above-tabbar {
-		background: var(--color-bg);
-		-webkit-backdrop-filter: none;
-		backdrop-filter: none;
-	}
-
 	/* Filters on list thumbs: drop-shadow = paint cost × N cards while scrolling. */
 	.exercise-card-bookmark:not(.exercise-card-bookmark--inline),
 	.exercise-card-bookmark.is-active:not(.exercise-card-bookmark--inline),
@@ -2402,24 +2300,7 @@ body:has(.summary-page__done-sticky) {
 	}
 }
 
-/* Extra room above sticky CTA (footer / tabbar cleared separately) */
-.pb-mobile-actions {
-	padding-bottom: calc(var(--sticky-actions-h) + var(--mobile-chrome-bottom) + 0.35rem);
-}
-
-.app-shell--immersive .pb-mobile-actions {
-	padding-bottom: calc(var(--sticky-actions-h) + var(--safe-bottom) + 0.35rem);
-}
-
 @media (min-width: 1024px) {
-	.sticky-actions {
-		display: none;
-	}
-
-	.pb-mobile-actions {
-		padding-bottom: 0;
-	}
-
 	.shell-main--subroute .screen-header {
 		position: static;
 		top: auto;

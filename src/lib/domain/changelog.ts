@@ -14,6 +14,21 @@ export type ChangelogRelease = {
 /** Newest first. */
 export const CHANGELOG: readonly ChangelogRelease[] = [
 	{
+		version: '0.32.35',
+		highlights: {
+			ru: [
+				'В истории упражнения «ещё N» раскрывает остальные подходы',
+				'Повторный тап сворачивает список обратно',
+				'На live нижняя панель снова с непрозрачным фоном: подходы не просвечивают'
+			],
+			en: [
+				'In exercise history, “+N more” opens the rest of the sets',
+				'Tap again to collapse the list',
+				'Live bottom bar is opaque again: sets no longer show through'
+			]
+		}
+	},
+	{
 		version: '0.32.34',
 		highlights: {
 			ru: [

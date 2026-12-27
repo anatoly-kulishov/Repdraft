@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import {
 	exerciseLogWeightDelta,
@@ -45,6 +45,11 @@ export function LiveExerciseHistorySheet({
 		() => (exerciseId ? recentExerciseLogs([...history], exerciseId, SESSION_PAGE) : []),
 		[exerciseId, history]
 	);
+	const [expandedSessions, setExpandedSessions] = useState<Record<string, boolean>>({});
+
+	useEffect(() => {
+		setExpandedSessions({});
+	}, [exerciseId, open]);
 
 	return (
 		<BottomSheet
@@ -67,9 +72,10 @@ export function LiveExerciseHistorySheet({
 					logs.map((log, li) => {
 						const delta =
 							li + 1 < logs.length ? exerciseLogWeightDelta(log, logs[li + 1]!) : null;
-						const preview = log.sets.slice(0, SETS_PREVIEW);
-						const more = log.sets.length - preview.length;
-						const body = (
+						const expanded = Boolean(expandedSessions[log.sessionId]);
+						const preview = expanded ? log.sets : log.sets.slice(0, SETS_PREVIEW);
+						const more = log.sets.length - SETS_PREVIEW;
+						const head = (
 							<>
 								<View style={styles.rowHead}>
 									<Text style={styles.when}>{formatRelativeDay(log.finishedAt, locale)}</Text>
@@ -89,6 +95,20 @@ export function LiveExerciseHistorySheet({
 								<Text style={styles.plan} numberOfLines={1}>
 									{log.planName}
 								</Text>
+							</>
+						);
+						return (
+							<View key={log.sessionId} style={styles.card}>
+								{onOpenSession ? (
+									<Pressable
+										accessibilityRole="button"
+										onPress={() => onOpenSession(log.sessionId)}
+									>
+										{head}
+									</Pressable>
+								) : (
+									head
+								)}
 								{preview.map((set, si) => {
 									const kind = set.kind ?? 'work';
 									return (
@@ -104,27 +124,29 @@ export function LiveExerciseHistorySheet({
 									);
 								})}
 								{more > 0 ? (
-									<Text style={styles.moreSets}>
-										{tt('exercise.historyMoreSets', { n: more })}
-									</Text>
+									<Pressable
+										accessibilityRole="button"
+										accessibilityState={{ expanded }}
+										accessibilityLabel={
+											expanded
+												? tt('a11y.collapseHistorySets')
+												: tt('a11y.expandHistorySets', { n: more })
+										}
+										onPress={() =>
+											setExpandedSessions((prev) => ({
+												...prev,
+												[log.sessionId]: !prev[log.sessionId]
+											}))
+										}
+										style={({ pressed }) => [styles.moreSetsBtn, pressed && styles.pressed]}
+									>
+										<Text style={styles.moreSets}>
+											{expanded
+												? tt('exercise.historyCollapseSets')
+												: tt('exercise.historyMoreSets', { n: more })}
+										</Text>
+									</Pressable>
 								) : null}
-							</>
-						);
-						if (onOpenSession) {
-							return (
-								<Pressable
-									key={log.sessionId}
-									accessibilityRole="button"
-									onPress={() => onOpenSession(log.sessionId)}
-									style={styles.card}
-								>
-									{body}
-								</Pressable>
-							);
-						}
-						return (
-							<View key={log.sessionId} style={styles.card}>
-								{body}
 							</View>
 						);
 					})
@@ -205,10 +227,19 @@ function makeStyles(colors: ColorPalette) {
 			fontWeight: '700',
 			fontFamily: fontFamily.bold
 		},
+		moreSetsBtn: {
+			alignSelf: 'flex-start',
+			justifyContent: 'center',
+			minHeight: touchMin,
+			minWidth: touchMin,
+			marginTop: space.xs
+		},
 		moreSets: {
-			color: colors.muted,
-			fontSize: 13,
-			fontFamily: fontFamily.medium
-		}
+			color: colors.accent,
+			fontSize: 14,
+			fontWeight: '700',
+			fontFamily: fontFamily.bold
+		},
+		pressed: { opacity: 0.75 }
 	});
 }
